@@ -1,0 +1,635 @@
+/* بصرة زيزو: واجهة اللعبة (أونلاين + ضد الكمبيوتر من غير نت) */
+(function () {
+'use strict';
+const G = window.BasraGame;
+const $ = (s) => document.querySelector(s);
+
+/* ---------- النصوص (عربي / English) ---------- */
+const I18N = {
+  ar: {
+    name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'لعبة كوتشينة بصرة لاتنين أونلاين',
+    yourName: 'اسمك', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
+    vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
+    stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون', s30: '30 ثانية', s60: '60 ثانية',
+    goal: 'هدف الفوز', g1: 'لعبة واحدة', g100: 'أول واحد يوصل 100 نقطة',
+    needName: 'اكتب اسمك الأول', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
+    notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
+    busy: 'السيرفر مشغول دلوقتي، جرّب بعد شوية.', connecting: 'بنتصل…', connected: 'متصل', reconnecting: 'الاتصال انقطع، بنحاول نرجع…',
+    you: 'إنت', opp: 'الخصم', cpu: 'الكمبيوتر', player: 'اللاعب {n}', yourTurn: 'دورك', turnOf: 'دور {n}',
+    play: 'انزّل الكارت', clear: 'إلغاء الاختيار', best: 'اختار أكبر أكلة', hint: 'تلميح',
+    cardsW: 'كروت', basrasW: 'بصرات', deckLeft: 'باقي في الكوتشينة', floorEmpty: 'الأرض فاضية',
+    waitStart: 'الأرض فاضية لحد ما اللعبة تبدأ', waiting: 'في انتظار اللاعب التاني', roomCode: 'كود الغرفة',
+    copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
+    inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
+    newGame: 'لعبة جديدة', newMatch: 'ماتش جديد', leave: 'اخرج من الغرفة', noHand: 'إيدك فاضية',
+    selSum: 'مجموع المحدد', cardVal: 'قيمة الكارت', noCap: 'مفيش أكل متاح دلوقتي',
+    startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
+    lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +10 نقط', waitOpp: 'استنى لحد ما الخصم يلعب.',
+    howTo: 'اختار كروت من الأرض لو عايز تاخدها، وبعدها اضغط على كارت من إيدك مرتين (أو زرار النزول). الإطار الأخضر يعني اختيارك مظبوط مع الكارت ده.',
+    win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
+    rCards: 'الكروت', rCardPts: 'نقط الكروت', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
+    tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 10 نقط.', goalTxt: 'الهدف {n} نقطة',
+    sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
+    table: 'ثيم الطاولة', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
+    hintOn: 'تفعيل زرار التلميح', celebrate: 'احتفال البصرة', language: 'اللغة', resetStats: 'مسح الإحصائيات', close: 'إغلاق',
+    installTitle: 'تثبيت التطبيق', installBtn: 'ثبّت دلوقتي',
+    installAndroid: 'أندرويد (Chrome): اضغط قايمة النقط التلاتة، وبعدها "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".',
+    installIos: 'آيفون (Safari): اضغط زرار المشاركة، وبعدها "إضافة إلى الشاشة الرئيسية".',
+    installDesk: 'الكمبيوتر (Chrome أو Edge): اضغط أيقونة التثبيت في شريط العنوان.',
+    sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
+    achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
+    a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
+    chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
+    yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت'
+  },
+  en: {
+    name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online two-player Basra card game',
+    yourName: 'Your name', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
+    vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
+    stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off', s30: '30 seconds', s60: '60 seconds',
+    goal: 'Win goal', g1: 'Single game', g100: 'First to 100 points',
+    needName: 'Enter your name first', badCode: 'Enter the room code (4 characters)',
+    notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
+    busy: 'The server is busy, try again soon.', connecting: 'Connecting…', connected: 'Online', reconnecting: 'Connection lost, retrying…',
+    you: 'You', opp: 'Opponent', cpu: 'Computer', player: 'Player {n}', yourTurn: 'Your turn', turnOf: "{n}'s turn",
+    play: 'Play card', clear: 'Clear selection', best: 'Pick best capture', hint: 'Hint',
+    cardsW: 'cards', basrasW: 'basras', deckLeft: 'left in deck', floorEmpty: 'Floor is empty',
+    waitStart: 'The floor is empty until the game starts', waiting: 'Waiting for the other player', roomCode: 'Room code',
+    copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
+    inviteMsg: "Let's play Basra Zizo! Room code {code}",
+    newGame: 'New game', newMatch: 'New match', leave: 'Leave room', noHand: 'Your hand is empty',
+    selSum: 'Selected total', cardVal: 'Card value', noCap: 'No capture available now',
+    startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
+    lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +10 points', waitOpp: 'Wait for your opponent to play.',
+    howTo: 'Select floor cards if you want to capture, then tap a card in your hand twice (or press Play). A green frame means your selection works with that card.',
+    win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
+    rCards: 'Cards', rCardPts: 'Card points', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
+    tieNote: 'Cards tied ({n} each), so each player gets 10 points.', goalTxt: 'Goal {n} points',
+    sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
+    table: 'Table theme', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
+    hintOn: 'Enable hint button', celebrate: 'Basra celebration', language: 'Language', resetStats: 'Reset stats', close: 'Close',
+    installTitle: 'Install the app', installBtn: 'Install now',
+    installAndroid: 'Android (Chrome): open the three-dot menu, then "Install app" or "Add to Home screen".',
+    installIos: 'iPhone (Safari): tap the Share button, then "Add to Home Screen".',
+    installDesk: 'Desktop (Chrome or Edge): click the install icon in the address bar.',
+    sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
+    achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
+    a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
+    chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
+    yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time'
+  }
+};
+const RULES = {
+  ar: [
+    'الكروت: 52 كارت من غير جوكر. الآس 1، ومن 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20.',
+    'التوزيع: 4 كروت لكل لاعب و4 كروت مكشوفة على الأرض. كل ما إيد اللاعبين تفضى، يتوزع 4 لكل واحد تاني، وكروت الأرض مش بتتجمع.',
+    'الدور: اللاعب ينزل كارت من إيده. لو على الأرض مجموعة من كارتين أو أكتر مجموعهم يساوي قيمة الكارت، بتتاخد المجموعة دي لصالحه، ومعاها أي كارت على الأرض بنفس قيمة الكارت.',
+    'لو مفيش مجموعة بالمجموع ده، الكارت يفضل على الأرض ومفيش رسالة خطأ. كارت واحد بنفس القيمة لوحده مش كفاية.',
+    'لو فيه أكتر من مجموعة بنفس المجموع، بتاخد مجموعة واحدة بس إنت اللي تختارها. إنت اللي بتختار الكروت، واللعبة تنفذ بس لو المجموع صح.',
+    'البصرة: لو الكش فضّى الأرض كلها، دي بصرة = 10 نقط.',
+    'الحساب: اللي كسب كروت أكتر ياخد 20 نقطة، + 10 نقط عن كل بصرة. لو الكروت اتعادلت كل لاعب ياخد 10. الكروت نفسها ملهاش نقط.',
+    'النهاية: اللعبة تخلص لما الكوتشينة تخلص، والكروت اللي فاضلة على الأرض محدش بياخدها.'
+  ],
+  en: [
+    'Cards: 52 cards, no jokers. Ace is 1, 2 to 10 are face value, Queen 5, King 10, Jack 20.',
+    'Dealing: 4 cards to each player and 4 face-up on the floor. Whenever both hands are empty, 4 more are dealt to each. Floor cards are never collected.',
+    'Turn: play a card from your hand. If the floor has a group of two or more cards adding up to the value of your card, that group is yours, plus any floor card with the same value as your card.',
+    'If no group matches, the card stays on the floor with no error message. A single floor card of the same value is not enough on its own.',
+    'If several groups add up to the same value you take only one group, the one you choose. You pick the cards, and the game only accepts the move if the total is right.',
+    'Basra: if your capture clears the whole floor, that is a basra = 10 points.',
+    'Scoring: whoever captured more cards gets 20 points, plus 10 per basra. If cards tie, each player gets 10. The cards themselves are worth no points.',
+    'End: the game ends when the deck runs out. Cards left on the floor go to nobody.'
+  ]
+};
+
+/* ---------- تخزين وإعدادات ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('bz.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
+};
+const detectLang = () => ((navigator.language || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en');
+let settings = Object.assign(
+  { sound: true, vibrate: true, theme: 'auto', table: 'green', cards: 'normal', hint: false, celebrate: true, lang: null },
+  store.get('settings', {})
+);
+if (!settings.lang) settings.lang = detectLang();
+let stats = Object.assign({ games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }, store.get('stats', {}));
+let lang = settings.lang;
+const t = (k, p) => {
+  let s = (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
+  if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]);
+  return s;
+};
+function applySettings() {
+  lang = settings.lang;
+  const el = document.documentElement;
+  el.lang = lang; el.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (settings.theme === 'auto') el.removeAttribute('data-theme'); else el.dataset.theme = settings.theme;
+  el.dataset.table = settings.table; el.dataset.cards = settings.cards;
+  document.title = t('name');
+  store.set('settings', settings);
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (n) => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] % n; };
+const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
+let token = store.get('token', null);
+if (!token) { token = hex(); store.set('token', token); }
+let playerName = store.get('name', '');
+
+/* ---------- صوت واهتزاز ---------- */
+let actx = null;
+function tone(f, d, type, vol, delay) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + (delay || 0);
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.07, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  } catch (e) { /* مفيش صوت */ }
+}
+function sfx(kind) {
+  if (!settings.sound) return;
+  if (kind === 'drop') tone(300, 0.07, 'triangle', 0.08);
+  else if (kind === 'take') { tone(520, 0.08, 'sine'); tone(780, 0.12, 'sine', 0.07, 0.07); }
+  else if (kind === 'basra') [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'sine', 0.08, i * 0.09));
+  else if (kind === 'turn') tone(700, 0.1, 'sine', 0.06);
+  else if (kind === 'win') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.11));
+  else if (kind === 'lose') [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'triangle', 0.07, i * 0.14));
+}
+const buzz = (p) => { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) { /* تجاهل */ } } };
+
+/* ---------- رسم الكروت ---------- */
+const SUITS = ['h', 'd', 's', 'c'];
+const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
+const RL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+const L = 33, C = 50, R = 67, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
+const LAYOUT = {
+  2: [[C, T], [C, B]], 3: [[C, T], [C, M], [C, B]], 4: [[L, T], [R, T], [L, B], [R, B]],
+  5: [[L, T], [R, T], [C, M], [L, B], [R, B]], 6: [[L, T], [R, T], [L, M], [R, M], [L, B], [R, B]],
+  7: [[L, T], [R, T], [C, 51], [L, M], [R, M], [L, B], [R, B]],
+  8: [[L, T], [R, T], [C, 51], [L, M], [R, M], [C, 89], [L, B], [R, B]],
+  9: [[L, R4[0]], [R, R4[0]], [L, R4[1]], [R, R4[1]], [L, R4[2]], [R, R4[2]], [L, R4[3]], [R, R4[3]], [C, M]],
+  10: [[L, R4[0]], [R, R4[0]], [L, R4[1]], [R, R4[1]], [L, R4[2]], [R, R4[2]], [L, R4[3]], [R, R4[3]], [C, 44.7], [C, 95.3]]
+};
+const faceCache = {};
+function faceSVG(id) {
+  if (faceCache[id]) return faceCache[id];
+  const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
+  const corner = '<text x="10" y="18" text-anchor="middle" class="rk">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="4" y="21" width="12" height="12"/>';
+  let inner;
+  if (r === 1) inner = '<use href="#su-' + sym + '" x="28" y="48" width="44" height="44"/>';
+  else if (r > 10) {
+    const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
+    inner = '<rect x="22" y="26" width="56" height="88" rx="2" fill="#f3ecd8" stroke="currentColor" stroke-width=".8"/>' +
+      '<line x1="22" y1="70" x2="78" y2="70" stroke="currentColor" stroke-width=".5"/>' +
+      '<use href="#fig-' + fig + '"/><use href="#fig-' + fig + '" transform="rotate(180 50 70)"/>';
+  } else {
+    const ps = r >= 9 ? 15 : r >= 7 ? 17 : 19, hp = ps / 2;
+    inner = LAYOUT[r].map((p) => '<use href="#su-' + sym + '" x="' + (p[0] - hp) + '" y="' + (p[1] - hp) + '" width="' + ps + '" height="' + ps + '"' +
+      (p[1] > 70 && s > 1 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
+  }
+  const label = (RL[r] || r) + ' ' + (lang === 'ar' ? SUIT_AR[s] : SUIT_EN[s]);
+  const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + label + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/>' +
+    '<g class="' + cls + '">' + corner + '</g><g class="' + cls + '" transform="rotate(180 50 70)">' + corner + '</g><g class="' + cls + '">' + inner + '</g></svg>';
+  faceCache[id] = out; return out;
+}
+// ضهر الكارت: إطار مزدوج وشبكة معينات، من غير أي كتابة
+const BACK = '<svg class="card" viewBox="0 0 100 140" aria-hidden="true"><rect class="bkface" x=".5" y=".5" width="99" height="139" rx="8"/>' +
+  '<rect class="bkline" x="5" y="5" width="90" height="130" rx="5"/><rect class="bkline2" x="9" y="9" width="82" height="122" rx="3"/>' +
+  '<rect x="12" y="12" width="76" height="116" fill="url(#arab)"/><rect class="bkline" x="12" y="12" width="76" height="116" rx="1"/></svg>';
+function cardHTML(id, o) {
+  o = o || {};
+  const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '');
+  const a = o.act ? ' role="button" tabindex="0" data-act="' + o.act + '" data-id="' + id + '"' : '';
+  return '<div class="' + cls + '"' + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
+}
+const backs = (n) => n ? Array.from({ length: n }, () => '<span class="bk">' + BACK + '</span>').join('') : '<span class="none">—</span>';
+
+/* ---------- الحالة ---------- */
+let S = null;               // آخر حالة وصلت (من السيرفر أو من اللعب المحلي)
+let mode = null;            // 'online' | 'local' | null
+let sel = new Set(), armed = null, hintShow = null, note = '', busy = false;
+let ws = null, wsOpen = false, wsQueue = [], connState = 'connecting', retry = 0;
+let pending = null;         // طلب اتبعت لحد ما نرد عليه (إنشاء أو دخول)
+let chat = [], unread = 0, homeErr = '';
+let deadlineAt = 0, tickId = null, deferredInstall = null;
+
+/* ---------- اتصال أونلاين ---------- */
+function connect() {
+  try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host); } catch (e) { return; }
+  ws.onopen = () => {
+    wsOpen = true; retry = 0; connState = 'connected';
+    wsQueue.splice(0).forEach((m) => ws.send(m));
+    const sess = store.get('session', null);
+    if (sess && mode === 'online' && !pending) ws.send(JSON.stringify({ t: 'join', code: sess.code, token: token, name: playerName }));
+    updateConn();
+  };
+  ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onServer(m); };
+  ws.onclose = () => { wsOpen = false; connState = 'reconnecting'; updateConn(); setTimeout(connect, Math.min(1000 * (++retry), 5000)); };
+  ws.onerror = () => { try { ws.close(); } catch (e) { /* تجاهل */ } };
+}
+function netSend(m) {
+  const s = JSON.stringify(m);
+  if (wsOpen) ws.send(s); else wsQueue.push(s);
+}
+setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
+
+function onServer(m) {
+  if (m.t === 'state') { pending = null; mode = 'online'; store.set('session', { code: m.code }); onState(m); }
+  else if (m.t === 'err') {
+    pending = null;
+    if (m.code === 'notfound') store.set('session', null);
+    if (!S) { mode = null; homeErr = t(m.code === 'full' ? 'full' : m.code === 'busy' ? 'busy' : 'notfound'); render(); }
+    else toast(t(m.code === 'full' ? 'full' : 'notfound'));
+    if (S && m.code === 'notfound') { S = null; mode = null; render(); }
+  }
+  else if (m.t === 'react') floatEmoji(m.e, false);
+  else if (m.t === 'chat') {
+    chat.push(m); if (chat.length > 30) chat.shift();
+    if ($('#modal') && !$('#modal').hidden && $('#modal').dataset.kind === 'chat') renderChat(); else { unread++; updateBadge(); }
+  }
+}
+
+/* ---------- اللعب ضد الكمبيوتر (محلي، بدون إنترنت) ---------- */
+const Local = {
+  g: null, gameNo: 0, starter: 0, target: 0, names: ['', ''], matchOver: false, timer: null,
+  start(name, target) {
+    this.names = [name, t('cpu')]; this.target = target; this.gameNo = 0; this.starter = 0; this.matchOver = false; this.g = null;
+    this.newGame();
+  },
+  newGame() {
+    const total = this.g && !this.matchOver ? this.g.total : [0, 0];
+    if (this.gameNo > 0) this.starter = 1 - this.starter;
+    this.gameNo++; this.matchOver = false;
+    this.g = G.freshGame(this.starter, this.gameNo, total, rnd);
+    this.emit(); this.schedule();
+  },
+  view() {
+    const g = this.g;
+    const v = {
+      t: 'state', code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
+      status: g.status, gameNo: this.gameNo, rev: g.rev, turn: g.turn, floor: g.floor, hand: g.hands[0], oppCount: g.hands[1].length,
+      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver
+    };
+    if (g.status === 'done') v.scores = G.scoresOf(g);
+    return JSON.parse(JSON.stringify(v));
+  },
+  emit() { onState(this.view()); },
+  play(seat, card, selArr) {
+    const g = this.g; if (!g || g.status !== 'playing' || g.turn !== seat || g.hands[seat].indexOf(card) < 0) return;
+    const next = G.applyPlay(g, seat, card, selArr || []); if (!next) return;
+    this.g = next;
+    if (next.status === 'done' && this.target > 0) { const tt = next.total; this.matchOver = Math.max(tt[0], tt[1]) >= this.target && tt[0] !== tt[1]; }
+    this.emit(); this.schedule();
+  },
+  schedule() {
+    clearTimeout(this.timer);
+    if (this.g && this.g.status === 'playing' && this.g.turn === 1) {
+      this.timer = setTimeout(() => {
+        const h = G.hintFor(this.g.floor, this.g.hands[1]); this.play(1, h.card, h.take);
+      }, 1000 + rnd(700));
+    }
+  },
+  handle(m) {
+    if (m.t === 'play') this.play(0, m.card, m.sel);
+    else if (m.t === 'newgame' && this.g && this.g.status === 'done') this.newGame();
+  },
+  stop() { clearTimeout(this.timer); this.g = null; }
+};
+function send(m) { if (mode === 'local') Local.handle(m); else netSend(m); }
+
+/* ---------- استقبال الحالة ---------- */
+function onState(ns) {
+  const prev = S; S = ns;
+  const same = prev && prev.code === ns.code && prev.gameNo === ns.gameNo;
+  deadlineAt = ns.remain ? Date.now() + ns.remain : 0;
+  const myTurn = ns.status === 'playing' && ns.turn === ns.you;
+  if (!myTurn || !same || prev.rev !== ns.rev) { sel.clear(); armed = null; hintShow = null; }
+  note = '';
+  if (same) {
+    if (ns.rev > prev.rev && ns.last) {
+      if (ns.last.took.length) sfx(ns.last.basra ? 'basra' : 'take'); else sfx('drop');
+      if (ns.last.basra && settings.celebrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
+    }
+    if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz(80); }
+    if (ns.status === 'done' && prev.status !== 'done') finishGame(ns);
+  }
+  render();
+}
+function finishGame(ns) {
+  const me = ns.you, o = 1 - me, sc = ns.scores.sc;
+  const won = sc[me] > sc[o], lost = sc[me] < sc[o];
+  stats.games++; stats.basras += ns.basra[me];
+  if (won) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); sfx('win'); }
+  else if (lost) { stats.losses++; stats.streak = 0; sfx('lose'); }
+  else { stats.ties++; }
+  const un = [];
+  const grant = (id, cond) => { if (cond && !stats.ach[id]) { stats.ach[id] = Date.now(); un.push(id); } };
+  grant('a1', stats.basras >= 1); grant('a2', ns.basra[me] >= 3); grant('a3', stats.streak >= 5); grant('a4', won && mode === 'local');
+  store.set('stats', stats);
+  un.forEach((id, i) => setTimeout(() => toast('🏆 ' + t('unlocked', { n: t(id) })), 900 + i * 2500));
+}
+
+/* ---------- واجهة ---------- */
+const nameOf = (i) => (S.names[i] || t('player', { n: i + 1 }));
+function connPill() {
+  if (mode === 'local') return '';
+  const k = connState === 'connected' ? 'connected' : connState === 'reconnecting' ? 'reconnecting' : 'connecting';
+  return '<span class="pill" id="cs">' + t(k) + '</span>';
+}
+function updateConn() { const e = $('#cs'); if (e) e.textContent = t(connState === 'connected' ? 'connected' : connState === 'reconnecting' ? 'reconnecting' : 'connecting'); }
+function updateBadge() { const b = $('#chatbadge'); if (b) { b.textContent = unread; b.hidden = !unread; } }
+
+function homeHTML() {
+  const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
+  return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
+    '<div class="fan" aria-hidden="true">' + fan + '</div>' +
+    '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
+    '<section class="panel"><label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" value="' + esc(playerName) + '"></label>' +
+    '<div class="two"><label class="f">' + t('timer') + '<select id="tm"><option value="0">' + t('none') + '</option><option value="30">' + t('s30') + '</option><option value="60">' + t('s60') + '</option></select></label>' +
+    '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option><option value="100">' + t('g100') + '</option></select></label></div>' +
+    '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
+    '<div class="sep">' + t('or') + '</div>' +
+    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button></div>' +
+    '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
+    '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
+    '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
+    '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button></nav></main>';
+}
+let pendingCode = '';
+try { const q = new URLSearchParams(location.search).get('r'); if (q) pendingCode = q.toUpperCase().slice(0, 4); } catch (e) { /* تجاهل */ }
+
+function lastHTML(s) {
+  const who = s.last ? (s.last.by === s.you ? t('you') : nameOf(s.last.by)) : '';
+  if (!s.last) return '<p>' + t('startedTurn', { who: s.turn === s.you ? t('you') : nameOf(s.turn) }) + '</p>';
+  const minis = '<span class="minis"><span class="mini played">' + faceSVG(s.last.card) + '</span>' +
+    (s.last.took.length ? '<span class="arrow">→</span>' + s.last.took.map((id) => '<span class="mini">' + faceSVG(id) + '</span>').join('') : '') + '</span>';
+  const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t('basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
+  return minis + '<p>' + txt + '</p>';
+}
+function resultHTML(s) {
+  const v = s.you, o = 1 - v, sc = s.scores.sc, tie = s.scores.tie;
+  let title;
+  if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
+  else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
+  const cardPts = (i) => tie ? 10 : (s.capt[i] > s.capt[1 - i] ? 20 : 0);
+  return '<div class="result"><h2>' + title + '</h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
+    '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
+    '<tr><td>' + t('rCardPts') + '</td><td>' + cardPts(v) + '</td><td>' + cardPts(o) + '</td></tr>' +
+    '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 10</td><td>' + s.basra[o] + ' × 10</td></tr>' +
+    '<tr class="total"><td>' + t('rScore') + '</td><td>' + sc[v] + '</td><td>' + sc[o] + '</td></tr>' +
+    '<tr><td>' + t('rTotal') + '</td><td>' + s.total[v] + '</td><td>' + s.total[o] + '</td></tr></tbody></table>' +
+    (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') +
+    '<div class="actions"><button class="btn primary" data-act="newgame">' + (s.matchOver ? t('newMatch') : t('newGame')) + '</button></div></div>';
+}
+function inviteLink() { return location.origin + '/?r=' + S.code; }
+
+function gameHTML() {
+  const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing', myTurn = playing && s.turn === me;
+  let pills = connPill();
+  if (playing) pills += myTurn ? '<span class="pill me-turn">' + t('yourTurn') + '</span>' : '<span class="pill">' + t('turnOf', { n: esc(nameOf(s.turn)) }) + '</span>';
+  if (s.timer && playing) pills += '<span class="pill" id="tmr"></span>';
+  if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
+  if (s.total[0] || s.total[1]) pills += '<span class="pill">' + esc(nameOf(me)) + ' <b>' + s.total[me] + '</b> · ' + esc(nameOf(opp)) + ' <b>' + s.total[opp] + '</b></span>';
+  let h = '<main class="app"><header class="top"><h1>' + t('name') + '</h1><div class="tools">' +
+    (mode === 'online' ? '<span class="pill code" data-act="copy">' + s.code + '</span>' : '') + pills +
+    '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
+    (mode === 'online' ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
+    '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>';
+
+  h += '<section class="side"><div class="name"><span class="dot' + (s.online[opp] ? ' on' : '') + (playing && s.turn === opp ? ' turn' : '') + '"></span><span class="nm">' + esc(s.status === 'waiting' ? '—' : nameOf(opp)) + '</span></div>' +
+    '<div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
+    (s.status !== 'waiting' && !s.online[opp] ? '<span class="chip warn">' + t('oppLeft') + '</span>' : '') +
+    '<div class="stat">' + t('cardsW') + ' <b>' + s.capt[opp] + '</b> · ' + t('basrasW') + ' <b>' + s.basra[opp] + '</b></div></section>';
+
+  const hs = hintShow;
+  const floorHTML = s.status === 'waiting' ? '<p class="empty">' + t('waitStart') + '</p>' : !s.floor.length ? '<p class="empty">' + t('floorEmpty') + '</p>' :
+    s.floor.map((id) => cardHTML(id, { act: myTurn ? 'floor' : null, sel: sel.has(id), hint: !!(hs && hs.take.indexOf(id) >= 0), pop: prevFloor.size > 0 && !prevFloor.has(id) })).join('');
+  h += '<section class="tbl"><div class="deckbox">' + (s.deck ? '<span class="bk">' + BACK + '</span>' : '') + '<span class="dc">' + s.deck + '</span><small>' + t('deckLeft') + '</small></div>' +
+    '<div class="floor' + (s.floor.length > 12 ? ' dense' : '') + '">' + floorHTML + '</div></section>';
+  prevFloor = new Set(s.floor);
+
+  let chips = '';
+  if (myTurn && sel.size) chips += '<span class="chip">' + t('selSum') + ': <b>' + Array.from(sel).reduce((a, c) => a + G.VAL(c), 0) + '</b></span>';
+  if (myTurn && armed != null) chips += '<span class="chip">' + t('cardVal') + ': <b>' + G.VAL(armed) + '</b></span>';
+  h += '<div class="chips">' + chips + '</div>';
+
+  h += '<section class="banner' + (freshBanner ? ' fresh' : '') + '">';
+  if (s.status === 'waiting') {
+    const link = inviteLink();
+    h += '<div class="codebox"><p>' + t('waiting') + '</p><div class="bigcode">' + s.code + '</div><div class="acts">' +
+      '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
+      '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
+      (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
+  } else if (s.status === 'done') h += resultHTML(s);
+  else h += lastHTML(s);
+  h += '</section>'; freshBanner = false;
+
+  const validSet = new Set();
+  if (myTurn && sel.size) s.hand.forEach((c) => { if (G.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
+  h += '<section class="side me"><div class="row"><div class="name"><span class="dot on' + (myTurn ? ' turn' : '') + '"></span><span class="nm">' + esc(nameOf(me)) + '</span></div>' +
+    '<div class="stat">' + t('cardsW') + ' <b>' + s.capt[me] + '</b> · ' + t('basrasW') + ' <b>' + s.basra[me] + '</b></div></div>';
+  if (s.status !== 'waiting') {
+    h += '<div class="hand' + (myTurn ? '' : ' view') + '">' + (s.hand.length ? s.hand.map((id) =>
+      cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
+    if (myTurn) {
+      h += '<div class="actions"><button class="btn primary" data-act="play"' + (armed == null ? ' disabled' : '') + '>' + t('play') + '</button>' +
+        '<button class="btn" data-act="best">' + t('best') + '</button>' +
+        (settings.hint ? '<button class="btn" data-act="hint">' + t('hint') + '</button>' : '') +
+        '<button class="btn" data-act="clear"' + ((armed == null && !sel.size) ? ' disabled' : '') + '>' + t('clear') + '</button></div><p class="hint-t">' + t('howTo') + '</p>';
+    } else if (playing) h += '<p class="hint-t">' + t('waitOpp') + '</p>';
+  }
+  if (note) h += '<p class="note">' + esc(note) + '</p>';
+  h += '</section>';
+  if (mode === 'online') h += '<div class="reacts">' + ['👍', '😂', '😮', '👏', '🔥', '😅'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>';
+  return h + '</main>';
+}
+let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
+
+function render() {
+  const app = $('#app');
+  if (!S) { app.innerHTML = homeHTML(); const m = $('#tm'), g = $('#gl'); if (m) m.value = String(store.get('timer', 0)); if (g) g.value = String(store.get('goal', 0)); stopTick(); return; }
+  const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
+  if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
+  app.innerHTML = gameHTML();
+  const f2 = app.querySelector('.floor'); if (f2) f2.scrollTop = st;
+  startTick();
+}
+function startTick() {
+  stopTick();
+  if (!S || !S.timer || S.status !== 'playing') return;
+  const upd = () => { const e = $('#tmr'); if (e) e.textContent = t('youTimer') + ' ' + Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000)); };
+  upd(); tickId = setInterval(upd, 500);
+}
+function stopTick() { if (tickId) clearInterval(tickId); tickId = null; }
+
+/* ---------- نوافذ ---------- */
+function openModal(kind, html) {
+  const m = $('#modal'); m.dataset.kind = kind; m.hidden = false;
+  m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+}
+function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.dataset.kind = ''; }
+const closeBtn = () => '<button class="btn" data-act="close">' + t('close') + '</button>';
+function rulesModal() { openModal('rules', '<h2>' + t('rulesT') + '</h2><ul>' + RULES[lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + closeBtn()); }
+function setRow(label, ctl) { return '<div class="setrow"><span>' + label + '</span>' + ctl + '</div>'; }
+const sw = (k) => '<input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '>';
+const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+function settingsModal() {
+  openModal('settings', '<h2>' + t('settings') + '</h2>' +
+    setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
+    setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
+    setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')]])) +
+    setRow(t('cardSize'), sel2('cards', [['normal', t('csNormal')], ['big', t('csBig')]])) +
+    setRow(t('hintOn'), sw('hint')) + setRow(t('celebrate'), sw('celebrate')) +
+    setRow(t('language'), sel2('lang', [['ar', 'العربية'], ['en', 'English']])) +
+    '<button class="btn" data-act="resetstats">' + t('resetStats') + '</button>' + closeBtn());
+}
+function statsModal() {
+  const ach = [['a1', 'a1d'], ['a2', 'a2d'], ['a3', 'a3d'], ['a4', 'a4d']].map((a) =>
+    '<div class="' + (stats.ach[a[0]] ? '' : 'locked') + '"><span>' + (stats.ach[a[0]] ? '🏆' : '🔒') + '</span><div><b>' + t(a[0]) + '</b><br><span class="sub">' + t(a[1]) + '</span></div></div>').join('');
+  openModal('stats', '<h2>' + t('stats') + '</h2><div class="stats">' +
+    [['sGames', stats.games], ['sWins', stats.wins], ['sLosses', stats.losses], ['sTies', stats.ties], ['sBasras', stats.basras], ['sStreak', stats.best]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') +
+    '</div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
+}
+function installModal() {
+  openModal('install', '<h2>' + t('installTitle') + '</h2>' + (deferredInstall ? '<button class="btn primary" data-act="doinstall">' + t('installBtn') + '</button>' : '') +
+    '<ul><li>' + t('installAndroid') + '</li><li>' + t('installIos') + '</li><li>' + t('installDesk') + '</li></ul>' + closeBtn());
+}
+function menuModal() {
+  openModal('menu', '<h2>' + t('menu') + '</h2><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
+    '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button>' +
+    '<button class="btn" data-act="leave">' + t('leave') + '</button>' + closeBtn());
+}
+function chatModal() {
+  unread = 0; updateBadge();
+  openModal('chat', '<h2>' + t('chatT') + '</h2><div class="chat-list" id="clist"></div><form class="chat-send" id="cform"><input type="text" id="cin" maxlength="120" placeholder="' + t('chatPh') + '" autocomplete="off"><button class="btn primary" type="submit">' + t('send') + '</button></form>' + closeBtn());
+  renderChat();
+}
+function renderChat() {
+  const l = $('#clist'); if (!l) return;
+  l.innerHTML = chat.map((m) => '<div class="m ' + (m.from === S.you ? 'me' : 'them') + '"><small>' + esc(nameOf(m.from)) + '</small>' + esc(m.text) + '</div>').join('');
+  l.scrollTop = l.scrollHeight;
+}
+
+/* ---------- تأثيرات ---------- */
+let toastT = null;
+function toast(msg) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2600); }
+function floatEmoji(e, mine) {
+  const d = document.createElement('div'); d.className = 'float'; d.textContent = e;
+  d.style.left = (20 + rnd(60)) + '%'; d.style.top = (mine ? 62 : 20) + '%';
+  $('#fx').appendChild(d); setTimeout(() => d.remove(), 2000);
+}
+function confetti() {
+  const cols = ['#e2a42b', '#c6283b', '#2b7a6e', '#3f7fd6', '#fbfaf6'];
+  for (let i = 0; i < 36; i++) {
+    const d = document.createElement('div'); d.className = 'confetti'; d.style.left = rnd(100) + '%';
+    d.style.background = cols[rnd(cols.length)]; d.style.animationDelay = (rnd(500) / 1000) + 's';
+    $('#fx').appendChild(d); setTimeout(() => d.remove(), 3000);
+  }
+}
+function copyText(txt) {
+  const done = () => toast(t('copied'));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => toast(txt)); else toast(txt);
+}
+
+/* ---------- أفعال ---------- */
+function readName() {
+  const el = $('#nm'); const v = el ? el.value.trim().slice(0, 14) : playerName;
+  if (v.length < 1) { homeErr = t('needName'); const e = $('#herr'); if (e) e.textContent = homeErr; return null; }
+  playerName = v; store.set('name', v); return v;
+}
+function doPlayCard(id) {
+  if (busy || !S) return; busy = true; setTimeout(() => { busy = false; }, 250);
+  const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
+  send({ t: 'play', card: id, sel: take });
+}
+function pickBest() {
+  const s = S; let card = armed, take = [];
+  if (card != null) take = G.bestCapture(s.floor, card);
+  else { const h = G.hintFor(s.floor, s.hand); if (h.capture) { card = h.card; take = h.take; } }
+  if (!take.length) { toast(t('noCap')); return; }
+  armed = card; sel = new Set(take.filter((c) => G.VAL(c) !== G.VAL(card))); render();
+}
+function leaveGame() {
+  store.set('session', null); Local.stop(); S = null; mode = null; chat = []; unread = 0; prevFloor = new Set(); homeErr = '';
+  closeModal(); history.replaceState(null, '', location.pathname); render();
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id != null ? +el.dataset.id : null;
+  const myTurn = !!(S && S.status === 'playing' && S.turn === S.you);
+  switch (act) {
+    case 'lang': settings.lang = lang === 'ar' ? 'en' : 'ar'; applySettings(); Object.keys(faceCache).forEach((k) => delete faceCache[k]); render(); break;
+    case 'create': {
+      const n = readName(); if (!n) break;
+      store.set('timer', +$('#tm').value); store.set('goal', +$('#gl').value);
+      mode = 'online'; pending = 'create'; homeErr = '';
+      netSend({ t: 'create', token: token, name: n, timer: +$('#tm').value, target: +$('#gl').value }); break;
+    }
+    case 'join': {
+      const n = readName(); if (!n) break;
+      const c = $('#cd').value.trim().toUpperCase();
+      if (c.length !== 4) { homeErr = t('badCode'); $('#herr').textContent = homeErr; break; }
+      mode = 'online'; pending = 'join'; homeErr = '';
+      netSend({ t: 'join', code: c, token: token, name: n }); break;
+    }
+    case 'cpu': {
+      const n = readName(); if (!n) break;
+      mode = 'local'; chat = []; Local.start(n, +$('#gl').value); break;
+    }
+    case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
+    case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; render(); } } break;
+    case 'play': if (myTurn && armed != null) doPlayCard(armed); break;
+    case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
+    case 'best': if (myTurn) pickBest(); break;
+    case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
+    case 'newgame': send({ t: 'newgame' }); break;
+    case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
+    case 'copy': copyText(inviteLink()); break;
+    case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;
+    case 'mute': settings.sound = !settings.sound; store.set('settings', settings); render(); break;
+    case 'chat': chatModal(); break;
+    case 'menu': menuModal(); break;
+    case 'rules': rulesModal(); break;
+    case 'settings': settingsModal(); break;
+    case 'stats': statsModal(); break;
+    case 'install': installModal(); break;
+    case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
+    case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }; store.set('stats', stats); statsModal(); break;
+    case 'leave': leaveGame(); break;
+    case 'close': closeModal(); break;
+    default: break;
+  }
+});
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset && e.target.dataset.set; if (!k) return;
+  settings[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  applySettings();
+  if (k === 'lang') { Object.keys(faceCache).forEach((x) => delete faceCache[x]); settingsModal(); }
+  render();
+});
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'cform') return;
+  e.preventDefault();
+  const i = $('#cin'), v = i.value.trim(); if (!v) return;
+  send({ t: 'chat', text: v }); i.value = '';
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.c[data-act]')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Enter' && e.target.id === 'cd') { const b = document.querySelector('[data-act="join"]'); if (b) b.click(); }
+});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+
+/* ---------- تشغيل ---------- */
+applySettings();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+const sess = store.get('session', null);
+if (sess && sess.code) { mode = 'online'; }
+render();
+connect();
+})();
