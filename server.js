@@ -14,28 +14,42 @@ const MIME = {
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon'
 };
 
+/* الملفات بتتحمّل في الذاكرة مرة واحدة وتتضغط (gzip)، وبعدها الرد فوري مع ETag */
+const zlib = require('zlib');
+const files = new Map();
+(function load(dir, base) {
+  for (const n of fs.readdirSync(dir)) {
+    const p = path.join(dir, n), url = base + n;
+    if (fs.statSync(p).isDirectory()) { load(p, url + '/'); continue; }
+    const body = fs.readFileSync(p), ext = path.extname(n), text = /\.(html|js|css|json|webmanifest|svg|txt|xml)$/.test(n);
+    files.set(url, {
+      body, gz: text ? zlib.gzipSync(body, { level: 9 }) : null, type: MIME[ext] || 'application/octet-stream',
+      etag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"',
+      cache: /^\/icons\//.test(url) ? 'public, max-age=86400' : 'no-cache'
+    });
+  }
+})(PUB, '/');
+const SEC = {
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+};
+
 const server = http.createServer((req, res) => {
   let u = '/';
   try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) { /* خليها / */ }
-  if (u === '/healthz') { res.end('ok'); return; }
+  if (u === '/healthz') { res.writeHead(200, { 'cache-control': 'no-store' }); res.end('ok'); return; }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
   if (u === '/') u = '/index.html';
-  const f = path.normalize(path.join(PUB, u));
-  if (!f.startsWith(PUB)) { res.writeHead(403); res.end(); return; }
-  fs.readFile(f, (e, d) => {
-    if (e) {
-      fs.readFile(path.join(PUB, 'index.html'), (e2, d2) => {
-        res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-cache' });
-        res.end(d2);
-      });
-      return;
-    }
-    const ext = path.extname(f);
-    res.writeHead(200, {
-      'content-type': MIME[ext] || 'application/octet-stream',
-      'cache-control': (ext === '.html' || u === '/sw.js') ? 'no-cache' : 'public, max-age=600'
-    });
-    res.end(d);
-  });
+  let f = files.get(u);
+  if (!f && !path.extname(u)) f = files.get('/index.html'); // الصفحات الغريبة ترجع للصفحة الرئيسية
+  if (!f) { res.writeHead(404, SEC); res.end('Not found'); return; }
+  const h = Object.assign({ 'content-type': f.type, etag: f.etag, 'cache-control': f.cache, vary: 'accept-encoding' }, SEC);
+  if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, h); res.end(); return; }
+  let body = f.body;
+  if (f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { body = f.gz; h['content-encoding'] = 'gzip'; }
+  h['content-length'] = body.length;
+  res.writeHead(200, h);
+  res.end(req.method === 'HEAD' ? undefined : body);
 });
 
 const wss = new WebSocketServer({ server, maxPayload: 4096 });

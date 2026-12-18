@@ -223,3 +223,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
   .c .face{transition:none}
   .c.pop,.banner.fresh,.float,.confetti{animation:none}
 }
+
+.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:14px 0 calc(14px + env(safe-area-inset-bottom))}
+.foot p{margin:4px 0}
+.lnk{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+@media (max-height:860px){.hint-t{display:none}}

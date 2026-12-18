@@ -40,7 +40,9 @@ const I18N = {
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
-    yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت'
+    yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت',
+    about: 'عن اللعبة', aboutT: 'عن بصرة زيزو', aboutP1: 'بصرة زيزو لعبة كوتشينة مصرية لاتنين، بتلعبوها أونلاين من أي موبايل أو كمبيوتر بمجرد ما تبعت كود الغرفة لصاحبك.',
+    aboutP2: 'فكرة اللعبة وقواعدها من اختراع {z}، واتعملت كموقع عشان الشلة تلعب سوا من أي مكان.', credit: 'فكرة اللعبة: {z}', free: 'مجانية بدون تسجيل', privacy: 'الموقع مش بيطلب أي حساب ولا بيحفظ غير اسمك وإعداداتك على جهازك.'
   },
   en: {
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online two-player Basra card game',
@@ -76,7 +78,9 @@ const I18N = {
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
-    yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time'
+    yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time',
+    about: 'About', aboutT: 'About Basra Zizo', aboutP1: 'Basra Zizo is an Egyptian two-player card game you can play online from any phone or computer, just by sending your friend the room code.',
+    aboutP2: 'The game idea and its rules were invented by {z}. It was built as a website so friends can play together from anywhere.', credit: 'Game idea: {z}', free: 'Free, no sign-up', privacy: 'The site asks for no account and only stores your name and settings on your device.'
   }
 };
 const RULES = {
@@ -162,6 +166,7 @@ const buzz = (p) => { if (settings.vibrate && navigator.vibrate) { try { navigat
 
 /* ---------- رسم الكروت ---------- */
 const SUITS = ['h', 'd', 's', 'c'];
+const ZIZO = { ar: 'محمد حمدي (زيزو)', en: 'Mohamed Hamdy (Zizo)' };
 const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
 const RL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
 const L = 33, C = 50, R = 67, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
@@ -356,7 +361,8 @@ function homeHTML() {
     '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
-    '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button></nav></main>';
+    '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button></nav>' +
+    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · ' + t('free') + '</p></footer></main>';
 }
 let pendingCode = '';
 try { const q = new URLSearchParams(location.search).get('r'); if (q) pendingCode = q.toUpperCase().slice(0, 4); } catch (e) { /* تجاهل */ }
@@ -473,6 +479,9 @@ function openModal(kind, html) {
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.dataset.kind = ''; }
 const closeBtn = () => '<button class="btn" data-act="close">' + t('close') + '</button>';
 function rulesModal() { openModal('rules', '<h2>' + t('rulesT') + '</h2><ul>' + RULES[lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + closeBtn()); }
+function aboutModal() {
+  openModal('about', '<h2>' + t('aboutT') + '</h2><p>' + t('aboutP1') + '</p><p>' + t('aboutP2', { z: '<b>' + ZIZO[lang] + '</b>' }) + '</p><p class="sub">' + t('privacy') + '</p>' + closeBtn());
+}
 function setRow(label, ctl) { return '<div class="setrow"><span>' + label + '</span>' + ctl + '</div>'; }
 const sw = (k) => '<input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '>';
 const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
@@ -500,7 +509,7 @@ function installModal() {
 function menuModal() {
   openModal('menu', '<h2>' + t('menu') + '</h2><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
     '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button>' +
-    '<button class="btn" data-act="leave">' + t('leave') + '</button>' + closeBtn());
+    '<button class="btn" data-act="about">' + t('about') + '</button><button class="btn" data-act="leave">' + t('leave') + '</button>' + closeBtn());
 }
 function chatModal() {
   unread = 0; updateBadge();
@@ -598,6 +607,7 @@ document.addEventListener('click', (e) => {
     case 'settings': settingsModal(); break;
     case 'stats': statsModal(); break;
     case 'install': installModal(); break;
+    case 'about': aboutModal(); break;
     case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
     case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }; store.set('stats', stats); statsModal(); break;
     case 'leave': leaveGame(); break;
