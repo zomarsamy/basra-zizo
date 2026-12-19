@@ -1,0 +1,104 @@
+/* حسابات اللاعبين: تسجيل، أصحاب، إحصائيات (بتكلم Supabase مباشرة بمفتاح عام، والحماية بـ RLS) */
+(function () {
+'use strict';
+let cfg = null, sess = null, me = null;
+const KEY = 'bz.acct';
+const NAME_RE = /^[A-Za-z0-9_\u0600-\u06FF]{3,14}$/;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const save = (s) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* تجاهل */ } };
+
+async function raw(path, opt, auth) {
+  const h = Object.assign({ apikey: cfg.key, 'content-type': 'application/json' }, (opt && opt.headers) || {});
+  if (auth) h.authorization = 'Bearer ' + auth;
+  const r = await fetch(cfg.url + path, Object.assign({}, opt, { headers: h }));
+  let body = null; try { body = await r.json(); } catch (e) { /* مفيش رد */ }
+  return { ok: r.ok, status: r.status, body };
+}
+function setSession(b) {
+  sess = { access: b.access_token, refresh: b.refresh_token, exp: Date.now() + (b.expires_in || 3600) * 1000 - 60000 };
+  save(sess);
+}
+async function token() {
+  if (!sess) return null;
+  if (Date.now() < sess.exp) return sess.access;
+  const r = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sess.refresh }) });
+  if (!r.ok) { sess = null; me = null; save(null); return null; }
+  setSession(r.body); return sess.access;
+}
+async function rest(path, opt) {
+  const t = await token(); if (!t) throw new Error('auth');
+  const r = await raw('/rest/v1/' + path, opt, t);
+  if (!r.ok) throw new Error((r.body && (r.body.message || r.body.error)) || 'error');
+  return r.body;
+}
+function errCode(r) {
+  const m = String((r.body && (r.body.msg || r.body.error_description || r.body.message)) || '').toLowerCase();
+  if (/database error/.test(m)) return 'nametaken';
+  if (/already|registered|exists/.test(m)) return 'exists';
+  if (/invalid login|credentials/.test(m)) return 'badlogin';
+  if (/password/.test(m)) return 'weakpw';
+  if (/email/.test(m)) return 'bademail';
+  if (/rate|too many|seconds/.test(m)) return 'rate';
+  return 'generic';
+}
+async function loadMe() {
+  const t = await token(); if (!t) return null;
+  const u = await raw('/auth/v1/user', null, t);
+  if (!u.ok) { sess = null; save(null); return null; }
+  const p = await rest('profiles?select=username&id=eq.' + u.body.id);
+  me = { id: u.body.id, email: u.body.email, username: (p[0] && p[0].username) || (u.body.user_metadata && u.body.user_metadata.username) || 'لاعب' };
+  return me;
+}
+
+const Account = {
+  nameOk: (n) => NAME_RE.test(n),
+  get user() { return me; },
+  async init() {
+    try { const r = await fetch('/config.json'); cfg = await r.json(); } catch (e) { return null; }
+    sess = load(); if (!sess) return null;
+    try { return await loadMe(); } catch (e) { return null; }
+  },
+  token,
+  async signUp(email, pw, username) {
+    if (!NAME_RE.test(username)) return { err: 'badname' };
+    const dup = await raw('/rest/v1/profiles?select=id&username=ilike.' + encodeURIComponent(username) + '&limit=1', null, null);
+    // القراءة محتاجة تسجيل دخول، فلو رجع خطأ صلاحيات نسيب الفحص للقاعدة (فهرس فريد)
+    if (dup.ok && dup.body && dup.body.length) return { err: 'nametaken' };
+    const r = await raw('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: pw, data: { username } }) });
+    if (!r.ok) return { err: errCode(r) };
+    if (!r.body.access_token) return { err: 'confirm' };
+    setSession(r.body); await loadMe(); return { ok: true };
+  },
+  async signIn(email, pw) {
+    const r = await raw('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password: pw }) });
+    if (!r.ok) return { err: errCode(r) };
+    setSession(r.body); await loadMe(); return { ok: true };
+  },
+  async signOut() {
+    const t = sess && sess.access; sess = null; me = null; save(null);
+    if (t) { try { await raw('/auth/v1/logout', { method: 'POST' }, t); } catch (e) { /* تجاهل */ } }
+  },
+  async stats() { const r = await rest('stats?select=*&user_id=eq.' + me.id); return r[0] || null; },
+  async friends() {
+    const rows = await rest('friendships?select=id,requester,addressee,status');
+    const ids = Array.from(new Set(rows.map((x) => (x.requester === me.id ? x.addressee : x.requester))));
+    const names = {};
+    if (ids.length) (await rest('profiles?select=id,username&id=in.(' + ids.join(',') + ')')).forEach((p) => { names[p.id] = p.username; });
+    return rows.map((x) => {
+      const other = x.requester === me.id ? x.addressee : x.requester;
+      return { id: x.id, uid: other, name: names[other] || '؟', status: x.status, incoming: x.addressee === me.id && x.status === 'pending' };
+    });
+  },
+  async addFriend(username) {
+    if (!NAME_RE.test(username)) return { err: 'badname' };
+    const p = await rest('profiles?select=id,username&username=ilike.' + encodeURIComponent(username) + '&limit=1');
+    if (!p[0]) return { err: 'nouser' };
+    if (p[0].id === me.id) return { err: 'self' };
+    try { await rest('friendships', { method: 'POST', body: JSON.stringify({ requester: me.id, addressee: p[0].id }) }); } catch (e) { return { err: 'dupe' }; }
+    return { ok: true };
+  },
+  accept: (id) => rest('friendships?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'accepted' }) }),
+  remove: (id) => rest('friendships?id=eq.' + id, { method: 'DELETE' })
+};
+window.BasraAccount = Account;
+})();

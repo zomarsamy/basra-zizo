@@ -42,7 +42,14 @@ const I18N = {
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
     yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت',
     about: 'عن اللعبة', aboutT: 'عن بصرة زيزو', aboutP1: 'بصرة زيزو لعبة كوتشينة مصرية لاتنين، بتلعبوها أونلاين من أي موبايل أو كمبيوتر بمجرد ما تبعت كود الغرفة لصاحبك.',
-    aboutP2: 'فكرة اللعبة وقواعدها من اختراع {z}، واتعملت كموقع عشان الشلة تلعب سوا من أي مكان.', credit: 'فكرة اللعبة: {z}', free: 'مجانية بدون تسجيل', privacy: 'الموقع مش بيطلب أي حساب ولا بيحفظ غير اسمك وإعداداتك على جهازك.'
+    aboutP2: 'فكرة اللعبة وقواعدها من اختراع {z}، واتعملت كموقع عشان الشلة تلعب سوا من أي مكان.', credit: 'فكرة اللعبة: {z}', free: 'مجانية بدون تسجيل', privacy: 'الموقع مش بيطلب أي حساب ولا بيحفظ غير اسمك وإعداداتك على جهازك.',
+    account: 'حسابي', login: 'تسجيل الدخول', signup: 'حساب جديد', email: 'الإيميل', password: 'الباسورد (6 حروف على الأقل)', username: 'اسم اللاعب (3 إلى 14 حرف أو رقم)',
+    logout: 'تسجيل الخروج', friends: 'الأصحاب', random: 'العب مع حد عشوائي', searching: 'بندوّر على خصم…', cancel: 'إلغاء', addFriend: 'ضيف صاحب', addPh: 'اسم اللاعب',
+    add: 'إضافة', accept: 'قبول', decline: 'رفض', remove: 'حذف', invite2: 'ادعُه', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصحاب. ضيف حد باسمه.', invitedYou: '{n} دعاك للعب', joinNow: 'ادخل',
+    online: 'أونلاين', offline: 'أوفلاين', hello: 'أهلاً {n}', accountHint: 'سجّل حساب عشان تتحفظ إحصائياتك وتضيف أصحابك. اللعب بالكود شغال من غير حساب.', onlineStats: 'إحصائياتك على الحساب',
+    e_exists: 'الإيميل ده متسجل قبل كده', e_badlogin: 'الإيميل أو الباسورد غلط', e_weakpw: 'الباسورد ضعيف، اكتب 6 حروف على الأقل', e_bademail: 'الإيميل مش صحيح', e_rate: 'محاولات كتير، جرّب بعد شوية',
+    e_generic: 'حصلت مشكلة، جرّب تاني', e_badname: 'الاسم لازم يكون من 3 لـ14 حرف أو رقم أو _', e_nametaken: 'الاسم ده مأخوذ، اختار غيره', e_confirm: 'اتبعتلك رسالة تأكيد على الإيميل، أكدها وبعدين سجّل دخول',
+    e_nouser: 'مفيش لاعب بالاسم ده', e_self: 'ده اسمك إنت', e_dupe: 'الطلب ده موجود بالفعل', requestSent: 'اتبعت طلب الصداقة', needAcct: 'سجّل دخول الأول', loading: 'بنحمّل…', noInvite: 'ادخل غرفة الأول وبعدين ادعُ صاحبك'
   },
   en: {
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online two-player Basra card game',
@@ -80,7 +87,14 @@ const I18N = {
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
     yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time',
     about: 'About', aboutT: 'About Basra Zizo', aboutP1: 'Basra Zizo is an Egyptian two-player card game you can play online from any phone or computer, just by sending your friend the room code.',
-    aboutP2: 'The game idea and its rules were invented by {z}. It was built as a website so friends can play together from anywhere.', credit: 'Game idea: {z}', free: 'Free, no sign-up', privacy: 'The site asks for no account and only stores your name and settings on your device.'
+    aboutP2: 'The game idea and its rules were invented by {z}. It was built as a website so friends can play together from anywhere.', credit: 'Game idea: {z}', free: 'Free, no sign-up', privacy: 'The site asks for no account and only stores your name and settings on your device.',
+    account: 'Account', login: 'Sign in', signup: 'Sign up', email: 'Email', password: 'Password (at least 6 characters)', username: 'Player name (3 to 14 letters or digits)',
+    logout: 'Sign out', friends: 'Friends', random: 'Play a random opponent', searching: 'Looking for an opponent…', cancel: 'Cancel', addFriend: 'Add a friend', addPh: 'Player name',
+    add: 'Add', accept: 'Accept', decline: 'Decline', remove: 'Remove', invite2: 'Invite', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name.', invitedYou: '{n} invited you to play', joinNow: 'Join',
+    online: 'Online', offline: 'Offline', hello: 'Hello {n}', accountHint: 'Create an account to save your stats and add friends. Playing with a room code works without one.', onlineStats: 'Your account stats',
+    e_exists: 'This email is already registered', e_badlogin: 'Wrong email or password', e_weakpw: 'Weak password, use at least 6 characters', e_bademail: 'Invalid email', e_rate: 'Too many attempts, try again soon',
+    e_generic: 'Something went wrong, try again', e_badname: 'Name must be 3 to 14 letters, digits or _', e_nametaken: 'That name is taken, pick another', e_confirm: 'We sent a confirmation email. Confirm it, then sign in',
+    e_nouser: 'No player with that name', e_self: 'That is your own name', e_dupe: 'This request already exists', requestSent: 'Friend request sent', needAcct: 'Sign in first', loading: 'Loading…', noInvite: 'Join a room first, then invite your friend'
   }
 };
 const RULES = {
@@ -219,6 +233,7 @@ let sel = new Set(), armed = null, hintShow = null, note = '', busy = false;
 let ws = null, wsOpen = false, wsQueue = [], connState = 'connecting', retry = 0;
 let pending = null;         // طلب اتبعت لحد ما نرد عليه (إنشاء أو دخول)
 let chat = [], unread = 0, homeErr = '';
+let searching = false, onlineIds = new Set(), friendsCache = null;
 let deadlineAt = 0, tickId = null, deferredInstall = null;
 
 /* ---------- اتصال أونلاين ---------- */
@@ -226,23 +241,33 @@ function connect() {
   try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host); } catch (e) { return; }
   ws.onopen = () => {
     wsOpen = true; retry = 0; connState = 'connected';
-    wsQueue.splice(0).forEach((m) => ws.send(m));
-    const sess = store.get('session', null);
-    if (sess && mode === 'online' && !pending) ws.send(JSON.stringify({ t: 'join', code: sess.code, token: token, name: playerName }));
-    updateConn();
+    wsReady = false; updateConn();
+    const A = window.BasraAccount;
+    if (A && A.user) {
+      A.token().then((jwt) => { if (jwt) ws.send(JSON.stringify({ t: 'auth', jwt: jwt })); else flushReady(); }, flushReady);
+      setTimeout(flushReady, 4000);
+    } else flushReady();
   };
   ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onServer(m); };
-  ws.onclose = () => { wsOpen = false; connState = 'reconnecting'; updateConn(); setTimeout(connect, Math.min(1000 * (++retry), 5000)); };
+  ws.onclose = () => { wsOpen = false; wsReady = false; connState = 'reconnecting'; updateConn(); setTimeout(connect, Math.min(1000 * (++retry), 5000)); };
   ws.onerror = () => { try { ws.close(); } catch (e) { /* تجاهل */ } };
+}
+let wsReady = false;
+function flushReady() {
+  if (wsReady || !wsOpen) return;
+  wsReady = true;
+  wsQueue.splice(0).forEach((m) => ws.send(m));
+  const sess = store.get('session', null);
+  if (sess && mode === 'online' && !pending && !S) ws.send(JSON.stringify({ t: 'join', code: sess.code, token: token, name: playerName }));
 }
 function netSend(m) {
   const s = JSON.stringify(m);
-  if (wsOpen) ws.send(s); else wsQueue.push(s);
+  if (wsOpen && wsReady) ws.send(s); else wsQueue.push(s);
 }
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
-  if (m.t === 'state') { pending = null; mode = 'online'; store.set('session', { code: m.code }); onState(m); }
+  if (m.t === 'state') { pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
   else if (m.t === 'err') {
     pending = null;
     if (m.code === 'notfound') store.set('session', null);
@@ -250,6 +275,10 @@ function onServer(m) {
     else toast(t(m.code === 'full' ? 'full' : 'notfound'));
     if (S && m.code === 'notfound') { S = null; mode = null; render(); }
   }
+  else if (m.t === 'authed' || m.t === 'autherr') flushReady();
+  else if (m.t === 'queued') { searching = true; openModal('queue', '<h2>' + t('searching') + '</h2><button class="btn" data-act="unqueue">' + t('cancel') + '</button>'); }
+  else if (m.t === 'presence') { onlineIds = new Set(m.online); if ($('#modal').dataset.kind === 'friends') renderFriends(); }
+  else if (m.t === 'invite') openModal('invite', '<h2>' + t('invitedYou', { n: esc(m.from) }) + '</h2><div class="actions"><button class="btn primary" data-act="acceptinvite" data-code="' + esc(m.code) + '">' + t('joinNow') + '</button><button class="btn" data-act="close">' + t('decline') + '</button></div>');
   else if (m.t === 'react') floatEmoji(m.e, false);
   else if (m.t === 'chat') {
     chat.push(m); if (chat.length > 30) chat.shift();
@@ -347,17 +376,24 @@ function connPill() {
 function updateConn() { const e = $('#cs'); if (e) e.textContent = t(connState === 'connected' ? 'connected' : connState === 'reconnecting' ? 'reconnecting' : 'connecting'); }
 function updateBadge() { const b = $('#chatbadge'); if (b) { b.textContent = unread; b.hidden = !unread; } }
 
+const AU = () => (window.BasraAccount && window.BasraAccount.user) || null;
+function acctCard() {
+  const u = AU();
+  if (!u) return '<div class="acct"><p>' + t('accountHint') + '</p><div class="actions"><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div></div>';
+  return '<div class="acct"><p><b>' + t('hello', { n: esc(u.username) }) + '</b></p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
+}
 function homeHTML() {
   const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel"><label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" value="' + esc(playerName) + '"></label>' +
+    '<section class="panel">' + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" value="' + esc(playerName) + '"></label>') +
     '<div class="two"><label class="f">' + t('timer') + '<select id="tm"><option value="0">' + t('none') + '</option><option value="30">' + t('s30') + '</option><option value="60">' + t('s60') + '</option></select></label>' +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option><option value="100">' + t('g100') + '</option></select></label></div>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
     '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button></div>' +
+    '<button class="btn block" data-act="random">' + t('random') + '</button>' +
     '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
@@ -495,12 +531,58 @@ function settingsModal() {
     setRow(t('language'), sel2('lang', [['ar', 'العربية'], ['en', 'English']])) +
     '<button class="btn" data-act="resetstats">' + t('resetStats') + '</button>' + closeBtn());
 }
+function authModal(tab, err) {
+  const su = tab === 'signup';
+  openModal('auth', '<h2>' + t(su ? 'signup' : 'login') + '</h2><div class="actions"><button class="btn' + (su ? '' : ' primary') + '" data-act="authtab" data-tab="login">' + t('login') + '</button><button class="btn' + (su ? ' primary' : '') + '" data-act="authtab" data-tab="signup">' + t('signup') + '</button></div>' +
+    '<label class="f">' + t('email') + '<input type="email" id="ae" autocomplete="email" dir="ltr"></label>' +
+    '<label class="f">' + t('password') + '<input type="password" id="ap" autocomplete="' + (su ? 'new-password' : 'current-password') + '" dir="ltr"></label>' +
+    (su ? '<label class="f">' + t('username') + '<input type="text" id="au" maxlength="14" autocomplete="username"></label>' : '') +
+    '<p class="err" id="aerr">' + esc(err || '') + '</p><button class="btn primary" data-act="authgo" data-tab="' + tab + '">' + t(su ? 'signup' : 'login') + '</button>' + closeBtn());
+}
+async function doAuth(tab) {
+  const A = window.BasraAccount, em = $('#ae').value.trim(), pw = $('#ap').value, un = tab === 'signup' ? $('#au').value.trim() : '';
+  const eb = $('#aerr'); eb.textContent = t('loading');
+  const r = tab === 'signup' ? await A.signUp(em, pw, un) : await A.signIn(em, pw);
+  if (r.err) { eb.textContent = t('e_' + r.err); return; }
+  closeModal(); playerName = A.user.username; store.set('name', playerName); render();
+  try { ws.close(); } catch (e) { /* هيتوصل تاني ويتوثق */ }
+}
+async function doAddFriend() {
+  const i = $('#fname'); if (!i || !i.value.trim()) return;
+  const r = await window.BasraAccount.addFriend(i.value.trim());
+  if (r.err) { toast(t('e_' + r.err)); return; }
+  toast(t('requestSent')); friendsModal();
+}
+function friendsModal() {
+  if (!AU()) { authModal('login'); return; }
+  openModal('friends', '<h2>' + t('friends') + '</h2><div id="flist"><p>' + t('loading') + '</p></div>' +
+    '<div class="joinrow"><input type="text" id="fname" maxlength="14" placeholder="' + t('addPh') + '"><button class="btn" data-act="fadd">' + t('add') + '</button></div>' + closeBtn());
+  window.BasraAccount.friends().then((rows) => {
+    friendsCache = rows; renderFriends();
+    const ids = rows.filter((x) => x.status === 'accepted').map((x) => x.uid);
+    if (ids.length) netSend({ t: 'presence', ids: ids });
+  }, () => { const l = $('#flist'); if (l) l.textContent = t('e_generic'); });
+}
+function renderFriends() {
+  const l = $('#flist'); if (!l || !friendsCache) return;
+  const reqs = friendsCache.filter((x) => x.incoming), fr = friendsCache.filter((x) => x.status === 'accepted'), sent = friendsCache.filter((x) => x.status === 'pending' && !x.incoming);
+  let h = '';
+  if (reqs.length) h += '<h3>' + t('requests') + '</h3>' + reqs.map((x) => '<div class="setrow"><span>' + esc(x.name) + '</span><span><button class="btn" data-act="faccept" data-fid="' + x.id + '">' + t('accept') + '</button> <button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('decline') + '</button></span></div>').join('');
+  h += fr.length ? fr.map((x) => '<div class="setrow"><span><span class="dot' + (onlineIds.has(x.uid) ? ' on' : '') + '"></span> ' + esc(x.name) + ' <small>' + t(onlineIds.has(x.uid) ? 'online' : 'offline') + '</small></span><span>' +
+    (onlineIds.has(x.uid) ? '<button class="btn" data-act="finvite" data-uid="' + x.uid + '">' + t('invite2') + '</button> ' : '') + '<button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('remove') + '</button></span></div>').join('') : (reqs.length ? '' : '<p>' + t('noFriends') + '</p>');
+  h += sent.map((x) => '<div class="setrow"><span>' + esc(x.name) + ' <small>…</small></span><button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('cancel') + '</button></div>').join('');
+  l.innerHTML = h;
+}
 function statsModal() {
   const ach = [['a1', 'a1d'], ['a2', 'a2d'], ['a3', 'a3d'], ['a4', 'a4d']].map((a) =>
     '<div class="' + (stats.ach[a[0]] ? '' : 'locked') + '"><span>' + (stats.ach[a[0]] ? '🏆' : '🔒') + '</span><div><b>' + t(a[0]) + '</b><br><span class="sub">' + t(a[1]) + '</span></div></div>').join('');
   openModal('stats', '<h2>' + t('stats') + '</h2><div class="stats">' +
     [['sGames', stats.games], ['sWins', stats.wins], ['sLosses', stats.losses], ['sTies', stats.ties], ['sBasras', stats.basras], ['sStreak', stats.best]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') +
-    '</div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
+    '</div><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
+  if (AU()) window.BasraAccount.stats().then((o) => {
+    const e = $('#ostats'); if (!e || !o) return;
+    e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
+  }, () => {});
 }
 function installModal() {
   openModal('install', '<h2>' + t('installTitle') + '</h2>' + (deferredInstall ? '<button class="btn primary" data-act="doinstall">' + t('installBtn') + '</button>' : '') +
@@ -545,6 +627,7 @@ function copyText(txt) {
 
 /* ---------- أفعال ---------- */
 function readName() {
+  if (window.BasraAccount && window.BasraAccount.user) { playerName = window.BasraAccount.user.username; return playerName; }
   const el = $('#nm'); const v = el ? el.value.trim().slice(0, 14) : playerName;
   if (v.length < 1) { homeErr = t('needName'); const e = $('#herr'); if (e) e.textContent = homeErr; return null; }
   playerName = v; store.set('name', v); return v;
@@ -586,6 +669,22 @@ document.addEventListener('click', (e) => {
       mode = 'online'; pending = 'join'; homeErr = '';
       netSend({ t: 'join', code: c, token: token, name: n }); break;
     }
+    case 'random': {
+      const n = readName(); if (!n) break;
+      mode = 'online'; pending = 'queue'; homeErr = '';
+      netSend({ t: 'queue', token: token, name: n }); break;
+    }
+    case 'unqueue': searching = false; netSend({ t: 'unqueue' }); mode = null; pending = null; closeModal(); break;
+    case 'acceptinvite': { const c = el.dataset.code; closeModal(); if (S) leaveGame(); mode = 'online'; pending = 'join'; netSend({ t: 'join', code: c, token: token, name: playerName || (AU() && AU().username) || '' }); break; }
+    case 'authopen': authModal('login'); break;
+    case 'authtab': authModal(el.dataset.tab); break;
+    case 'authgo': doAuth(el.dataset.tab); break;
+    case 'logout': window.BasraAccount.signOut().then(() => { friendsCache = null; try { ws.close(); } catch (x) { /* تجاهل */ } render(); }); break;
+    case 'friends': friendsModal(); break;
+    case 'fadd': doAddFriend(); break;
+    case 'faccept': window.BasraAccount.accept(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
+    case 'fremove': window.BasraAccount.remove(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
+    case 'finvite': if (S && mode === 'online' && S.status === 'waiting') { netSend({ t: 'invite', to: el.dataset.uid, code: S.code }); toast('✓'); } else toast(t('noInvite')); break;
     case 'cpu': {
       const n = readName(); if (!n) break;
       mode = 'local'; chat = []; Local.start(n, +$('#gl').value); break;
@@ -642,4 +741,5 @@ const sess = store.get('session', null);
 if (sess && sess.code) { mode = 'online'; }
 render();
 connect();
+if (window.BasraAccount) window.BasraAccount.init().then((u) => { if (u) { playerName = u.username; if (!S) render(); try { ws.close(); } catch (e) { /* هيتوصل ويتوثق */ } } });
 })();

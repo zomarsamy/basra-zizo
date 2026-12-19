@@ -1,0 +1,46 @@
+'use strict';
+/* التعامل مع Supabase من السيرفر: التحقق من المستخدم وتسجيل النتائج */
+const URL_ = (process.env.SUPABASE_URL || 'https://cajwfqzinvuzogvypgpi.supabase.co').replace(/\/$/, '');
+const PUB = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_3kDdFxPNxBVRvBmSXGPh0A_sU15MO0_';
+const SECRET = process.env.SUPABASE_SERVICE_KEY || '';
+
+async function call(path, opt) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+  try { return await fetch(URL_ + path, Object.assign({ signal: ctl.signal }, opt)); } finally { clearTimeout(tm); }
+}
+
+/* بيرجّع { id, username } لو التوكن سليم، أو null */
+async function verify(jwt) {
+  if (typeof jwt !== 'string' || jwt.length < 20 || jwt.length > 4000) return null;
+  try {
+    const h = { apikey: PUB, authorization: 'Bearer ' + jwt };
+    const r = await call('/auth/v1/user', { headers: h });
+    if (!r.ok) return null;
+    const u = await r.json();
+    if (!u || !u.id) return null;
+    let username = (u.user_metadata && u.user_metadata.username) || '';
+    const p = await call('/rest/v1/profiles?select=username&id=eq.' + encodeURIComponent(u.id), { headers: h });
+    if (p.ok) { const rows = await p.json(); if (rows[0] && rows[0].username) username = rows[0].username; }
+    return { id: u.id, username: String(username || 'لاعب').slice(0, 14) };
+  } catch (e) { return null; }
+}
+
+/* تحديث إحصائيات لاعب (محتاج المفتاح السري، ومن غيره الدالة بتتجاهل بهدوء) */
+async function recordResult(uid, res) {
+  if (!SECRET) return false;
+  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  try {
+    const r = await call('/rest/v1/stats?select=*&user_id=eq.' + encodeURIComponent(uid), { headers: h });
+    if (!r.ok) return false;
+    const s = (await r.json())[0]; if (!s) return false;
+    const streak = res.outcome === 'win' ? s.streak + 1 : res.outcome === 'loss' ? 0 : s.streak;
+    const patch = {
+      games: s.games + 1, wins: s.wins + (res.outcome === 'win' ? 1 : 0), losses: s.losses + (res.outcome === 'loss' ? 1 : 0),
+      ties: s.ties + (res.outcome === 'tie' ? 1 : 0), basras: s.basras + res.basras, streak: streak, best_streak: Math.max(s.best_streak, streak)
+    };
+    const w = await call('/rest/v1/stats?user_id=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: h, body: JSON.stringify(patch) });
+    return w.ok;
+  } catch (e) { return false; }
+}
+
+module.exports = { verify, recordResult, config: { url: URL_, key: PUB }, canRecord: !!SECRET };

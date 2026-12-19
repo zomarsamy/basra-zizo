@@ -228,3 +228,4 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .foot p{margin:4px 0}
 .lnk{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 @media (max-height:860px){.hint-t{display:none}}
+.acct{border:1px solid var(--panel-line);border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center}.acct p{margin:0 0 8px}.sheet h3{margin:10px 0 4px;font-size:1rem}

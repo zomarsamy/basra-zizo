@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const G = require('./public/game.js');
+const Acc = require('./accounts.js');
 
 const PUB = path.join(__dirname, 'public');
 const MIME = {
@@ -38,6 +39,7 @@ const server = http.createServer((req, res) => {
   let u = '/';
   try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) { /* خليها / */ }
   if (u === '/healthz') { res.writeHead(200, { 'cache-control': 'no-store' }); res.end('ok'); return; }
+  if (u === '/config.json') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); res.end(JSON.stringify(Acc.config)); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end(); return; }
   if (u === '/') u = '/index.html';
   let f = files.get(u);
@@ -63,6 +65,7 @@ function cleanName(s) {
   s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
   return s || 'لاعب';
 }
+const seatName = (ws, n) => (ws.user ? ws.user.username : cleanName(n));
 function newCode() {
   for (;;) {
     let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[randInt(CODE_CHARS.length)];
@@ -127,8 +130,21 @@ function doPlay(room, seat, card, sel) {
     const t = next.total;
     room.matchOver = Math.max(t[0], t[1]) >= room.target && t[0] !== t[1];
   }
+  if (next.status === 'done') recordGame(room, next);
   afterMove(room);
   return true;
+}
+/* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
+function recordGame(room, g) {
+  const a = room.seats[0], b = room.seats[1];
+  if (!a || !b || a.bot || b.bot || !a.uid || !b.uid || a.uid === b.uid) return;
+  if (room.recorded === room.gameNo) return;
+  room.recorded = room.gameNo;
+  const sc = G.scoresOf(g).sc;
+  [0, 1].forEach((i) => {
+    const me = sc[i], op = sc[1 - i];
+    Acc.recordResult(room.seats[i].uid, { outcome: me > op ? 'win' : me < op ? 'loss' : 'tie', basras: g.basra[i] });
+  });
 }
 function botMove(room) {
   const g = room.g; if (!g || g.status !== 'playing') return;
@@ -151,6 +167,9 @@ function attach(ws, room, seat) {
   room.touched = Date.now();
 }
 
+const online = new Map(), queue = [];
+function dequeue(ws) { const i = queue.findIndex((q) => q.ws === ws); if (i >= 0) queue.splice(i, 1); }
+
 function handle(ws, m) {
   if (!m || typeof m !== 'object') return;
   const now = Date.now();
@@ -160,11 +179,47 @@ function handle(ws, m) {
 
   if (m.t === 'ping') return;
 
+  if (m.t === 'auth') {
+    Acc.verify(m.jwt).then((u) => {
+      if (ws.user) online.delete(ws.user.id);
+      ws.user = u || null;
+      if (u) online.set(u.id, ws);
+      send(ws, u ? { t: 'authed', id: u.id, username: u.username } : { t: 'autherr' });
+    });
+    return;
+  }
+  if (m.t === 'presence') {
+    const ids = Array.isArray(m.ids) ? m.ids.slice(0, 100) : [];
+    send(ws, { t: 'presence', online: ids.filter((id) => online.has(id)) });
+    return;
+  }
+  if (m.t === 'invite') {
+    const target = online.get(m.to);
+    if (!ws.user || !target || !ws.ctx.room || ws.ctx.room.code !== m.code || ws.ctx.room.seats[1]) return;
+    send(target, { t: 'invite', from: ws.user.username, code: m.code });
+    return;
+  }
+  if (m.t === 'queue') {
+    if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
+    dequeue(ws);
+    const i = queue.findIndex((q) => q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id));
+    if (i < 0) { queue.push({ ws, token: m.token, name: seatName(ws, m.name) }); send(ws, { t: 'queued' }); return; }
+    const o = queue.splice(i, 1)[0];
+    const r = {
+      code: newCode(), seats: [{ token: o.token, name: o.name, uid: o.ws.user ? o.ws.user.id : null, ws: null },
+        { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }],
+      g: null, gameNo: 0, starter: 0, timer: 0, target: 0, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
+    };
+    rooms.set(r.code, r); attach(o.ws, r, 0); attach(ws, r, 1); startGame(r);
+    return;
+  }
+  if (m.t === 'unqueue') { dequeue(ws); return; }
+
   if (m.t === 'create') {
     if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
     if (rooms.size > 2000) { send(ws, { t: 'err', code: 'busy' }); return; }
     const r = {
-      code: newCode(), seats: [{ token: m.token, name: cleanName(m.name), ws: null }, null],
+      code: newCode(), seats: [{ token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }, null],
       g: null, gameNo: 0, starter: 0, timer: [0, 30, 60].includes(m.timer) ? m.timer : 0,
       target: m.target === 100 ? 100 : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
       deadline: 0, turnTimer: null, botTimer: null
@@ -186,7 +241,7 @@ function handle(ws, m) {
       attach(ws, r, s); broadcast(r); return;
     }
     if (r.seats[1] || r.bot) { send(ws, { t: 'err', code: 'full' }); return; }
-    r.seats[1] = { token: m.token, name: cleanName(m.name), ws: null };
+    r.seats[1] = { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null };
     attach(ws, r, 1);
     startGame(r);
     return;
@@ -222,6 +277,8 @@ wss.on('connection', (ws) => {
     try { handle(ws, m); } catch (e) { console.error('handler error', e); }
   });
   ws.on('close', () => {
+    dequeue(ws);
+    if (ws.user && online.get(ws.user.id) === ws) online.delete(ws.user.id);
     const { room, seat } = ws.ctx || {};
     if (room && seat != null && room.seats[seat] && room.seats[seat].ws === ws) {
       room.seats[seat].ws = null; room.touched = Date.now(); broadcast(room);
