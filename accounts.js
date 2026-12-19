@@ -1,8 +1,14 @@
 'use strict';
 /* التعامل مع Supabase من السيرفر: التحقق من المستخدم وتسجيل النتائج */
-const URL_ = (process.env.SUPABASE_URL || 'https://cajwfqzinvuzogvypgpi.supabase.co').replace(/\/$/, '');
-const PUB = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_3kDdFxPNxBVRvBmSXGPh0A_sU15MO0_';
-const SECRET = process.env.SUPABASE_SERVICE_KEY || '';
+const DEFAULT_URL = 'https://cajwfqzinvuzogvypgpi.supabase.co';
+const DEFAULT_KEY = 'sb_publishable_3kDdFxPNxBVRvBmSXGPh0A_sU15MO0_';
+
+/* env: متغيرات البيئة (SUPABASE_URL و SUPABASE_PUBLISHABLE_KEY و SUPABASE_SERVICE_KEY) */
+function createAccounts(env) {
+env = env || {};
+const URL_ = (env.SUPABASE_URL || DEFAULT_URL).replace(/\/$/, '');
+const PUB = env.SUPABASE_PUBLISHABLE_KEY || DEFAULT_KEY;
+const SECRET = env.SUPABASE_SERVICE_KEY || '';
 
 async function call(path, opt) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
@@ -43,4 +49,7 @@ async function recordResult(uid, res) {
   } catch (e) { return false; }
 }
 
-module.exports = { verify, recordResult, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+return { verify, recordResult, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+}
+
+module.exports = { createAccounts };

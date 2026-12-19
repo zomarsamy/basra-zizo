@@ -238,7 +238,7 @@ let deadlineAt = 0, tickId = null, deferredInstall = null;
 
 /* ---------- اتصال أونلاين ---------- */
 function connect() {
-  try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host); } catch (e) { return; }
+  try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
   ws.onopen = () => {
     wsOpen = true; retry = 0; connState = 'connected';
     wsReady = false; updateConn();
