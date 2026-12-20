@@ -1,4 +1,4 @@
-const CACHE = 'basra-zizo-v5';
+const CACHE = 'basra-zizo-v6';
 const ASSETS = ['/', '/index.html', '/app.js', '/game.js', '/account.js', '/app.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
