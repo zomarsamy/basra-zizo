@@ -53,9 +53,23 @@ async function loadMe() {
 const Account = {
   nameOk: (n) => NAME_RE.test(n),
   get user() { return me; },
+  /* الدخول بجوجل: بنحوّل المستخدم لـ Supabase، ويرجع لنفس الصفحة والتوكن في الـ hash */
+  signInGoogle() {
+    location.href = cfg.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + '/');
+  },
+  async rename(name) {
+    if (!NAME_RE.test(name)) return { err: 'badname' };
+    try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ username: name }) }); } catch (e) { return { err: 'nametaken' }; }
+    me.username = name; return { ok: true };
+  },
   async init() {
     try { const r = await fetch('/config.json'); cfg = await r.json(); } catch (e) { return null; }
-    sess = load(); if (!sess) return null;
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) {
+      setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 });
+      history.replaceState(null, '', location.pathname + location.search);
+    } else if (h.get('error_description')) history.replaceState(null, '', location.pathname + location.search);
+    sess = sess || load(); if (!sess) return null;
     try { return await loadMe(); } catch (e) { return null; }
   },
   token,

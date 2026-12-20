@@ -39,9 +39,19 @@ create policy "fr_delete" on public.friendships for delete to authenticated usin
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare base text; cand text; n int := 0;
 begin
-  insert into public.profiles (id, username)
-  values (new.id, coalesce(nullif(trim(new.raw_user_meta_data->>'username'), ''), 'player' || substr(new.id::text, 1, 6)));
+  base := nullif(trim(new.raw_user_meta_data->>'username'), '');
+  if base is null then
+    base := regexp_replace(coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', ''), '[^A-Za-z0-9_\u0600-\u06FF]', '', 'g');
+  end if;
+  base := left(base, 10);
+  if length(base) < 3 then base := 'player'; end if;
+  cand := base;
+  while exists (select 1 from public.profiles where lower(username) = lower(cand)) and n < 20 loop
+    n := n + 1; cand := base || floor(random() * 9000 + 1000)::int;
+  end loop;
+  insert into public.profiles (id, username) values (new.id, left(cand, 14));
   insert into public.stats (user_id) values (new.id);
   return new;
 end $$;

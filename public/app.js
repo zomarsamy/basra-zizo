@@ -43,7 +43,7 @@ const I18N = {
     yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت',
     about: 'عن اللعبة', aboutT: 'عن بصرة زيزو', aboutP1: 'بصرة زيزو لعبة كوتشينة مصرية لاتنين، بتلعبوها أونلاين من أي موبايل أو كمبيوتر بمجرد ما تبعت كود الغرفة لصاحبك.',
     aboutP2: 'فكرة اللعبة وقواعدها من اختراع {z}، واتعملت كموقع عشان الشلة تلعب سوا من أي مكان.', credit: 'فكرة اللعبة: {z}', free: 'مجانية بدون تسجيل', privacy: 'الموقع مش بيطلب أي حساب ولا بيحفظ غير اسمك وإعداداتك على جهازك.',
-    account: 'حسابي', login: 'تسجيل الدخول', signup: 'حساب جديد', email: 'الإيميل', password: 'الباسورد (6 حروف على الأقل)', username: 'اسم اللاعب (3 إلى 14 حرف أو رقم)',
+    google: 'الدخول بحساب Google', orEmail: 'أو بالإيميل', rename: 'غيّر اسمك', save: 'حفظ', account: 'حسابي', login: 'تسجيل الدخول', signup: 'حساب جديد', email: 'الإيميل', password: 'الباسورد (6 حروف على الأقل)', username: 'اسم اللاعب (3 إلى 14 حرف أو رقم)',
     logout: 'تسجيل الخروج', friends: 'الأصحاب', random: 'العب مع حد عشوائي', searching: 'بندوّر على خصم…', cancel: 'إلغاء', addFriend: 'ضيف صاحب', addPh: 'اسم اللاعب',
     add: 'إضافة', accept: 'قبول', decline: 'رفض', remove: 'حذف', invite2: 'ادعُه', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصحاب. ضيف حد باسمه.', invitedYou: '{n} دعاك للعب', joinNow: 'ادخل',
     online: 'أونلاين', offline: 'أوفلاين', hello: 'أهلاً {n}', accountHint: 'سجّل حساب عشان تتحفظ إحصائياتك وتضيف أصحابك. اللعب بالكود شغال من غير حساب.', onlineStats: 'إحصائياتك على الحساب',
@@ -88,7 +88,7 @@ const I18N = {
     yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time',
     about: 'About', aboutT: 'About Basra Zizo', aboutP1: 'Basra Zizo is an Egyptian two-player card game you can play online from any phone or computer, just by sending your friend the room code.',
     aboutP2: 'The game idea and its rules were invented by {z}. It was built as a website so friends can play together from anywhere.', credit: 'Game idea: {z}', free: 'Free, no sign-up', privacy: 'The site asks for no account and only stores your name and settings on your device.',
-    account: 'Account', login: 'Sign in', signup: 'Sign up', email: 'Email', password: 'Password (at least 6 characters)', username: 'Player name (3 to 14 letters or digits)',
+    google: 'Continue with Google', orEmail: 'or with email', rename: 'Change name', save: 'Save', account: 'Account', login: 'Sign in', signup: 'Sign up', email: 'Email', password: 'Password (at least 6 characters)', username: 'Player name (3 to 14 letters or digits)',
     logout: 'Sign out', friends: 'Friends', random: 'Play a random opponent', searching: 'Looking for an opponent…', cancel: 'Cancel', addFriend: 'Add a friend', addPh: 'Player name',
     add: 'Add', accept: 'Accept', decline: 'Decline', remove: 'Remove', invite2: 'Invite', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name.', invitedYou: '{n} invited you to play', joinNow: 'Join',
     online: 'Online', offline: 'Offline', hello: 'Hello {n}', accountHint: 'Create an account to save your stats and add friends. Playing with a room code works without one.', onlineStats: 'Your account stats',
@@ -380,7 +380,7 @@ const AU = () => (window.BasraAccount && window.BasraAccount.user) || null;
 function acctCard() {
   const u = AU();
   if (!u) return '<div class="acct"><p>' + t('accountHint') + '</p><div class="actions"><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div></div>';
-  return '<div class="acct"><p><b>' + t('hello', { n: esc(u.username) }) + '</b></p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
+  return '<div class="acct"><p><b>' + t('hello', { n: esc(u.username) }) + '</b></p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
 }
 function homeHTML() {
   const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
@@ -533,7 +533,7 @@ function settingsModal() {
 }
 function authModal(tab, err) {
   const su = tab === 'signup';
-  openModal('auth', '<h2>' + t(su ? 'signup' : 'login') + '</h2><div class="actions"><button class="btn' + (su ? '' : ' primary') + '" data-act="authtab" data-tab="login">' + t('login') + '</button><button class="btn' + (su ? ' primary' : '') + '" data-act="authtab" data-tab="signup">' + t('signup') + '</button></div>' +
+  openModal('auth', '<h2>' + t(su ? 'signup' : 'login') + '</h2><button class="btn primary block" data-act="google">' + t('google') + '</button><div class="sep">' + t('orEmail') + '</div><div class="actions"><button class="btn' + (su ? '' : ' primary') + '" data-act="authtab" data-tab="login">' + t('login') + '</button><button class="btn' + (su ? ' primary' : '') + '" data-act="authtab" data-tab="signup">' + t('signup') + '</button></div>' +
     '<label class="f">' + t('email') + '<input type="email" id="ae" autocomplete="email" dir="ltr"></label>' +
     '<label class="f">' + t('password') + '<input type="password" id="ap" autocomplete="' + (su ? 'new-password' : 'current-password') + '" dir="ltr"></label>' +
     (su ? '<label class="f">' + t('username') + '<input type="text" id="au" maxlength="14" autocomplete="username"></label>' : '') +
@@ -677,6 +677,9 @@ document.addEventListener('click', (e) => {
     case 'unqueue': searching = false; netSend({ t: 'unqueue' }); mode = null; pending = null; closeModal(); break;
     case 'acceptinvite': { const c = el.dataset.code; closeModal(); if (S) leaveGame(); mode = 'online'; pending = 'join'; netSend({ t: 'join', code: c, token: token, name: playerName || (AU() && AU().username) || '' }); break; }
     case 'authopen': authModal('login'); break;
+    case 'google': window.BasraAccount.signInGoogle(); break;
+    case 'renameopen': openModal('rename', '<h2>' + t('rename') + '</h2><label class="f"><input type="text" id="rn" maxlength="14" value="' + esc(AU().username) + '"></label><p class="err" id="rerr"></p><button class="btn primary" data-act="renamego">' + t('save') + '</button>' + closeBtn()); break;
+    case 'renamego': window.BasraAccount.rename($('#rn').value.trim()).then((r) => { if (r.err) { $('#rerr').textContent = t('e_' + r.err); return; } playerName = AU().username; store.set('name', playerName); closeModal(); render(); try { ws.close(); } catch (x) { /* هيتوثق تاني */ } }); break;
     case 'authtab': authModal(el.dataset.tab); break;
     case 'authgo': doAuth(el.dataset.tab); break;
     case 'logout': window.BasraAccount.signOut().then(() => { friendsCache = null; try { ws.close(); } catch (x) { /* تجاهل */ } render(); }); break;
