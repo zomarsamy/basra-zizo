@@ -183,7 +183,7 @@ const SUITS = ['h', 'd', 's', 'c'];
 const ZIZO = { ar: 'محمد حمدي (زيزو)', en: 'Mohamed Hamdy (Zizo)' };
 const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
 const RL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
-const L = 33, C = 50, R = 67, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
+const L = 37, C = 50, R = 63, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
 const LAYOUT = {
   2: [[C, T], [C, B]], 3: [[C, T], [C, M], [C, B]], 4: [[L, T], [R, T], [L, B], [R, B]],
   5: [[L, T], [R, T], [C, M], [L, B], [R, B]], 6: [[L, T], [R, T], [L, M], [R, M], [L, B], [R, B]],
@@ -196,16 +196,16 @@ const faceCache = {};
 function faceSVG(id) {
   if (faceCache[id]) return faceCache[id];
   const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
-  const corner = '<text x="10" y="18" text-anchor="middle" class="rk">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="4" y="21" width="12" height="12"/>';
+  const corner = '<text x="12" y="25" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="28" width="18" height="18"/>';
   let inner;
-  if (r === 1) inner = '<use href="#su-' + sym + '" x="28" y="48" width="44" height="44"/>';
+  if (r === 1) inner = '<use href="#su-' + sym + '" x="24" y="44" width="52" height="52"/>';
   else if (r > 10) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
     inner = '<rect x="22" y="26" width="56" height="88" rx="2" fill="#f3ecd8" stroke="currentColor" stroke-width=".8"/>' +
       '<line x1="22" y1="70" x2="78" y2="70" stroke="currentColor" stroke-width=".5"/>' +
       '<use href="#fig-' + fig + '"/><use href="#fig-' + fig + '" transform="rotate(180 50 70)"/>';
   } else {
-    const ps = r >= 9 ? 15 : r >= 7 ? 17 : 19, hp = ps / 2;
+    const ps = r >= 9 ? 17 : r >= 7 ? 19 : 22, hp = ps / 2;
     inner = LAYOUT[r].map((p) => '<use href="#su-' + sym + '" x="' + (p[0] - hp) + '" y="' + (p[1] - hp) + '" width="' + ps + '" height="' + ps + '"' +
       (p[1] > 70 && s > 1 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
   }
