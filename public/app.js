@@ -8,11 +8,11 @@ const $ = (s) => document.querySelector(s);
 const I18N = {
   ar: {
     name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'لعبة كوتشينة بصرة لاتنين أونلاين',
-    yourName: 'اسمك', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
+    yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون', s30: '30 ثانية', s60: '60 ثانية',
     goal: 'هدف الفوز', g1: 'لعبة واحدة', g100: 'أول واحد يوصل 100 نقطة',
-    needName: 'اكتب اسمك الأول', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
+    guestN: 'ضيف {n}', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
     notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
     busy: 'السيرفر مشغول دلوقتي، جرّب بعد شوية.', connecting: 'بنتصل…', connected: 'متصل', reconnecting: 'الاتصال انقطع، بنحاول نرجع…',
     you: 'إنت', opp: 'الخصم', cpu: 'الكمبيوتر', player: 'اللاعب {n}', yourTurn: 'دورك', turnOf: 'دور {n}',
@@ -53,11 +53,11 @@ const I18N = {
   },
   en: {
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online two-player Basra card game',
-    yourName: 'Your name', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
+    yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
     stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off', s30: '30 seconds', s60: '60 seconds',
     goal: 'Win goal', g1: 'Single game', g100: 'First to 100 points',
-    needName: 'Enter your name first', badCode: 'Enter the room code (4 characters)',
+    guestN: 'Guest {n}', badCode: 'Enter the room code (4 characters)',
     notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
     busy: 'The server is busy, try again soon.', connecting: 'Connecting…', connected: 'Online', reconnecting: 'Connection lost, retrying…',
     you: 'You', opp: 'Opponent', cpu: 'Computer', player: 'Player {n}', yourTurn: 'Your turn', turnOf: "{n}'s turn",
@@ -387,7 +387,7 @@ function homeHTML() {
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel">' + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" value="' + esc(playerName) + '"></label>') +
+    '<section class="panel">' + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
     '<div class="two"><label class="f">' + t('timer') + '<select id="tm"><option value="0">' + t('none') + '</option><option value="30">' + t('s30') + '</option><option value="60">' + t('s60') + '</option></select></label>' +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option><option value="100">' + t('g100') + '</option></select></label></div>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
@@ -626,11 +626,17 @@ function copyText(txt) {
 }
 
 /* ---------- أفعال ---------- */
+// اسم الضيف: رقم عشوائي بيتحفظ مرة واحدة، واللاعب مش مضطر يكتب أي اسم
+const guestName = () => {
+  let n = store.get('guest', 0);
+  if (!n) { n = 100 + Math.floor(Math.random() * 900); store.set('guest', n); }
+  return t('guestN', { n: n });
+};
 function readName() {
   if (window.BasraAccount && window.BasraAccount.user) { playerName = window.BasraAccount.user.username; return playerName; }
   const el = $('#nm'); const v = el ? el.value.trim().slice(0, 14) : playerName;
-  if (v.length < 1) { homeErr = t('needName'); const e = $('#herr'); if (e) e.textContent = homeErr; return null; }
-  playerName = v; store.set('name', v); return v;
+  if (v) { playerName = v; store.set('name', v); return v; }
+  playerName = guestName(); return playerName;
 }
 function doPlayCard(id) {
   if (busy || !S) return; busy = true; setTimeout(() => { busy = false; }, 250);
