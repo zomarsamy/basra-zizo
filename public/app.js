@@ -196,18 +196,16 @@ const faceCache = {};
 function faceSVG(id) {
   if (faceCache[id]) return faceCache[id];
   const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
-  const corner = '<text x="12" y="25" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="28" width="18" height="18"/>';
+  const corner = '<text x="10.5" y="23" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="26" width="15" height="15"/>';
   let inner;
   if (r === 1) inner = '<use href="#su-' + sym + '" x="21" y="41" width="58" height="58"/>';
   else if (r > 10) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
     // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
-    const half = '<g clip-path="url(#cfu)"><g transform="translate(50 70) scale(1.1) translate(-50 -70)"><use href="#fig-' + fig + '"/><use href="#fig-trim"/></g></g>' +
-      '<use href="#su-' + sym + '" x="25" y="17" width="12" height="12"/>';
-    inner = '<rect x="22" y="14" width="56" height="112" rx="2" fill="#f6efdc" stroke="currentColor" stroke-width="1"/>' +
-      '<rect x="24.5" y="16.5" width="51" height="107" rx="1" fill="none" stroke="currentColor" stroke-width=".35"/>' +
-      '<line x1="22" y1="70" x2="78" y2="70" stroke="currentColor" stroke-width=".5"/>' +
-      half + '<g transform="rotate(180 50 70)">' + half + '</g>';
+    const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/><use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
+    inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
+      half + '<g transform="rotate(180 50 70)">' + half + '</g>' +
+      '<line x1="20" y1="70" x2="80" y2="70" stroke="#2b2430" stroke-width=".4"/>';
   } else {
     const ps = r >= 9 ? 18 : r >= 7 ? 22 : 25, hp = ps / 2;
     // الرموز اللي في النص السفلي مقلوبة لكل الأنواع، زي أي كوتشينة تقليدية
