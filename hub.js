@@ -14,7 +14,7 @@ function createHub(Acc) {
     return b[0] % n;
   };
   const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-  const TURN_SECONDS = 20; // مؤقت الدور ثابت لكل اللعب الأونلاين
+  const TURN_SECONDS = 30; // مؤقت الدور ثابت لكل اللعب الأونلاين
   function cleanName(s) {
     s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
     return s || 'لاعب';
