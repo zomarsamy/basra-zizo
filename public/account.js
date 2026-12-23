@@ -111,6 +111,16 @@ const Account = {
     try { await rest('friendships', { method: 'POST', body: JSON.stringify({ requester: me.id, addressee: p[0].id }) }); } catch (e) { return { err: 'dupe' }; }
     return { ok: true };
   },
+  async search(q) {
+    const clean = String(q).replace(/[^\p{L}\p{N}_]/gu, '').slice(0, 14);
+    if (clean.length < 2) return [];
+    return rest('profiles?select=id,username&username=ilike.' + encodeURIComponent('*' + clean + '*') + '&id=neq.' + me.id + '&limit=8');
+  },
+  async addFriendById(uid) {
+    if (!/^[0-9a-f-]{36}$/i.test(uid) || uid === me.id) return { err: 'generic' };
+    try { await rest('friendships', { method: 'POST', body: JSON.stringify({ requester: me.id, addressee: uid }) }); } catch (e) { return { err: 'dupe' }; }
+    return { ok: true };
+  },
   accept: (id) => rest('friendships?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'accepted' }) }),
   remove: (id) => rest('friendships?id=eq.' + id, { method: 'DELETE' })
 };

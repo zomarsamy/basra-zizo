@@ -237,3 +237,11 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .fly{position:fixed;left:0;top:0;pointer-events:none;will-change:transform,opacity}
 .fly svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .fly .flyback{position:absolute;inset:0}
+
+.tbar{height:5px;border-radius:5px;background:var(--panel-line);overflow:hidden;margin:2px 0 6px}
+.tbar i{display:block;height:100%;width:100%;background:var(--accent);transition:width .5s linear}
+.tbar.low i{background:#c6283b}
+.timernote{margin:4px 2px 10px;font-size:.82rem}
+#fname{width:100%;margin:8px 0}
+#fres .setrow small{color:var(--muted)}
+#glc{width:100%;margin:6px 0}

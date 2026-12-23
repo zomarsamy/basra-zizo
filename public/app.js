@@ -11,7 +11,7 @@ const I18N = {
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون', s30: '30 ثانية', s60: '60 ثانية',
-    goal: 'هدف الفوز', g1: 'لعبة واحدة', g100: 'أول واحد يوصل 100 نقطة',
+    goal: 'هدف الفوز', g1: 'بدون هدف (لعبة واحدة)', g100: 'أول واحد يوصل 100 نقطة', gPts: 'أول واحد يوصل {n} نقطة', gCustom: 'رقم تاني…', goalPh: 'اكتب الرقم (من 10 لـ 500)', timerNote: 'مؤقت الدور 20 ثانية، ولو خلص بيتلعب أصغر كارت لوحده', searchPh: 'ابحث عن لاعب بالاسم', noRes: 'مفيش لاعب بالاسم ده', isFriend: 'صاحبك', isPending: 'مستني الرد', addF: 'أضف صاحب',
     guestN: 'ضيف {n}', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
     notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
     busy: 'السيرفر مشغول دلوقتي، جرّب بعد شوية.', connecting: 'بنتصل…', connected: 'متصل', reconnecting: 'الاتصال انقطع، بنحاول نرجع…',
@@ -56,7 +56,7 @@ const I18N = {
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
     stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off', s30: '30 seconds', s60: '60 seconds',
-    goal: 'Win goal', g1: 'Single game', g100: 'First to 100 points',
+    goal: 'Win goal', g1: 'No goal (single game)', g100: 'First to 100 points', gPts: 'First to {n} points', gCustom: 'Custom…', goalPh: 'Enter a number (10 to 500)', timerNote: 'Turn timer is 20 seconds; if it runs out the lowest card is played', searchPh: 'Search players by name', noRes: 'No player with that name', isFriend: 'Friend', isPending: 'Pending', addF: 'Add friend',
     guestN: 'Guest {n}', badCode: 'Enter the room code (4 characters)',
     notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
     busy: 'The server is busy, try again soon.', connecting: 'Connecting…', connected: 'Online', reconnecting: 'Connection lost, retrying…',
@@ -443,8 +443,9 @@ function homeHTML() {
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
     '<section class="panel">' + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
-    '<div class="two"><label class="f">' + t('timer') + '<select id="tm"><option value="0">' + t('none') + '</option><option value="30">' + t('s30') + '</option><option value="60">' + t('s60') + '</option></select></label>' +
-    '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option><option value="100">' + t('g100') + '</option></select></label></div>' +
+    '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
+    '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
+    '<p class="sub timernote">' + t('timerNote') + '</p>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
     '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button></div>' +
@@ -490,11 +491,12 @@ function gameHTML() {
   if (s.timer && playing) pills += '<span class="pill" id="tmr"></span>';
   if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
   if (s.total[0] || s.total[1]) pills += '<span class="pill">' + esc(nameOf(me)) + ' <b>' + s.total[me] + '</b> · ' + esc(nameOf(opp)) + ' <b>' + s.total[opp] + '</b></span>';
+  const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
   let h = '<main class="app"><header class="top"><h1>' + t('name') + '</h1><div class="tools">' +
     (mode === 'online' ? '<span class="pill code" data-act="copy">' + s.code + '</span>' : '') + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
     (mode === 'online' ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
-    '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>';
+    '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
   h += '<section class="side"><div class="name"><span class="dot' + (s.online[opp] ? ' on' : '') + (playing && s.turn === opp ? ' turn' : '') + '"></span><span class="nm">' + esc(s.status === 'waiting' ? '—' : nameOf(opp)) + '</span></div>' +
     '<div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
@@ -533,7 +535,6 @@ function gameHTML() {
       cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
     if (myTurn) {
       h += '<div class="actions"><button class="btn primary" data-act="play"' + (armed == null ? ' disabled' : '') + '>' + t('play') + '</button>' +
-        '<button class="btn" data-act="best">' + t('best') + '</button>' +
         (settings.hint ? '<button class="btn" data-act="hint">' + t('hint') + '</button>' : '') +
         '<button class="btn" data-act="clear"' + ((armed == null && !sel.size) ? ' disabled' : '') + '>' + t('clear') + '</button></div><p class="hint-t">' + t('howTo') + '</p>';
     } else if (playing) h += '<p class="hint-t">' + t('waitOpp') + '</p>';
@@ -547,7 +548,7 @@ let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
 
 function render() {
   const app = $('#app');
-  if (!S) { app.innerHTML = homeHTML(); const m = $('#tm'), g = $('#gl'); if (m) m.value = String(store.get('timer', 0)); if (g) g.value = String(store.get('goal', 0)); stopTick(); return; }
+  if (!S) { app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
   app.innerHTML = gameHTML();
@@ -557,7 +558,11 @@ function render() {
 function startTick() {
   stopTick();
   if (!S || !S.timer || S.status !== 'playing') return;
-  const upd = () => { const e = $('#tmr'); if (e) e.textContent = t('youTimer') + ' ' + Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000)); };
+  const upd = () => {
+    const left = Math.max(0, deadlineAt - Date.now()), e = $('#tmr'), b = $('#tbi');
+    if (e) e.textContent = t('youTimer') + ' ' + Math.ceil(left / 1000);
+    if (b) { b.style.width = Math.min(100, left / (S.timer * 10)) + '%'; b.parentNode.classList.toggle('low', left < 6000); }
+  };
   upd(); tickId = setInterval(upd, 500);
 }
 function stopTick() { if (tickId) clearInterval(tickId); tickId = null; }
@@ -602,7 +607,28 @@ async function doAuth(tab) {
   closeModal(); playerName = A.user.username; store.set('name', playerName); render();
   try { ws.close(); } catch (e) { /* هيتوصل تاني ويتوثق */ }
 }
-async function doAddFriend() {
+let searchT = 0, searchSeq = 0;
+function onFriendSearch() {
+  clearTimeout(searchT);
+  const q = ($('#fname') ? $('#fname').value : '').trim();
+  const box = $('#fres'); if (!box) return;
+  if (q.length < 2) { box.innerHTML = ''; return; }
+  const seq = ++searchSeq;
+  searchT = setTimeout(async () => {
+    let rows = [];
+    try { rows = await window.BasraAccount.search(q); } catch (e) { rows = []; }
+    if (seq !== searchSeq || !$('#fres')) return;
+    const rel = {}; (friendsCache || []).forEach((x) => { rel[x.uid] = x.status === 'accepted' ? 'isFriend' : 'isPending'; });
+    $('#fres').innerHTML = rows.length ? rows.map((p) => '<div class="setrow"><span>' + esc(p.username) + '</span>' +
+      (rel[p.id] ? '<small>' + t(rel[p.id]) + '</small>' : '<button class="btn" data-act="fadd" data-uid="' + p.id + '">' + t('addF') + '</button>') + '</div>').join('') : '<p class="sub">' + t('noRes') + '</p>';
+  }, 300);
+}
+async function doAddFriend(uid) {
+  if (uid) {
+    const r = await window.BasraAccount.addFriendById(uid);
+    if (r.err) { toast(t('e_' + r.err)); return; }
+    toast(t('requestSent')); friendsModal(); return;
+  }
   const i = $('#fname'); if (!i || !i.value.trim()) return;
   const r = await window.BasraAccount.addFriend(i.value.trim());
   if (r.err) { toast(t('e_' + r.err)); return; }
@@ -611,7 +637,7 @@ async function doAddFriend() {
 function friendsModal() {
   if (!AU()) { authModal('login'); return; }
   openModal('friends', '<h2>' + t('friends') + '</h2><div id="flist"><p>' + t('loading') + '</p></div>' +
-    '<div class="joinrow"><input type="text" id="fname" maxlength="14" placeholder="' + t('addPh') + '"><button class="btn" data-act="fadd">' + t('add') + '</button></div>' + closeBtn());
+    '<input type="search" id="fname" maxlength="14" autocomplete="off" placeholder="' + t('searchPh') + '"><div id="fres"></div>' + closeBtn());
   window.BasraAccount.friends().then((rows) => {
     friendsCache = rows; renderFriends();
     const ids = rows.filter((x) => x.status === 'accepted').map((x) => x.uid);
@@ -698,12 +724,14 @@ function doPlayCard(id) {
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
   send({ t: 'play', card: id, sel: take });
 }
-function pickBest() {
-  const s = S; let card = armed, take = [];
-  if (card != null) take = G.bestCapture(s.floor, card);
-  else { const h = G.hintFor(s.floor, s.hand); if (h.capture) { card = h.card; take = h.take; } }
-  if (!take.length) { toast(t('noCap')); return; }
-  armed = card; sel = new Set(take.filter((c) => G.VAL(c) !== G.VAL(card))); render();
+function readGoal() {
+  const g = $('#gl'); if (!g) return 0;
+  if (g.value === 'c') { const n = parseInt($('#glc').value, 10); return n >= 10 && n <= 500 ? n : 0; }
+  return +g.value || 0;
+}
+function setGoalUI(n) {
+  const g = $('#gl'), c = $('#glc'); if (!g) return;
+  if ([0, 50, 100, 150, 200].indexOf(n) >= 0) { g.value = String(n); c.hidden = true; } else { g.value = 'c'; c.value = n; c.hidden = false; }
 }
 function leaveGame() {
   store.set('session', null); Local.stop(); S = null; mode = null; chat = []; unread = 0; prevFloor = new Set(); homeErr = '';
@@ -719,9 +747,9 @@ document.addEventListener('click', (e) => {
     case 'lang': settings.lang = lang === 'ar' ? 'en' : 'ar'; settings.langChosen = true; applySettings(); Object.keys(faceCache).forEach((k) => delete faceCache[k]); render(); break;
     case 'create': {
       const n = readName(); if (!n) break;
-      store.set('timer', +$('#tm').value); store.set('goal', +$('#gl').value);
+      const goal = readGoal(); store.set('goal', goal);
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, timer: +$('#tm').value, target: +$('#gl').value }); break;
+      netSend({ t: 'create', token: token, name: n, target: goal }); break;
     }
     case 'join': {
       const n = readName(); if (!n) break;
@@ -745,19 +773,18 @@ document.addEventListener('click', (e) => {
     case 'authgo': doAuth(el.dataset.tab); break;
     case 'logout': window.BasraAccount.signOut().then(() => { friendsCache = null; try { ws.close(); } catch (x) { /* تجاهل */ } render(); }); break;
     case 'friends': friendsModal(); break;
-    case 'fadd': doAddFriend(); break;
+    case 'fadd': doAddFriend(el.dataset.uid); break;
     case 'faccept': window.BasraAccount.accept(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
     case 'fremove': window.BasraAccount.remove(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
     case 'finvite': if (S && mode === 'online' && S.status === 'waiting') { netSend({ t: 'invite', to: el.dataset.uid, code: S.code }); toast('✓'); } else toast(t('noInvite')); break;
     case 'cpu': {
       const n = readName(); if (!n) break;
-      mode = 'local'; chat = []; Local.start(n, +$('#gl').value); break;
+      mode = 'local'; chat = []; Local.start(n, readGoal()); break;
     }
     case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; render(); } } break;
     case 'play': if (myTurn && armed != null) doPlayCard(armed); break;
     case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
-    case 'best': if (myTurn) pickBest(); break;
     case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
@@ -778,7 +805,9 @@ document.addEventListener('click', (e) => {
     default: break;
   }
 });
+document.addEventListener('input', (e) => { if (e.target.id === 'fname') onFriendSearch(); });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'gl') { const c = $('#glc'); c.hidden = e.target.value !== 'c'; if (!c.hidden) c.focus(); return; }
   const k = e.target.dataset && e.target.dataset.set; if (!k) return;
   settings[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (k === 'lang') settings.langChosen = true;

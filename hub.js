@@ -14,6 +14,7 @@ function createHub(Acc) {
     return b[0] % n;
   };
   const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+  const TURN_SECONDS = 20; // مؤقت الدور ثابت لكل اللعب الأونلاين
   function cleanName(s) {
     s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
     return s || 'لاعب';
@@ -161,7 +162,7 @@ function createHub(Acc) {
       const r = {
         code: newCode(), seats: [{ token: o.token, name: o.name, uid: o.ws.user ? o.ws.user.id : null, ws: null },
           { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }],
-        g: null, gameNo: 0, starter: 0, timer: 0, target: 0, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
+        g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS, target: 0, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
       };
       rooms.set(r.code, r); attach(o.ws, r, 0); attach(ws, r, 1); startGame(r);
       return;
@@ -173,8 +174,8 @@ function createHub(Acc) {
       if (rooms.size > 2000) { send(ws, { t: 'err', code: 'busy' }); return; }
       const r = {
         code: newCode(), seats: [{ token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }, null],
-        g: null, gameNo: 0, starter: 0, timer: [0, 30, 60].includes(m.timer) ? m.timer : 0,
-        target: m.target === 100 ? 100 : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
+        g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS,
+        target: Number.isInteger(m.target) && m.target >= 10 && m.target <= 500 ? m.target : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
         deadline: 0, turnTimer: null, botTimer: null
       };
       rooms.set(r.code, r);
