@@ -11,6 +11,7 @@ const I18N = {
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون', s30: '30 ثانية', s60: '60 ثانية',
+    backT: 'رجوع', leaveQ: 'ترجع للرئيسية؟', goHome: 'ارجع للرئيسية', leaveQP: 'اللعبة الحالية هتتقفل، والخصم هيعرف إنك مشيت.', stay: 'كمّل لعب', playFriend: 'العب معاه', invSent: 'اتبعتله دعوة', invFriends: 'ادعُ صاحب',
     goal: 'هدف الفوز', g1: 'بدون هدف (لعبة واحدة)', g100: 'أول واحد يوصل 100 نقطة', gPts: 'أول واحد يوصل {n} نقطة', gCustom: 'رقم تاني…', goalPh: 'اكتب الرقم (من 10 لـ 500)', timerNote: 'مؤقت الدور 20 ثانية، ولو خلص بيتلعب أصغر كارت لوحده', searchPh: 'ابحث عن لاعب بالاسم', noRes: 'مفيش لاعب بالاسم ده', isFriend: 'صاحبك', isPending: 'مستني الرد', addF: 'أضف صاحب',
     guestN: 'ضيف {n}', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
     notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
@@ -56,6 +57,7 @@ const I18N = {
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
     stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off', s30: '30 seconds', s60: '60 seconds',
+    backT: 'Back', leaveQ: 'Go back to the home screen?', goHome: 'Go home', leaveQP: 'The current game will end and your opponent will see you left.', stay: 'Keep playing', playFriend: 'Play now', invSent: 'Invite sent', invFriends: 'Invite a friend',
     goal: 'Win goal', g1: 'No goal (single game)', g100: 'First to 100 points', gPts: 'First to {n} points', gCustom: 'Custom…', goalPh: 'Enter a number (10 to 500)', timerNote: 'Turn timer is 20 seconds; if it runs out the lowest card is played', searchPh: 'Search players by name', noRes: 'No player with that name', isFriend: 'Friend', isPending: 'Pending', addF: 'Add friend',
     guestN: 'Guest {n}', badCode: 'Enter the room code (4 characters)',
     notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
@@ -234,6 +236,7 @@ let S = null;               // آخر حالة وصلت (من السيرفر أ�
 let mode = null;            // 'online' | 'local' | null
 let sel = new Set(), armed = null, hintShow = null, note = '', busy = false;
 let ws = null, wsOpen = false, wsQueue = [], connState = 'connecting', retry = 0;
+let inviteAfter = null;
 let pending = null;         // طلب اتبعت لحد ما نرد عليه (إنشاء أو دخول)
 let chat = [], unread = 0, homeErr = '';
 let searching = false, onlineIds = new Set(), friendsCache = null;
@@ -340,6 +343,7 @@ function send(m) { if (mode === 'local') Local.handle(m); else netSend(m); }
 /* ---------- استقبال الحالة ---------- */
 function onState(ns) {
   const prev = S; S = ns;
+  if (inviteAfter && ns.status === 'waiting') { netSend({ t: 'invite', to: inviteAfter, code: ns.code }); toast(t('invSent')); inviteAfter = null; }
   const same = prev && prev.code === ns.code && prev.gameNo === ns.gameNo;
   deadlineAt = ns.remain ? Date.now() + ns.remain : 0;
   const myTurn = ns.status === 'playing' && ns.turn === ns.you;
@@ -492,7 +496,7 @@ function gameHTML() {
   if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
   if (s.total[0] || s.total[1]) pills += '<span class="pill">' + esc(nameOf(me)) + ' <b>' + s.total[me] + '</b> · ' + esc(nameOf(opp)) + ' <b>' + s.total[opp] + '</b></span>';
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
-  let h = '<main class="app"><header class="top"><h1>' + t('name') + '</h1><div class="tools">' +
+  let h = '<main class="app"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><h1>' + t('name') + '</h1><div class="tools">' +
     (mode === 'online' ? '<span class="pill code" data-act="copy">' + s.code + '</span>' : '') + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
     (mode === 'online' ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
@@ -519,6 +523,7 @@ function gameHTML() {
   if (s.status === 'waiting') {
     const link = inviteLink();
     h += '<div class="codebox"><p>' + t('waiting') + '</p><div class="bigcode">' + s.code + '</div><div class="acts">' +
+      (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
       '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
       '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
       (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
@@ -551,7 +556,7 @@ function render() {
   if (!S) { app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
-  app.innerHTML = gameHTML();
+  app.innerHTML = gameHTML(); guardBack();
   const f2 = app.querySelector('.floor'); if (f2) f2.scrollTop = st;
   startTick();
 }
@@ -569,6 +574,7 @@ function stopTick() { if (tickId) clearInterval(tickId); tickId = null; }
 
 /* ---------- نوافذ ---------- */
 function openModal(kind, html) {
+  guardBack();
   const m = $('#modal'); m.dataset.kind = kind; m.hidden = false;
   m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
 }
@@ -650,7 +656,7 @@ function renderFriends() {
   let h = '';
   if (reqs.length) h += '<h3>' + t('requests') + '</h3>' + reqs.map((x) => '<div class="setrow"><span>' + esc(x.name) + '</span><span><button class="btn" data-act="faccept" data-fid="' + x.id + '">' + t('accept') + '</button> <button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('decline') + '</button></span></div>').join('');
   h += fr.length ? fr.map((x) => '<div class="setrow"><span><span class="dot' + (onlineIds.has(x.uid) ? ' on' : '') + '"></span> ' + esc(x.name) + ' <small>' + t(onlineIds.has(x.uid) ? 'online' : 'offline') + '</small></span><span>' +
-    (onlineIds.has(x.uid) ? '<button class="btn" data-act="finvite" data-uid="' + x.uid + '">' + t('invite2') + '</button> ' : '') + '<button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('remove') + '</button></span></div>').join('') : (reqs.length ? '' : '<p>' + t('noFriends') + '</p>');
+    (onlineIds.has(x.uid) ? '<button class="btn primary" data-act="fplay" data-uid="' + x.uid + '">' + t('playFriend') + '</button> ' : '') + '<button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('remove') + '</button></span></div>').join('') : (reqs.length ? '' : '<p>' + t('noFriends') + '</p>');
   h += sent.map((x) => '<div class="setrow"><span>' + esc(x.name) + ' <small>…</small></span><button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('cancel') + '</button></div>').join('');
   l.innerHTML = h;
 }
@@ -733,7 +739,19 @@ function setGoalUI(n) {
   const g = $('#gl'), c = $('#glc'); if (!g) return;
   if ([0, 50, 100, 150, 200].indexOf(n) >= 0) { g.value = String(n); c.hidden = true; } else { g.value = 'c'; c.value = n; c.hidden = false; }
 }
+function backAction() {
+  if (S && S.status === 'playing') {
+    openModal('leave', '<h2>' + t('leaveQ') + '</h2><p>' + t('leaveQP') + '</p><div class="actions"><button class="btn primary" data-act="leave">' + t('goHome') + '</button><button class="btn" data-act="stay">' + t('stay') + '</button></div>');
+  } else leaveGame();
+}
+function guardBack() { if (!history.state || history.state.k !== 'g') { try { history.pushState({ k: 'g' }, ''); } catch (e) { /* تجاهل */ } } }
+window.addEventListener('popstate', () => {
+  const m = $('#modal');
+  if (m && !m.hidden) { closeModal(); if (S) guardBack(); return; }
+  if (S) { guardBack(); backAction(); }
+});
 function leaveGame() {
+  if (mode === 'online' && S) netSend({ t: 'leave' });
   store.set('session', null); Local.stop(); S = null; mode = null; chat = []; unread = 0; prevFloor = new Set(); homeErr = '';
   closeModal(); history.replaceState(null, '', location.pathname); render();
 }
@@ -776,7 +794,17 @@ document.addEventListener('click', (e) => {
     case 'fadd': doAddFriend(el.dataset.uid); break;
     case 'faccept': window.BasraAccount.accept(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
     case 'fremove': window.BasraAccount.remove(el.dataset.fid).then(friendsModal, () => toast(t('e_generic'))); break;
-    case 'finvite': if (S && mode === 'online' && S.status === 'waiting') { netSend({ t: 'invite', to: el.dataset.uid, code: S.code }); toast('✓'); } else toast(t('noInvite')); break;
+    case 'fplay': {
+      const uid = el.dataset.uid;
+      if (S && mode === 'online' && S.status === 'waiting') { netSend({ t: 'invite', to: uid, code: S.code }); toast(t('invSent')); closeModal(); break; }
+      if (S) { toast(t('noInvite')); break; }
+      const n = readName(); if (!n) break;
+      closeModal(); inviteAfter = uid;
+      mode = 'online'; pending = 'create'; homeErr = '';
+      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0) }); break;
+    }
+    case 'back': backAction(); break;
+    case 'stay': closeModal(); break;
     case 'cpu': {
       const n = readName(); if (!n) break;
       mode = 'local'; chat = []; Local.start(n, readGoal()); break;

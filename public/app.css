@@ -245,3 +245,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 #fname{width:100%;margin:8px 0}
 #fres .setrow small{color:var(--muted)}
 #glc{width:100%;margin:6px 0}
+
+.icon-btn.backb{font-size:1.2rem;font-weight:700}

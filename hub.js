@@ -168,6 +168,11 @@ function createHub(Acc) {
       return;
     }
     if (m.t === 'unqueue') { dequeue(ws); return; }
+    if (m.t === 'leave') {
+      const { room, seat } = ws.ctx || {};
+      if (room && seat != null && room.seats[seat] && room.seats[seat].ws === ws) { room.seats[seat].ws = null; room.touched = Date.now(); broadcast(room); }
+      ws.ctx = { room: null, seat: null }; return;
+    }
 
     if (m.t === 'create') {
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
