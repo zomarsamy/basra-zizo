@@ -227,7 +227,7 @@ function cardHTML(id, o) {
   o = o || {};
   const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '');
   const a = o.act ? ' role="button" tabindex="0" data-act="' + o.act + '" data-id="' + id + '"' : '';
-  return '<div class="' + cls + '"' + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
+  return '<div class="' + cls + '" data-cid="' + id + '"' + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
 }
 const backs = (n) => n ? Array.from({ length: n }, () => '<span class="bk">' + BACK + '</span>').join('') : '<span class="none">—</span>';
 
@@ -347,6 +347,8 @@ function onState(ns) {
   const myTurn = ns.status === 'playing' && ns.turn === ns.you;
   if (!myTurn || !same || prev.rev !== ns.rev) { sel.clear(); armed = null; hintShow = null; }
   note = '';
+  let cap = null;
+  if (same && ns.rev > prev.rev && ns.last && ns.last.took.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) cap = snapCapture(ns.last, ns.you);
   if (same) {
     if (ns.rev > prev.rev && ns.last) {
       if (ns.last.took.length) sfx(ns.last.basra ? 'basra' : 'take'); else sfx('drop');
@@ -356,6 +358,56 @@ function onState(ns) {
     if (ns.status === 'done' && prev.status !== 'done') finishGame(ns);
   }
   render();
+  if (cap) playCapture(cap);
+}
+
+/* ---------- حركة الأكل: الكارت ينزل والورق يتجمّع فوقه وبعدين يروح لصاحبه ---------- */
+function snapCapture(L, you) {
+  // بنلقط أماكن الكروت في الشاشة القديمة قبل ما تتمسح
+  const grab = (sel) => { const e = document.querySelector(sel); return e ? e.getBoundingClientRect() : null; };
+  const took = L.took.map((id) => ({ id: id, r: grab('#app .floor .c[data-cid="' + id + '"]') })).filter((x) => x.r);
+  const mine = L.by === you;
+  let from = mine ? grab('#app .hand .c[data-cid="' + L.card + '"]') : null, back = false;
+  if (!from) { from = grab('#app .side:not(.me) .backs .bk'); back = true; }
+  return { card: L.card, took: took, from: from, back: back, mine: mine };
+}
+function playCapture(c) {
+  document.querySelectorAll('.fly').forEach((e) => e.remove());
+  if (!c.from || !c.took.length) return;
+  const w = c.took[0].r.width, h = c.took[0].r.height;
+  const topLeft = (r) => ({ x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2 });
+  const xs = c.took.map((o) => o.r.left + o.r.width / 2), ys = c.took.map((o) => o.r.top + o.r.height / 2);
+  const G = { x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2 - w / 2, y: (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2 - h / 2 };
+  const dEl = document.querySelector(c.mine ? '#app .side.me .stat' : '#app .side:not(.me) .stat');
+  const D = dEl ? topLeft(dEl.getBoundingClientRect()) : G;
+  const tr = (p, o) => 'translate(' + p.x + 'px,' + p.y + 'px)' + (o ? ' rotate(' + o.rot + 'deg) scale(' + (o.s || 1) + ')' : '');
+  const mk = (id, z, withBack) => {
+    const el = document.createElement('div'); el.className = 'fly';
+    el.style.cssText = 'width:' + w + 'px;height:' + h + 'px;z-index:' + z;
+    el.innerHTML = faceSVG(id) + (withBack ? '<span class="flyback">' + BACK + '</span>' : '');
+    document.body.appendChild(el); return el;
+  };
+  const ease = 'cubic-bezier(.22,.8,.3,1)';
+  const go = (el, kf, dur, delay) => el.animate(kf, { duration: dur, delay: delay || 0, easing: ease, fill: 'forwards' }).finished;
+  const pEl = mk(c.card, 90, c.back), P = topLeft(c.from);
+  const tEls = c.took.map((o, i) => { const e = mk(o.id, 80 + i, false); e.style.transform = tr(topLeft(o.r)); return e; });
+  pEl.style.transform = tr(P);
+  if (c.back) { const bk = pEl.querySelector('.flyback'); bk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); }
+  const all = [pEl].concat(tEls);
+  (async () => {
+    try {
+      // الأول: الكارت اللي اتلعب ينزل على الورق
+      await go(pEl, [{ transform: tr(P) }, { transform: tr(G, { rot: 0, s: 1.04 }) }], 360);
+      // تاني: الورق اللي هيتاكل يتحط فوقه واحدة واحدة
+      pEl.style.zIndex = 70;
+      await Promise.all(c.took.map((o, i) => go(tEls[i],
+        [{ transform: tr(topLeft(o.r)) }, { transform: tr({ x: G.x + (i + 1) * 4, y: G.y - (i + 1) * 3 }, { rot: (i % 2 ? 1 : -1) * (2 + i), s: 1 }) }], 300, i * 70)));
+      await new Promise((r) => setTimeout(r, 140));
+      // تالت: الكومة كلها تروح لصاحبها
+      await Promise.all(all.map((el, i) => go(el, [{ transform: getComputedStyle(el).transform, opacity: 1 }, { transform: tr(D, { rot: 0, s: 0.45 }), opacity: 0 }], 320, i * 25)));
+    } catch (e) { /* الأنيميشن اتلغى */ }
+    all.forEach((el) => el.remove());
+  })();
 }
 function finishGame(ns) {
   const me = ns.you, o = 1 - me, sc = ns.scores.sc;
