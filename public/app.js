@@ -390,19 +390,19 @@ function playCapture(c) {
   const pEl = mk(c.card, 90, c.back), P = topLeft(c.from);
   const tEls = c.took.map((o, i) => { const e = mk(o.id, 80 + i, false); e.style.transform = tr(topLeft(o.r)); return e; });
   pEl.style.transform = tr(P);
-  if (c.back) { const bk = pEl.querySelector('.flyback'); bk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); }
+  if (c.back) { const bk = pEl.querySelector('.flyback'); bk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, fill: 'forwards' }); }
   const all = [pEl].concat(tEls);
   (async () => {
     try {
       // الأول: الكارت اللي اتلعب ينزل على الورق
-      await go(pEl, [{ transform: tr(P) }, { transform: tr(G, { rot: 0, s: 1.04 }) }], 360);
+      await go(pEl, [{ transform: tr(P) }, { transform: tr(G, { rot: 0, s: 1.04 }) }], 650);
       // تاني: الورق اللي هيتاكل يتحط فوقه واحدة واحدة
       pEl.style.zIndex = 70;
       await Promise.all(c.took.map((o, i) => go(tEls[i],
-        [{ transform: tr(topLeft(o.r)) }, { transform: tr({ x: G.x + (i + 1) * 4, y: G.y - (i + 1) * 3 }, { rot: (i % 2 ? 1 : -1) * (2 + i), s: 1 }) }], 300, i * 70)));
-      await new Promise((r) => setTimeout(r, 140));
+        [{ transform: tr(topLeft(o.r)) }, { transform: tr({ x: G.x + (i + 1) * 4, y: G.y - (i + 1) * 3 }, { rot: (i % 2 ? 1 : -1) * (2 + i), s: 1 }) }], 550, i * 170)));
+      await new Promise((r) => setTimeout(r, 380));
       // تالت: الكومة كلها تروح لصاحبها
-      await Promise.all(all.map((el, i) => go(el, [{ transform: getComputedStyle(el).transform, opacity: 1 }, { transform: tr(D, { rot: 0, s: 0.45 }), opacity: 0 }], 320, i * 25)));
+      await Promise.all(all.map((el, i) => go(el, [{ transform: getComputedStyle(el).transform, opacity: 1 }, { transform: tr(D, { rot: 0, s: 0.45 }), opacity: 0 }], 650, i * 45)));
     } catch (e) { /* الأنيميشن اتلغى */ }
     all.forEach((el) => el.remove());
   })();
