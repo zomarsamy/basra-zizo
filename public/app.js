@@ -183,14 +183,14 @@ const SUITS = ['h', 'd', 's', 'c'];
 const ZIZO = { ar: 'محمد حمدي (زيزو)', en: 'Mohamed Hamdy (Zizo)' };
 const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
 const RL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
-const L = 37, C = 50, R = 63, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
+const L = 34, C = 50, R = 66, L2 = 34, R2 = 66, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
 const LAYOUT = {
   2: [[C, T], [C, B]], 3: [[C, T], [C, M], [C, B]], 4: [[L, T], [R, T], [L, B], [R, B]],
   5: [[L, T], [R, T], [C, M], [L, B], [R, B]], 6: [[L, T], [R, T], [L, M], [R, M], [L, B], [R, B]],
   7: [[L, T], [R, T], [C, 51], [L, M], [R, M], [L, B], [R, B]],
   8: [[L, T], [R, T], [C, 51], [L, M], [R, M], [C, 89], [L, B], [R, B]],
-  9: [[L, R4[0]], [R, R4[0]], [L, R4[1]], [R, R4[1]], [L, R4[2]], [R, R4[2]], [L, R4[3]], [R, R4[3]], [C, M]],
-  10: [[L, R4[0]], [R, R4[0]], [L, R4[1]], [R, R4[1]], [L, R4[2]], [R, R4[2]], [L, R4[3]], [R, R4[3]], [C, 44.7], [C, 95.3]]
+  9: [[L2, R4[0]], [R2, R4[0]], [L2, R4[1]], [R2, R4[1]], [L2, R4[2]], [R2, R4[2]], [L2, R4[3]], [R2, R4[3]], [C, M]],
+  10: [[L2, R4[0]], [R2, R4[0]], [L2, R4[1]], [R2, R4[1]], [L2, R4[2]], [R2, R4[2]], [L2, R4[3]], [R2, R4[3]], [C, 44.7], [C, 95.3]]
 };
 const faceCache = {};
 function faceSVG(id) {
@@ -198,16 +198,21 @@ function faceSVG(id) {
   const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
   const corner = '<text x="12" y="25" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="28" width="18" height="18"/>';
   let inner;
-  if (r === 1) inner = '<use href="#su-' + sym + '" x="24" y="44" width="52" height="52"/>';
+  if (r === 1) inner = '<use href="#su-' + sym + '" x="21" y="41" width="58" height="58"/>';
   else if (r > 10) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
-    inner = '<rect x="22" y="26" width="56" height="88" rx="2" fill="#f3ecd8" stroke="currentColor" stroke-width=".8"/>' +
+    // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
+    const half = '<g clip-path="url(#cfu)"><g transform="translate(50 70) scale(1.1) translate(-50 -70)"><use href="#fig-' + fig + '"/><use href="#fig-trim"/></g></g>' +
+      '<use href="#su-' + sym + '" x="25" y="17" width="12" height="12"/>';
+    inner = '<rect x="22" y="14" width="56" height="112" rx="2" fill="#f6efdc" stroke="currentColor" stroke-width="1"/>' +
+      '<rect x="24.5" y="16.5" width="51" height="107" rx="1" fill="none" stroke="currentColor" stroke-width=".35"/>' +
       '<line x1="22" y1="70" x2="78" y2="70" stroke="currentColor" stroke-width=".5"/>' +
-      '<use href="#fig-' + fig + '"/><use href="#fig-' + fig + '" transform="rotate(180 50 70)"/>';
+      half + '<g transform="rotate(180 50 70)">' + half + '</g>';
   } else {
-    const ps = r >= 9 ? 17 : r >= 7 ? 19 : 22, hp = ps / 2;
+    const ps = r >= 9 ? 18 : r >= 7 ? 22 : 25, hp = ps / 2;
+    // الرموز اللي في النص السفلي مقلوبة لكل الأنواع، زي أي كوتشينة تقليدية
     inner = LAYOUT[r].map((p) => '<use href="#su-' + sym + '" x="' + (p[0] - hp) + '" y="' + (p[1] - hp) + '" width="' + ps + '" height="' + ps + '"' +
-      (p[1] > 70 && s > 1 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
+      (p[1] > 70 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
   }
   const label = (RL[r] || r) + ' ' + (lang === 'ar' ? SUIT_AR[s] : SUIT_EN[s]);
   const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + label + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/>' +
