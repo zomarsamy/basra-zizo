@@ -263,7 +263,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .app.game .side.me{background:none;border:0;padding:0;gap:6px;flex-direction:column;align-items:stretch}
 .app.game .tbl{position:relative;flex:1;min-height:0;padding:8px;overflow:hidden}
 .app.game .floor{--gx:8px;max-height:none;height:100%;overflow:hidden;padding:6px;gap:6px 8px;align-content:center;align-items:flex-start}
-.app.game .floor .c .val{font-size:.8rem}
+.app.game .floor .c .val{font-size:1.1rem;font-weight:800;line-height:1.2}
 .app.game .chips{position:absolute;inset-inline:8px;bottom:6px;justify-content:center;pointer-events:none}
 .app.game .hand{min-height:0;padding-top:6px}
 .app.game .banner{flex:none}
@@ -287,3 +287,12 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .sc .tot{color:var(--muted);font-size:.8rem;margin:0}
 .app.game .icon-btn{width:38px;height:38px;font-size:1rem}
 .app.game .pill{padding:3px 8px;font-size:.78rem}
+.app.game .side.opp{justify-content:space-between;gap:10px}
+.lastmv{display:flex;align-items:center;gap:6px;min-width:0;font-size:.8rem;color:var(--muted);flex:1;justify-content:flex-end}
+.lastmv p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lastmv .minis{display:flex;align-items:center;gap:2px;flex:none}
+.lastmv .mini{width:26px;display:block}.lastmv .mini svg{display:block;width:100%;height:auto}
+.lastmv .good{color:var(--accent);font-weight:700}
+.app.game .backs{min-height:0}
+.app.game .backs .bk{width:calc(var(--cw) * var(--cscale) * .3);margin-inline-end:calc(var(--cw) * var(--cscale) * -.1)}
+.lastmv .mini{width:22px}

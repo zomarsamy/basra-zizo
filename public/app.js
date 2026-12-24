@@ -509,6 +509,7 @@ function gameHTML() {
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
   h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
+    (playing && s.last ? '<div class="lastmv' + (freshBanner ? ' fresh' : '') + '">' + lastHTML(s) + '</div>' : '') +
     (s.status !== 'waiting' && !s.online[opp] ? '<span class="chip warn">' + t('oppLeft') + '</span>' : '') + '</section>';
 
   // ألوان المجموعات: كل مجموعة مجموعها = قيمة الكارت بلون، والكروت المساوية ليها ألوان بعدها
@@ -575,7 +576,7 @@ function fitFloor() {
   let w = base;
   for (; w > 28; w -= 2) {
     const cols = Math.max(1, Math.floor((W + gx) / (w + gx))), rows = Math.ceil(n / cols);
-    if (rows * (w * 1.4 + 24 + gy) - gy <= H) break;
+    if (rows * (w * 1.4 + 30 + gy) - gy <= H) break;
   }
   f.style.setProperty('--w', w + 'px');
 }
