@@ -302,9 +302,10 @@ const Local = {
   },
   newGame() {
     const total = this.g && !this.matchOver ? this.g.total : [0, 0];
+    const keep = this.g && this.g.status === 'done' && !this.matchOver; // الماتش لسه شغال: ورق الأرض يفضل زي ما هو
     if (this.gameNo > 0) this.starter = 1 - this.starter;
     this.gameNo++; this.matchOver = false;
-    this.g = G.freshGame(this.starter, this.gameNo, total, rnd);
+    this.g = keep ? G.nextGame(this.g.floor, this.starter, this.gameNo, total, rnd) : G.freshGame(this.starter, this.gameNo, total, rnd);
     this.emit(); this.schedule();
   },
   view() {
