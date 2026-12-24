@@ -296,3 +296,6 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .app.game .backs{min-height:0}
 .app.game .backs .bk{width:calc(var(--cw) * var(--cscale) * .3);margin-inline-end:calc(var(--cw) * var(--cscale) * -.1)}
 .lastmv .mini{width:22px}
+
+.round{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:6px 10px;border-radius:12px;background:var(--card,#1c2b22);border:1px solid rgba(255,255,255,.12);font-size:.85rem}
+.round b{font-size:.95rem}

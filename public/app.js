@@ -22,6 +22,7 @@ const I18N = {
     waitStart: 'الأرض فاضية لحد ما اللعبة تبدأ', waiting: 'في انتظار اللاعب التاني', roomCode: 'كود الغرفة',
     copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
     inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
+    roundEnd: 'الجولة خلصت', roundNext: 'الجولة الجاية حالًا والورق اللي على الأرض زي ما هو · الهدف {n}',
     newGame: 'لعبة جديدة', newMatch: 'ماتش جديد', leave: 'اخرج من الغرفة', noHand: 'إيدك فاضية',
     selSum: 'مجموع المحدد', cardVal: 'قيمة الكارت', noCap: 'مفيش أكل متاح دلوقتي',
     startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
@@ -68,6 +69,7 @@ const I18N = {
     waitStart: 'The floor is empty until the game starts', waiting: 'Waiting for the other player', roomCode: 'Room code',
     copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
     inviteMsg: "Let's play Basra Zizo! Room code {code}",
+    roundEnd: 'Round over', roundNext: 'Next round starting, floor cards stay · goal {n}',
     newGame: 'New game', newMatch: 'New match', leave: 'Leave room', noHand: 'Your hand is empty',
     selSum: 'Selected total', cardVal: 'Card value', noCap: 'No capture available now',
     startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
@@ -150,6 +152,7 @@ function applySettings() {
   store.set('settings', settings);
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AUTO_MS = 5000; // الفاصل بين الجولات لما الهدف لسه ما اتحققش
 const rnd = (n) => { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] % n; };
 const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');
 let token = store.get('token', null);
@@ -304,6 +307,7 @@ const Local = {
     const total = this.g && !this.matchOver ? this.g.total : [0, 0];
     const keep = this.g && this.g.status === 'done' && !this.matchOver; // الماتش لسه شغال: ورق الأرض يفضل زي ما هو
     if (this.gameNo > 0) this.starter = 1 - this.starter;
+    clearTimeout(this.autoT);
     this.gameNo++; this.matchOver = false;
     this.g = keep ? G.nextGame(this.g.floor, this.starter, this.gameNo, total, rnd) : G.freshGame(this.starter, this.gameNo, total, rnd);
     this.emit(); this.schedule();
@@ -313,7 +317,8 @@ const Local = {
     const v = {
       t: 'state', code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
       status: g.status, gameNo: this.gameNo, rev: g.rev, turn: g.turn, floor: g.floor, hand: g.hands[0], oppCount: g.hands[1].length,
-      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver
+      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver,
+      auto: g.status === 'done' && this.target > 0 && !this.matchOver
     };
     if (g.status === 'done') v.scores = G.scoresOf(g);
     return JSON.parse(JSON.stringify(v));
@@ -325,6 +330,10 @@ const Local = {
     this.g = next;
     if (next.status === 'done' && this.target > 0) { const tt = next.total; this.matchOver = Math.max(tt[0], tt[1]) >= this.target && tt[0] !== tt[1]; }
     this.emit(); this.schedule();
+    if (next.status === 'done' && this.target > 0 && !this.matchOver) {
+      clearTimeout(this.autoT);
+      this.autoT = setTimeout(() => { if (this.g === next) this.newGame(); }, AUTO_MS);
+    }
   },
   schedule() {
     clearTimeout(this.timer);
@@ -338,7 +347,7 @@ const Local = {
     if (m.t === 'play') this.play(0, m.card, m.sel);
     else if (m.t === 'newgame' && this.g && this.g.status === 'done') this.newGame();
   },
-  stop() { clearTimeout(this.timer); this.g = null; }
+  stop() { clearTimeout(this.timer); clearTimeout(this.autoT); this.g = null; }
 };
 function send(m) { if (mode === 'local') Local.handle(m); else netSend(m); }
 
@@ -359,7 +368,7 @@ function onState(ns) {
       if (ns.last.basra && settings.celebrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
     }
     if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz([140, 70, 140]); if (document.hidden) document.title = '🔔 ' + t('yourTurn'); }
-    if (ns.status === 'done' && prev.status !== 'done') finishGame(ns);
+    if (ns.status === 'done' && prev.status !== 'done' && !ns.auto) finishGame(ns);
   }
   render();
   if (cap) playCapture(cap);
@@ -473,6 +482,10 @@ function lastHTML(s) {
   const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t('basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
   return minis + '<p>' + txt + '</p>';
 }
+function roundHTML(s) {
+  const v = s.you, o = 1 - v, sc = s.scores.sc;
+  return '<div class="round"><b>' + t('roundEnd') + '</b><span>' + esc(nameOf(v)) + ' +' + sc[v] + ' · ' + esc(nameOf(o)) + ' +' + sc[o] + '</span><span>' + t('roundNext', { n: s.target }) + '</span></div>';
+}
 function resultHTML(s) {
   const v = s.you, o = 1 - v, sc = s.scores.sc, tie = s.scores.tie;
   let title;
@@ -491,7 +504,7 @@ function resultHTML(s) {
 function inviteLink() { return location.origin + '/?r=' + S.code; }
 
 function gameHTML() {
-  const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing', myTurn = playing && s.turn === me;
+  const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing' || !!s.auto, myTurn = playing && s.turn === me;
   let pills = connState === 'connected' || mode === 'local' ? '' : connPill();
   if (mode === 'online' && !playing) pills += '<span class="pill code" data-act="copy">' + s.code + '</span>';
   if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">🃏 <b>' + s.deck + '</b></span>';
@@ -543,7 +556,7 @@ function gameHTML() {
         '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
         (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
-    } else h += resultHTML(s);
+    } else h += s.auto ? roundHTML(s) : resultHTML(s);
     h += '</section>';
   }
   freshBanner = false;

@@ -14,7 +14,7 @@ function createHub(Acc) {
     return b[0] % n;
   };
   const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-  const TURN_SECONDS = 30; // مؤقت الدور ثابت لكل اللعب الأونلاين
+  const TURN_SECONDS = 30, AUTO_MS = 5000; // مؤقت الدور ثابت لكل اللعب الأونلاين
   function cleanName(s) {
     s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
     return s || 'لاعب';
@@ -38,7 +38,8 @@ function createHub(Acc) {
       turn: g ? g.turn : 0, floor: g ? g.floor : [], hand: g ? g.hands[seat] : [],
       oppCount: g ? g.hands[o].length : 0, deck: g ? g.deck.length : 0,
       capt: g ? g.capt : [0, 0], basra: g ? g.basra : [0, 0], total: g ? g.total : [0, 0],
-      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver
+      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver,
+      auto: !!(g && g.status === 'done' && room.target > 0 && !room.matchOver)
     };
     if (g && g.status === 'done') v.scores = G.scoresOf(g);
     return v;
@@ -48,7 +49,7 @@ function createHub(Acc) {
   }
 
   function clearTimers(room) {
-    clearTimeout(room.turnTimer); clearTimeout(room.botTimer);
+    clearTimeout(room.turnTimer); clearTimeout(room.botTimer); clearTimeout(room.autoTimer);
     room.turnTimer = null; room.botTimer = null; room.deadline = 0;
   }
   function afterMove(room) {
@@ -87,6 +88,13 @@ function createHub(Acc) {
     }
     if (next.status === 'done') recordGame(room, next);
     afterMove(room);
+    if (next.status === 'done' && room.target > 0 && !room.matchOver) {
+      /* الهدف لسه ما اتحققش: الجولة الجاية تبدأ لوحدها، ورق الأرض زي ما هو */
+      room.autoTimer = setTimeout(() => {
+        if (room.g !== next) return;
+        room.starter = 1 - room.starter; startGame(room);
+      }, AUTO_MS);
+    }
     return true;
   }
   /* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
