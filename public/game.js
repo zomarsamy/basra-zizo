@@ -12,43 +12,68 @@
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  // هل الأرقام دي تتقسم لمجموعات، كل واحدة مجموعها بالظبط t
-  function canPartition(a, t) {
-    var n = a.length; if (!n) return false;
-    var s = a.reduce(function (x, y) { return x + y; }, 0);
-    if (s % t) return false;
-    for (var q = 0; q < n; q++) { if (a[q] >= t) return false; }
-    var used = new Array(n).fill(false);
-    function fill(from, need) {
-      if (need === 0) return rec();
-      for (var j = from; j < n; j++) {
-        if (!used[j] && a[j] <= need) { used[j] = true; if (fill(j + 1, need - a[j])) return true; used[j] = false; }
+  // بيقسّم الكروت المحددة لمجموعات، كل واحدة مجموعها بالظبط t (كل كارت في مجموعة واحدة). null لو مش ممكن.
+  function partition(ids, t) {
+    var n = ids.length; if (!n) return null;
+    var vals = ids.map(VAL), sum = 0, q;
+    for (q = 0; q < n; q++) { if (vals[q] >= t) return null; sum += vals[q]; }
+    if (sum % t) return null;
+    var order = ids.map(function (_, i) { return i; }).sort(function (a, b) { return vals[b] - vals[a]; });
+    var used = new Array(n).fill(false), groups = [];
+    function fill(pos, need, cur) {
+      if (need === 0) return true;
+      for (var j = pos; j < order.length; j++) {
+        var k = order[j];
+        if (!used[k] && vals[k] <= need) {
+          used[k] = true; cur.push(ids[k]);
+          if (fill(j + 1, need - vals[k], cur)) return true;
+          cur.pop(); used[k] = false;
+        }
       }
       return false;
     }
     function rec() {
-      var i = used.indexOf(false);
-      if (i < 0) return true;
-      used[i] = true;
-      if (fill(i + 1, t - a[i])) return true;
-      used[i] = false; return false;
+      var first = -1;
+      for (var j = 0; j < order.length; j++) { if (!used[order[j]]) { first = order[j]; break; } }
+      if (first < 0) return true;
+      used[first] = true;
+      var cur = [ids[first]];
+      if (fill(0, t - vals[first], cur)) {
+        groups.push(cur.slice());
+        if (rec()) return true;
+        groups.pop();
+        cur.forEach(function (c) { used[ids.indexOf(c)] = false; });
+        return false;
+      }
+      used[first] = false; return false;
     }
-    return rec();
+    return rec() ? groups : null;
+  }
+
+  // بيقسّم اللي اللاعب حدده لمجموعات كاملة (كل مجموعة لونها) + اللي لسه مش مكتمل
+  function groupSelection(floor, sel, v) {
+    var seen = {}, ids = [];
+    sel.forEach(function (c) { if (floor.indexOf(c) >= 0 && VAL(c) !== v && !seen[c]) { seen[c] = 1; ids.push(c); } });
+    var full = partition(ids, v);
+    if (full) return { groups: full, rest: [] };
+    var groups = [], cur = [], sum = 0;
+    ids.forEach(function (c) {
+      cur.push(c); sum += VAL(c);
+      if (sum === v) { groups.push(cur); cur = []; sum = 0; } else if (sum > v) { /* المجموعة دي فاسدة، تفضل معلّقة */ }
+    });
+    return { groups: groups, rest: cur };
   }
 
   // الكروت اللي هتتاخد من الأرض لو نزّلت card وإنت مختار sel.
-  // لازم المحدد يكون مجموعة واحدة مجموعها بالظبط قيمة الكارت. فاضية لو مش مظبوط.
+  // المحدد لازم يتقسّم لمجموعات كل واحدة مجموعها بالظبط قيمة الكارت، ومعاها كل كارت قيمته زي الكارت.
   function captureOf(floor, card, sel) {
-    var v = VAL(card), seen = {}, group = [], sum = 0;
-    sel.forEach(function (c) {
-      if (floor.indexOf(c) >= 0 && VAL(c) !== v && !seen[c]) { seen[c] = 1; group.push(c); sum += VAL(c); }
-    });
-    if (group.length < 2 || sum !== v) return [];
-    var same = floor.filter(function (c) { return VAL(c) === v; });
-    return group.concat(same);
+    var v = VAL(card), seen = {}, ids = [];
+    sel.forEach(function (c) { if (floor.indexOf(c) >= 0 && VAL(c) !== v && !seen[c]) { seen[c] = 1; ids.push(c); } });
+    if (!ids.length || !partition(ids, v)) return [];
+    return ids.concat(floor.filter(function (c) { return VAL(c) === v; }));
   }
 
-  // كل المجموعات اللي مجموعها v من كروت الأرض
+  // كل المجموعات (بالـindex) اللي مجموعها v من كروت الأرض
   function groupsOf(floor, v) {
     var idx = [];
     floor.forEach(function (c, i) { if (VAL(c) < v) idx.push(i); });
@@ -56,7 +81,7 @@
     var res = [], cur = [];
     (function dfs(start, sum) {
       if (sum === v) { res.push(cur.slice()); return; }
-      if (res.length > 4000) return;
+      if (res.length > 3000) return;
       for (var k = start; k < idx.length; k++) {
         var val = VAL(floor[idx[k]]);
         if (sum + val <= v) { cur.push(idx[k]); dfs(k + 1, sum + val); cur.pop(); }
@@ -65,12 +90,23 @@
     return res;
   }
 
-  // أكبر مجموعة واحدة ممكنة لو نزّلت card (ومعاها كروت نفس القيمة)
+  // أكبر أكلة ممكنة لو نزّلت card: مجموعات منفصلة بأكبر عدد كروت + كروت نفس القيمة
   function bestCapture(floor, card) {
-    var v = VAL(card), groups = groupsOf(floor, v), best = null;
-    groups.forEach(function (g) { if (!best || g.length > best.length) best = g; });
-    if (!best) return [];
-    var ids = best.map(function (i) { return floor[i]; });
+    var v = VAL(card), groups = groupsOf(floor, v), best = [], bestCount = 0;
+    if (!groups.length || floor.length > 14) {
+      if (!groups.length) return [];
+      groups = groups.slice(0, 400);
+    }
+    var masks = groups.map(function (g) { return g.reduce(function (m, i) { return m | (1 << i); }, 0); });
+    (function go(start, mask, count, chosen) {
+      if (count > bestCount) { bestCount = count; best = chosen.slice(); }
+      for (var k = start; k < groups.length; k++) {
+        if (!(masks[k] & mask)) { chosen.push(k); go(k + 1, mask | masks[k], count + groups[k].length, chosen); chosen.pop(); }
+      }
+    })(0, 0, 0, []);
+    if (!bestCount) return [];
+    var ids = [];
+    best.forEach(function (k) { groups[k].forEach(function (i) { ids.push(floor[i]); }); });
     floor.forEach(function (c) { if (VAL(c) === v) ids.push(c); });
     return ids;
   }
@@ -97,6 +133,21 @@
     var h0 = d.splice(0, 4), h1 = d.splice(0, 4), fl = d.splice(0, 4);
     return {
       rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: fl, hands: [h0, h1],
+      capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
+      total: total ? total.slice() : [0, 0]
+    };
+  }
+
+  // اللعبة الجاية في نفس الماتش: الورق اللي على الأرض يفضل، والباقي يتخلط ويتوزع.
+  // لو الباقي مش بيتقسم على 8 (4 لكل لاعب)، الزيادة بتتحط على الأرض قبل التوزيع.
+  function nextGame(prevFloor, starter, gameNo, total, randInt) {
+    var inFloor = {}; prevFloor.forEach(function (c) { inFloor[c] = 1; });
+    var d = []; for (var i = 0; i < 52; i++) { if (!inFloor[i]) d.push(i); }
+    for (var k = d.length - 1; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
+    var floor = prevFloor.slice().concat(d.splice(0, d.length % 8));
+    var h0 = d.splice(0, 4), h1 = d.splice(0, 4);
+    return {
+      rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: floor, hands: [h0, h1],
       capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
       total: total ? total.slice() : [0, 0]
     };
@@ -135,7 +186,7 @@
   }
 
   return {
-    rankOf: rankOf, suitOf: suitOf, VAL: VAL, canPartition: canPartition, captureOf: captureOf,
+    rankOf: rankOf, suitOf: suitOf, VAL: VAL, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
     bestCapture: bestCapture, hintFor: hintFor, freshGame: freshGame, scoresOf: scoresOf, applyPlay: applyPlay
   };
 });

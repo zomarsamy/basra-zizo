@@ -11,7 +11,7 @@ const I18N = {
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون', s30: '30 ثانية', s60: '60 ثانية',
-    backT: 'رجوع', leaveQ: 'ترجع للرئيسية؟', goHome: 'ارجع للرئيسية', leaveQP: 'اللعبة الحالية هتتقفل، والخصم هيعرف إنك مشيت.', stay: 'كمّل لعب', playFriend: 'العب معاه', invSent: 'اتبعتله دعوة', invFriends: 'ادعُ صاحب',
+    backT: 'رجوع', reactT: 'تفاعل', leaveQ: 'ترجع للرئيسية؟', goHome: 'ارجع للرئيسية', leaveQP: 'اللعبة الحالية هتتقفل، والخصم هيعرف إنك مشيت.', stay: 'كمّل لعب', playFriend: 'العب معاه', invSent: 'اتبعتله دعوة', invFriends: 'ادعُ صاحب',
     goal: 'هدف الفوز', g1: 'بدون هدف (لعبة واحدة)', g100: 'أول واحد يوصل 100 نقطة', gPts: 'أول واحد يوصل {n} نقطة', gCustom: 'رقم تاني…', goalPh: 'اكتب الرقم (من 10 لـ 500)', timerNote: 'مؤقت الدور 30 ثانية، ولو خلص بيتلعب أصغر كارت لوحده', searchPh: 'ابحث عن لاعب بالاسم', noRes: 'مفيش لاعب بالاسم ده', isFriend: 'صاحبك', isPending: 'مستني الرد', addF: 'أضف صاحب',
     guestN: 'ضيف {n}', badCode: 'اكتب كود الغرفة (4 حروف أو أرقام)',
     notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
@@ -57,7 +57,7 @@ const I18N = {
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
     stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off', s30: '30 seconds', s60: '60 seconds',
-    backT: 'Back', leaveQ: 'Go back to the home screen?', goHome: 'Go home', leaveQP: 'The current game will end and your opponent will see you left.', stay: 'Keep playing', playFriend: 'Play now', invSent: 'Invite sent', invFriends: 'Invite a friend',
+    backT: 'Back', reactT: 'React', leaveQ: 'Go back to the home screen?', goHome: 'Go home', leaveQP: 'The current game will end and your opponent will see you left.', stay: 'Keep playing', playFriend: 'Play now', invSent: 'Invite sent', invFriends: 'Invite a friend',
     goal: 'Win goal', g1: 'No goal (single game)', g100: 'First to 100 points', gPts: 'First to {n} points', gCustom: 'Custom…', goalPh: 'Enter a number (10 to 500)', timerNote: 'Turn timer is 30 seconds; if it runs out the lowest card is played', searchPh: 'Search players by name', noRes: 'No player with that name', isFriend: 'Friend', isPending: 'Pending', addF: 'Add friend',
     guestN: 'Guest {n}', badCode: 'Enter the room code (4 characters)',
     notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
@@ -174,7 +174,7 @@ function sfx(kind) {
   if (kind === 'drop') tone(300, 0.07, 'triangle', 0.08);
   else if (kind === 'take') { tone(520, 0.08, 'sine'); tone(780, 0.12, 'sine', 0.07, 0.07); }
   else if (kind === 'basra') [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'sine', 0.08, i * 0.09));
-  else if (kind === 'turn') tone(700, 0.1, 'sine', 0.06);
+  else if (kind === 'turn') { tone(660, 0.14, 'sine', 0.12); tone(880, 0.2, 'sine', 0.12, 0.14); }
   else if (kind === 'win') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.11));
   else if (kind === 'lose') [392, 330, 262].forEach((f, i) => tone(f, 0.22, 'triangle', 0.07, i * 0.14));
 }
@@ -225,9 +225,9 @@ const BACK = '<svg class="card" viewBox="0 0 100 140" aria-hidden="true"><rect c
   '<rect x="12" y="12" width="76" height="116" fill="url(#arab)"/><rect class="bkline" x="12" y="12" width="76" height="116" rx="1"/></svg>';
 function cardHTML(id, o) {
   o = o || {};
-  const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '');
+  const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '') + (o.g ? ' g' + o.g : '');
   const a = o.act ? ' role="button" tabindex="0" data-act="' + o.act + '" data-id="' + id + '"' : '';
-  return '<div class="' + cls + '" data-cid="' + id + '"' + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
+  return '<div class="' + cls + '" data-cid="' + id + '"' + (o.g ? ' data-g="' + o.g + '"' : '') + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
 }
 const backs = (n) => n ? Array.from({ length: n }, () => '<span class="bk">' + BACK + '</span>').join('') : '<span class="none">—</span>';
 
@@ -288,6 +288,7 @@ function onServer(m) {
   else if (m.t === 'react') floatEmoji(m.e, false);
   else if (m.t === 'chat') {
     chat.push(m); if (chat.length > 30) chat.shift();
+    floatChat(m);
     if ($('#modal') && !$('#modal').hidden && $('#modal').dataset.kind === 'chat') renderChat(); else { unread++; updateBadge(); }
   }
 }
@@ -356,7 +357,7 @@ function onState(ns) {
       if (ns.last.took.length) sfx(ns.last.basra ? 'basra' : 'take'); else sfx('drop');
       if (ns.last.basra && settings.celebrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
     }
-    if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz(80); }
+    if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz([140, 70, 140]); if (document.hidden) document.title = '🔔 ' + t('yourTurn'); }
     if (ns.status === 'done' && prev.status !== 'done') finishGame(ns);
   }
   render();
@@ -380,7 +381,7 @@ function playCapture(c) {
   const topLeft = (r) => ({ x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2 });
   const xs = c.took.map((o) => o.r.left + o.r.width / 2), ys = c.took.map((o) => o.r.top + o.r.height / 2);
   const G = { x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2 - w / 2, y: (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2 - h / 2 };
-  const dEl = document.querySelector(c.mine ? '#app .side.me .stat' : '#app .side:not(.me) .stat');
+  const dEl = document.querySelector(c.mine ? '#app .sc.me' : '#app .sc:not(.me)');
   const D = dEl ? topLeft(dEl.getBoundingClientRect()) : G;
   const tr = (p, o) => 'translate(' + p.x + 'px,' + p.y + 'px)' + (o ? ' rotate(' + o.rot + 'deg) scale(' + (o.s || 1) + ')' : '');
   const mk = (id, z, withBack) => {
@@ -490,73 +491,101 @@ function inviteLink() { return location.origin + '/?r=' + S.code; }
 
 function gameHTML() {
   const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing', myTurn = playing && s.turn === me;
-  let pills = connPill();
-  if (playing) pills += myTurn ? '<span class="pill me-turn">' + t('yourTurn') + '</span>' : '<span class="pill">' + t('turnOf', { n: esc(nameOf(s.turn)) }) + '</span>';
-  if (s.timer && playing) pills += '<span class="pill" id="tmr"></span>';
+  let pills = connState === 'connected' || mode === 'local' ? '' : connPill();
+  if (mode === 'online' && !playing) pills += '<span class="pill code" data-act="copy">' + s.code + '</span>';
+  if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">🃏 <b>' + s.deck + '</b></span>';
   if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
-  if (s.total[0] || s.total[1]) pills += '<span class="pill">' + esc(nameOf(me)) + ' <b>' + s.total[me] + '</b> · ' + esc(nameOf(opp)) + ' <b>' + s.total[opp] + '</b></span>';
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
-  let h = '<main class="app"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><h1>' + t('name') + '</h1><div class="tools">' +
-    (mode === 'online' ? '<span class="pill code" data-act="copy">' + s.code + '</span>' : '') + pills +
+  let h = '<main class="app game' + (playing ? ' playing' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
-    (mode === 'online' ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
+    (mode === 'online' ? '<button class="icon-btn" data-act="reactmenu" aria-label="' + t('reactT') + '">😀</button>' +
+      '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
     '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
-  h += '<section class="side"><div class="name"><span class="dot' + (s.online[opp] ? ' on' : '') + (playing && s.turn === opp ? ' turn' : '') + '"></span><span class="nm">' + esc(s.status === 'waiting' ? '—' : nameOf(opp)) + '</span></div>' +
-    '<div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
-    (s.status !== 'waiting' && !s.online[opp] ? '<span class="chip warn">' + t('oppLeft') + '</span>' : '') +
-    '<div class="stat">' + t('cardsW') + ' <b>' + s.capt[opp] + '</b> · ' + t('basrasW') + ' <b>' + s.basra[opp] + '</b></div></section>';
+  // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
+  const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1"><span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + '</b>' +
+    (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
+    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
+  h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
-  const hs = hintShow;
+  h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
+    (s.status !== 'waiting' && !s.online[opp] ? '<span class="chip warn">' + t('oppLeft') + '</span>' : '') + '</section>';
+
+  // ألوان المجموعات: كل مجموعة مجموعها = قيمة الكارت بلون، والكروت المساوية ليها ألوان بعدها
+  const hs = hintShow, gmap = {};
+  let pendingSum = 0, nGroups = 0;
+  if (myTurn && sel.size) {
+    const selArr = Array.from(sel);
+    if (armed != null) {
+      const gs = G.groupSelection(s.floor, selArr, G.VAL(armed));
+      gs.groups.forEach((grp, i) => grp.forEach((c) => { gmap[c] = i + 1; }));
+      nGroups = gs.groups.length;
+      if (nGroups) s.floor.filter((c) => G.VAL(c) === G.VAL(armed)).forEach((c, k) => { gmap[c] = nGroups + k + 1; });
+      pendingSum = gs.rest.reduce((x, c) => x + G.VAL(c), 0);
+    } else pendingSum = selArr.reduce((x, c) => x + G.VAL(c), 0);
+  }
   const floorHTML = s.status === 'waiting' ? '<p class="empty">' + t('waitStart') + '</p>' : !s.floor.length ? '<p class="empty">' + t('floorEmpty') + '</p>' :
-    s.floor.map((id) => cardHTML(id, { act: myTurn ? 'floor' : null, sel: sel.has(id), hint: !!(hs && hs.take.indexOf(id) >= 0), pop: prevFloor.size > 0 && !prevFloor.has(id) })).join('');
-  h += '<section class="tbl"><div class="deckbox">' + (s.deck ? '<span class="bk">' + BACK + '</span>' : '') + '<span class="dc">' + s.deck + '</span><small>' + t('deckLeft') + '</small></div>' +
-    '<div class="floor' + (s.floor.length > 12 ? ' dense' : '') + '">' + floorHTML + '</div></section>';
+    s.floor.map((id) => cardHTML(id, { act: myTurn ? 'floor' : null, sel: sel.has(id) && !gmap[id], g: Math.min(gmap[id] || 0, 8), hint: !!(hs && hs.take.indexOf(id) >= 0), pop: prevFloor.size > 0 && !prevFloor.has(id) })).join('');
+  let chips = '';
+  if (myTurn && pendingSum) chips += '<span class="chip">' + t('selSum') + ': <b>' + pendingSum + '</b>' + (armed != null ? ' / ' + G.VAL(armed) : '') + '</span>';
+  if (myTurn && armed != null && !sel.size) chips += '<span class="chip">' + t('cardVal') + ': <b>' + G.VAL(armed) + '</b></span>';
+  h += '<section class="tbl"><div class="floor">' + floorHTML + '</div><div class="chips">' + chips + '</div></section>';
   prevFloor = new Set(s.floor);
 
-  let chips = '';
-  if (myTurn && sel.size) chips += '<span class="chip">' + t('selSum') + ': <b>' + Array.from(sel).reduce((a, c) => a + G.VAL(c), 0) + '</b></span>';
-  if (myTurn && armed != null) chips += '<span class="chip">' + t('cardVal') + ': <b>' + G.VAL(armed) + '</b></span>';
-  h += '<div class="chips">' + chips + '</div>';
-
-  h += '<section class="banner' + (freshBanner ? ' fresh' : '') + '">';
-  if (s.status === 'waiting') {
-    const link = inviteLink();
-    h += '<div class="codebox"><p>' + t('waiting') + '</p><div class="bigcode">' + s.code + '</div><div class="acts">' +
-      (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
-      '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
-      '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
-      (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
-  } else if (s.status === 'done') h += resultHTML(s);
-  else h += lastHTML(s);
-  h += '</section>'; freshBanner = false;
+  if (s.status === 'waiting' || s.status === 'done') {
+    h += '<section class="banner' + (freshBanner ? ' fresh' : '') + '">';
+    if (s.status === 'waiting') {
+      const link = inviteLink();
+      h += '<div class="codebox"><p>' + t('waiting') + '</p><div class="bigcode">' + s.code + '</div><div class="acts">' +
+        (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
+        '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
+        '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
+        (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
+    } else h += resultHTML(s);
+    h += '</section>';
+  }
+  freshBanner = false;
 
   const validSet = new Set();
   if (myTurn && sel.size) s.hand.forEach((c) => { if (G.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
-  h += '<section class="side me"><div class="row"><div class="name"><span class="dot on' + (myTurn ? ' turn' : '') + '"></span><span class="nm">' + esc(nameOf(me)) + '</span></div>' +
-    '<div class="stat">' + t('cardsW') + ' <b>' + s.capt[me] + '</b> · ' + t('basrasW') + ' <b>' + s.basra[me] + '</b></div></div>';
+  h += '<section class="side me">';
   if (s.status !== 'waiting') {
     h += '<div class="hand' + (myTurn ? '' : ' view') + '">' + (s.hand.length ? s.hand.map((id) =>
       cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
     if (myTurn) {
       h += '<div class="actions"><button class="btn primary" data-act="play"' + (armed == null ? ' disabled' : '') + '>' + t('play') + '</button>' +
         (settings.hint ? '<button class="btn" data-act="hint">' + t('hint') + '</button>' : '') +
-        '<button class="btn" data-act="clear"' + ((armed == null && !sel.size) ? ' disabled' : '') + '>' + t('clear') + '</button></div><p class="hint-t">' + t('howTo') + '</p>';
-    } else if (playing) h += '<p class="hint-t">' + t('waitOpp') + '</p>';
+        '<button class="btn" data-act="clear"' + ((armed == null && !sel.size) ? ' disabled' : '') + '>' + t('clear') + '</button></div>';
+    }
   }
   if (note) h += '<p class="note">' + esc(note) + '</p>';
   h += '</section>';
-  if (mode === 'online') h += '<div class="reacts">' + ['👍', '😂', '😮', '👏', '🔥', '😅'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>';
   return h + '</main>';
 }
 let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
 
+/* بيصغّر كروت الأرض لحد ما كلها تظهر من غير سكرول */
+function fitFloor() {
+  const f = document.querySelector('.app.playing .floor'); if (!f) return;
+  const n = f.querySelectorAll('.c').length; if (!n) return;
+  f.style.removeProperty('--w');
+  const hc = document.querySelector('.hand .c'), base = Math.round((hc ? hc.getBoundingClientRect().width : 70) * 0.92);
+  const cs = getComputedStyle(f), W = f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = f.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const gx = 8, gy = 6;
+  let w = base;
+  for (; w > 28; w -= 2) {
+    const cols = Math.max(1, Math.floor((W + gx) / (w + gx))), rows = Math.ceil(n / cols);
+    if (rows * (w * 1.4 + 24 + gy) - gy <= H) break;
+  }
+  f.style.setProperty('--w', w + 'px');
+}
+window.addEventListener('resize', fitFloor);
 function render() {
   const app = $('#app');
   if (!S) { app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
-  app.innerHTML = gameHTML(); guardBack();
+  app.innerHTML = gameHTML(); guardBack(); fitFloor();
   const f2 = app.querySelector('.floor'); if (f2) f2.scrollTop = st;
   startTick();
 }
@@ -694,6 +723,15 @@ function renderChat() {
 /* ---------- تأثيرات ---------- */
 let toastT = null;
 function toast(msg) { const e = $('#toast'); e.textContent = msg; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, 2600); }
+function floatChat(m) {
+  if (!S || typeof m.from !== 'number') return;
+  const mine = m.from === S.you, d = document.createElement('div'); d.className = 'fchat' + (mine ? ' mine' : '');
+  const who = document.createElement('small'); who.textContent = mine ? t('you') : nameOf(m.from);
+  const tx = document.createElement('span'); tx.textContent = m.text;
+  d.appendChild(who); d.appendChild(tx);
+  d.style.left = (8 + rnd(40)) + '%'; d.style.top = (mine ? 58 : 24) + '%';
+  $('#fx').appendChild(d); setTimeout(() => d.remove(), 4200);
+}
 function floatEmoji(e, mine) {
   const d = document.createElement('div'); d.className = 'float'; d.textContent = e;
   d.style.left = (20 + rnd(60)) + '%'; d.style.top = (mine ? 62 : 20) + '%';
@@ -815,7 +853,8 @@ document.addEventListener('click', (e) => {
     case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
     case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
-    case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
+    case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
+    case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); if ($('#modal') && $('#modal').dataset.kind === 'react') closeModal(); break;
     case 'copy': copyText(inviteLink()); break;
     case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;
     case 'mute': settings.sound = !settings.sound; store.set('settings', settings); render(); break;
@@ -843,6 +882,7 @@ document.addEventListener('change', (e) => {
   if (k === 'lang') { Object.keys(faceCache).forEach((x) => delete faceCache[x]); settingsModal(); }
   render();
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = t('name'); });
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'cform') return;
   e.preventDefault();

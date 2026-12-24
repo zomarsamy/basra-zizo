@@ -247,3 +247,43 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 #glc{width:100%;margin:6px 0}
 
 .icon-btn.backb{font-size:1.2rem;font-weight:700}
+
+/* ===== شاشة اللعب في صفحة واحدة ===== */
+.app.game{gap:6px}
+.app.game.playing{height:100dvh;min-height:0;overflow:hidden;padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+.app.game .top{flex-wrap:nowrap}
+.app.game .top .tools{flex:1;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--panel-line);border-radius:12px;padding:5px 9px;font-size:.82rem;min-width:0}
+.sc .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.sc.turn{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.sc .st{color:var(--muted);white-space:nowrap}.sc .st b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sc .tot{margin-inline-start:auto}
+.app.game .side.opp{padding:3px 12px;min-height:0;justify-content:center}
+.app.game .side.me{background:none;border:0;padding:0;gap:6px;flex-direction:column;align-items:stretch}
+.app.game .tbl{position:relative;flex:1;min-height:0;padding:8px;overflow:hidden}
+.app.game .floor{--gx:8px;max-height:none;height:100%;overflow:hidden;padding:6px;gap:6px 8px;align-content:center;align-items:flex-start}
+.app.game .floor .c .val{font-size:.8rem}
+.app.game .chips{position:absolute;inset-inline:8px;bottom:6px;justify-content:center;pointer-events:none}
+.app.game .hand{min-height:0;padding-top:6px}
+.app.game .banner{flex:none}
+.reactgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.reactgrid button{height:52px;border-radius:14px;border:1px solid var(--panel-line);background:var(--panel);font-size:1.6rem;cursor:pointer}
+
+/* ألوان مجموعات الأكل: كل مجموعة لون، وبنفس الوقت رقم صغير عشان اللي مبيفرّقش الألوان */
+.c[data-g]{--gc:#888}
+.c.g1{--gc:#e8590c}.c.g2{--gc:#1c7ed6}.c.g3{--gc:#2f9e44}.c.g4{--gc:#ae3ec9}.c.g5{--gc:#d6336c}.c.g6{--gc:#0c8599}.c.g7{--gc:#8a6d00}.c.g8{--gc:#495057}
+.c[data-g] .face{outline:3px solid var(--gc);outline-offset:1px;border-radius:9px;box-shadow:0 0 0 5px color-mix(in srgb,var(--gc) 25%,transparent)}
+.c[data-g]::after{content:attr(data-g);position:absolute;top:-7px;inset-inline-start:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--gc);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* رسايل الشات الطايرة */
+.fchat{position:absolute;max-width:62%;padding:7px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--panel-line);box-shadow:0 4px 14px rgba(0,0,0,.25);animation:chatrise 4.2s ease-out forwards;display:flex;flex-direction:column;gap:1px;font-size:.95rem;line-height:1.35;word-break:break-word}
+.fchat small{color:var(--muted);font-size:.7rem}
+.fchat.mine{background:var(--accent);color:#fff;border-color:transparent}.fchat.mine small{color:rgba(255,255,255,.8)}
+@keyframes chatrise{from{transform:translateY(20px) scale(.8);opacity:0}8%{transform:translateY(0) scale(1);opacity:1}80%{opacity:1}to{transform:translateY(-130px);opacity:0}}
+.sc{flex-direction:column;align-items:stretch;gap:1px;flex-wrap:nowrap}
+.sc .r1{display:flex;align-items:center;gap:6px;min-width:0}.sc .r1 .nm{flex:1;min-width:0}
+.sc .r2{display:flex;gap:10px;color:var(--muted);font-size:.78rem;white-space:nowrap}.sc .r2 b,.sc .tot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sc .tot{color:var(--muted);font-size:.8rem;margin:0}
+.app.game .icon-btn{width:38px;height:38px;font-size:1rem}
+.app.game .pill{padding:3px 8px;font-size:.78rem}

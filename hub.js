@@ -6,7 +6,7 @@ const G = require('./public/game.js');
 function createHub(Acc) {
   const rooms = new Map();
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅'];
+  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
 
   const randInt = (n) => {
     const b = new Uint32Array(1), lim = 4294967296 - (4294967296 % n);
@@ -68,8 +68,9 @@ function createHub(Acc) {
   function startGame(room) {
     room.gameNo++;
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
+    const keep = room.g && room.g.status === 'done' && !room.matchOver;
     room.matchOver = false;
-    room.g = G.freshGame(room.starter, room.gameNo, total, randInt);
+    room.g = keep ? G.nextGame(room.g.floor, room.starter, room.gameNo, total, randInt) : G.freshGame(room.starter, room.gameNo, total, randInt);
     afterMove(room);
   }
   function doPlay(room, seat, card, sel) {
