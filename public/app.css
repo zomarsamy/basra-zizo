@@ -5,7 +5,7 @@
   --ring:#e2a42b; --ok:#23915f; --hint:#3f7fd6; --danger:#b3202f;
   --back:#b3202f; --back-line:#f1c9cf; --val:#b3202f;
   --card:#fbfaf6; --card-red:#c6283b; --card-ink:#1d2230;
-  --cw:clamp(52px, min(calc((100vw - 72px) / 4), 12.5vh), 118px);
+  --cw:clamp(48px, min(calc((100vw - 60px) / 5), 12.5vh), 118px);
   --cscale:1;
   --font:'Readex Pro', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
   --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -365,3 +365,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .lastmv{min-height:0}
 
 @media (min-width:561px){.lastmv{flex-direction:row;gap:18px}.lastmv p{font-size:1.05rem;color:var(--ink);flex:none;max-width:40%}.app.game .side.opp{padding:8px 14px}}
+
+@media (max-width:560px){.hand{gap:5px}}

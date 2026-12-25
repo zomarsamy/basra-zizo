@@ -108,7 +108,7 @@ const I18N = {
 const RULES = {
   ar: [
     'الكروت: 52 كارت + جوكر واحد. الجوكر بيقش الأرض كلها لما تنزله (من غير ما تختار حاجة، ومش بصرة)، وما بيطلعش على الأرض أول اللعبة. الآس 1، ومن 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20.',
-    'التوزيع: 4 كروت لكل لاعب و4 كروت مكشوفة على الأرض. كل ما إيد اللاعبين تفضى، يتوزع 4 لكل واحد تاني، وكروت الأرض مش بتتجمع.',
+    'التوزيع: 5 كروت لكل لاعب و4 كروت مكشوفة على الأرض. كل ما إيد اللاعبين تفضى، يتوزع 5 لكل واحد تاني (آخر توزيعة ممكن تبقى أقصر)، وكروت الأرض مش بتتجمع.',
     'الدور: اللاعب ينزل كارت من إيده. لو على الأرض مجموعة من كارتين أو أكتر مجموعهم يساوي قيمة الكارت، بتتاخد المجموعة دي لصالحه، ومعاها أي كارت على الأرض بنفس قيمة الكارت.',
     'لو مفيش مجموعة بالمجموع ده، الكارت يفضل على الأرض ومفيش رسالة خطأ. كارت واحد بنفس القيمة لوحده مش كفاية.',
     'تقدر تاخد أكتر من مجموعة في نفس الدور: كل مجموعة مجموعها يساوي قيمة كارتك (مثال: بكارت 7 تاخد 3+4 و2+5 مع أي 7 على الأرض). اللعبة بتلوّن كل مجموعة بلون، وبتنفذ بس لو كل المختار متقسّم صح.',
@@ -118,7 +118,7 @@ const RULES = {
   ],
   en: [
     'Cards: 52 cards + one joker. The joker takes the whole floor when played (no selection needed, not a basra) and never starts on the floor. Ace is 1, 2 to 10 are face value, Queen 5, King 10, Jack 20.',
-    'Dealing: 4 cards to each player and 4 face-up on the floor. Whenever both hands are empty, 4 more are dealt to each. Floor cards are never collected.',
+    'Dealing: 5 cards to each player and 4 face-up on the floor. Whenever both hands are empty, 5 more are dealt to each (the last deal may be shorter). Floor cards are never collected.',
     'Turn: play a card from your hand. If the floor has a group of two or more cards adding up to the value of your card, that group is yours, plus any floor card with the same value as your card.',
     'If no group matches, the card stays on the floor with no error message. A single floor card of the same value is not enough on its own.',
     'You can capture several groups in one turn: each group must add up to your card’s value (e.g. with a 7: 3+4 and 2+5, plus any 7 on the floor). Each group gets its own colour, and the move only counts if everything you picked splits correctly.',

@@ -5,6 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  var HAND = 5; // كروت كل لاعب في التوزيعة
   var JOKER = 52; // الجوكر: بيقش الأرض كلها
   var rankOf = function (id) { return id === JOKER ? 0 : id % 13 + 1; };
   var suitOf = function (id) { return id === JOKER ? 4 : (id / 13) | 0; };
@@ -153,7 +154,7 @@
   // لو الباقي مش بيتقسم على 8 (4 لكل لاعب)، الزيادة بتتحط على الأرض قبل التوزيع.
   /* توزيعة: 4 لكل واحد، ولو الباقي أقل من 8 آخر توزيعة بتبقى أقصر (الكارت الزيادة للّي بيلعب تاني) */
   function dealHands(d, starter) {
-    var n = Math.min(d.length, 8), second = Math.ceil(n / 2), first = n - second;
+    var n = Math.min(d.length, 2 * HAND), second = Math.ceil(n / 2), first = n - second;
     var a = d.splice(0, first), b = d.splice(0, second); // a للّي بيبدأ، b للتاني
     return starter === 0 ? [a, b] : [b, a];
   }
