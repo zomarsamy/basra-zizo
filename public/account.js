@@ -45,8 +45,11 @@ async function loadMe() {
   const t = await token(); if (!t) return null;
   const u = await raw('/auth/v1/user', null, t);
   if (!u.ok) { sess = null; save(null); return null; }
-  const p = await rest('profiles?select=username&id=eq.' + u.body.id);
-  me = { id: u.body.id, email: u.body.email, username: (p[0] && p[0].username) || (u.body.user_metadata && u.body.user_metadata.username) || 'لاعب' };
+  let p;
+  try { p = await rest('profiles?select=username,avatar,hide_board&id=eq.' + u.body.id); } catch (e) { p = await rest('profiles?select=username&id=eq.' + u.body.id); } // لو ملف النقاط لسه ما اتشغلش
+  me = { id: u.body.id, email: u.body.email, username: (p[0] && p[0].username) || (u.body.user_metadata && u.body.user_metadata.username) || 'لاعب',
+    avatar: (p[0] && /^a\d{1,2}$/.test(p[0].avatar || '') ? p[0].avatar : ''), hideBoard: !!(p[0] && p[0].hide_board), points: 0, pointsOn: false };
+  try { const st = await rest('stats?select=points&user_id=eq.' + me.id); if (st[0] && typeof st[0].points === 'number') { me.points = st[0].points; me.pointsOn = true; } } catch (e) { /* النقاط مش متفعّلة */ }
   return me;
 }
 
@@ -91,6 +94,19 @@ const Account = {
   async signOut() {
     const t = sess && sess.access; sess = null; me = null; save(null);
     if (t) { try { await raw('/auth/v1/logout', { method: 'POST' }, t); } catch (e) { /* تجاهل */ } }
+  },
+  setPoints(total) { if (me) { me.points = total; me.pointsOn = true; } },
+  async setAvatar(id) {
+    if (!/^a\d{1,2}$/.test(id)) return { err: 'generic' };
+    try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ avatar: id }) }); } catch (e) { return { err: 'generic' }; }
+    me.avatar = id; return { ok: true };
+  },
+  async setHideBoard(v) {
+    try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ hide_board: !!v }) }); } catch (e) { return { err: 'generic' }; }
+    me.hideBoard = !!v; return { ok: true };
+  },
+  async leaderboard() {
+    try { return await rest('rpc/top_players', { method: 'POST', body: JSON.stringify({ lim: 30 }) }); } catch (e) { return null; }
   },
   async stats() { const r = await rest('stats?select=*&user_id=eq.' + me.id); return r[0] || null; },
   async friends() {

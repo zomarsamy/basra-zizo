@@ -24,10 +24,11 @@ async function verify(jwt) {
     if (!r.ok) return null;
     const u = await r.json();
     if (!u || !u.id) return null;
-    let username = (u.user_metadata && u.user_metadata.username) || '';
-    const p = await call('/rest/v1/profiles?select=username&id=eq.' + encodeURIComponent(u.id), { headers: h });
-    if (p.ok) { const rows = await p.json(); if (rows[0] && rows[0].username) username = rows[0].username; }
-    return { id: u.id, username: String(username || 'لاعب').slice(0, 14) };
+    let username = (u.user_metadata && u.user_metadata.username) || '', avatar = '';
+    let p = await call('/rest/v1/profiles?select=username,avatar&id=eq.' + encodeURIComponent(u.id), { headers: h });
+    if (!p.ok) p = await call('/rest/v1/profiles?select=username&id=eq.' + encodeURIComponent(u.id), { headers: h }); // قبل تشغيل ملف النقاط
+    if (p.ok) { const rows = await p.json(); if (rows[0]) { if (rows[0].username) username = rows[0].username; if (/^a\d{1,2}$/.test(rows[0].avatar || '')) avatar = rows[0].avatar; } }
+    return { id: u.id, username: String(username || 'لاعب').slice(0, 14), avatar: avatar };
   } catch (e) { return null; }
 }
 
@@ -49,7 +50,21 @@ async function recordResult(uid, res) {
   } catch (e) { return false; }
 }
 
-return { verify, recordResult, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+/* إضافة (أو خصم) نقاط للاعب، بحد أدنى صفر. بترجّع المجموع الجديد أو null */
+async function addPoints(uid, delta) {
+  if (!SECRET || !Number.isInteger(delta)) return null;
+  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  try {
+    const r = await call('/rest/v1/stats?select=points&user_id=eq.' + encodeURIComponent(uid), { headers: h });
+    if (!r.ok) return null;
+    const row = (await r.json())[0]; if (!row || typeof row.points !== 'number') return null;
+    const total = Math.max(0, row.points + delta);
+    const w = await call('/rest/v1/stats?user_id=eq.' + encodeURIComponent(uid), { method: 'PATCH', headers: h, body: JSON.stringify({ points: total }) });
+    return w.ok ? total : null;
+  } catch (e) { return null; }
+}
+
+return { verify, recordResult, addPoints, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
 }
 
 module.exports = { createAccounts };

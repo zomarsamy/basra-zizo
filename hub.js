@@ -31,7 +31,7 @@ function createHub(Acc) {
     const g = room.g, o = 1 - seat;
     const v = {
       t: 'state', code: room.code, you: seat,
-      names: room.seats.map((s) => (s ? s.name : null)),
+      names: room.seats.map((s) => (s ? s.name : null)), avatars: room.seats.map((s) => (s && s.avatar) || ''),
       online: room.seats.map((s) => !!(s && (s.bot || s.ws))),
       bot: !!room.bot, timer: room.timer, target: room.target, remain: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
       status: g ? g.status : 'waiting', gameNo: room.gameNo, rev: g ? g.rev : 0,
@@ -71,6 +71,7 @@ function createHub(Acc) {
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
     const keep = room.g && room.g.status === 'done' && !room.matchOver;
     room.matchOver = false;
+    if (!keep) room.pointsDone = false;
     room.g = keep ? G.nextGame(room.g.floor, room.starter, room.gameNo, total, randInt) : G.freshGame(room.starter, room.gameNo, total, randInt);
     afterMove(room);
   }
@@ -86,7 +87,7 @@ function createHub(Acc) {
       const t = next.total;
       room.matchOver = Math.max(t[0], t[1]) >= room.target && t[0] !== t[1];
     }
-    if (next.status === 'done') recordGame(room, next);
+    if (next.status === 'done') { recordGame(room, next); awardMatch(room, next); }
     afterMove(room);
     if (next.status === 'done' && room.target > 0 && !room.matchOver) {
       /* الهدف لسه ما اتحققش: الجولة الجاية تبدأ لوحدها، ورق الأرض زي ما هو */
@@ -96,6 +97,37 @@ function createHub(Acc) {
       }, AUTO_MS);
     }
     return true;
+  }
+  /* نقاط الماتش: الفايز +50 والخاسر -20 (بس بين لاعبين حقيقيين بحسابات مختلفة، وبحد 3 ماتشات في الساعة لنفس الاتنين) */
+  const WIN_PTS = 50, LOSE_PTS = 20, pairLog = new Map(), cpuLog = new Map();
+  function awardMatch(room, g) {
+    if (room.pointsDone) return;
+    if (room.target > 0 && !room.matchOver) return;
+    room.pointsDone = true;
+    const a = room.seats[0], b = room.seats[1];
+    if (!a || !b || a.bot || b.bot || !a.uid || !b.uid || a.uid === b.uid) return;
+    const t = room.target > 0 ? g.total : G.scoresOf(g).sc;
+    if (t[0] === t[1]) return;
+    const key = [a.uid, b.uid].sort().join('|'), now = Date.now();
+    const log = (pairLog.get(key) || []).filter((x) => now - x < 3600000);
+    if (log.length >= 3) return;
+    log.push(now); pairLog.set(key, log);
+    const w = t[0] > t[1] ? 0 : 1;
+    [w, 1 - w].forEach((i) => {
+      const delta = i === w ? WIN_PTS : -LOSE_PTS;
+      Acc.addPoints(room.seats[i].uid, delta).then((total) => {
+        const s = room.seats[i]; if (total != null && s && s.ws) send(s.ws, { t: 'points', delta: delta, total: total });
+      });
+    });
+  }
+  /* نقاط الفوز على الكمبيوتر: +5، بحد 10 مرات في اليوم وفاصل 20 ثانية */
+  function awardCpu(ws) {
+    if (!ws.user) return;
+    const now = Date.now(), day = Math.floor(now / 86400000), e = cpuLog.get(ws.user.id) || { day: day, n: 0, last: 0 };
+    if (e.day !== day) { e.day = day; e.n = 0; }
+    if (e.n >= 10 || now - e.last < 20000) return;
+    e.n++; e.last = now; cpuLog.set(ws.user.id, e);
+    Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
   }
   /* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
   function recordGame(room, g) {
@@ -142,12 +174,13 @@ function createHub(Acc) {
 
     if (m.t === 'ping') return;
 
+    if (m.t === 'cpuwin') { awardCpu(ws); return; }
     if (m.t === 'auth') {
       Acc.verify(m.jwt).then((u) => {
         if (ws.user) online.delete(ws.user.id);
         ws.user = u || null;
         if (u) online.set(u.id, ws);
-        send(ws, u ? { t: 'authed', id: u.id, username: u.username } : { t: 'autherr' });
+        send(ws, u ? { t: 'authed', id: u.id, username: u.username, avatar: u.avatar } : { t: 'autherr' });
       });
       return;
     }
@@ -169,8 +202,8 @@ function createHub(Acc) {
       if (i < 0) { queue.push({ ws, token: m.token, name: seatName(ws, m.name) }); send(ws, { t: 'queued' }); return; }
       const o = queue.splice(i, 1)[0];
       const r = {
-        code: newCode(), seats: [{ token: o.token, name: o.name, uid: o.ws.user ? o.ws.user.id : null, ws: null },
-          { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }],
+        code: newCode(), seats: [{ token: o.token, name: o.name, uid: o.ws.user ? o.ws.user.id : null, avatar: o.ws.user ? o.ws.user.avatar : '', ws: null },
+          { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null }],
         g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS, target: 0, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
       };
       rooms.set(r.code, r); attach(o.ws, r, 0); attach(ws, r, 1); startGame(r);
@@ -187,7 +220,7 @@ function createHub(Acc) {
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
       if (rooms.size > 2000) { send(ws, { t: 'err', code: 'busy' }); return; }
       const r = {
-        code: newCode(), seats: [{ token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null }, null],
+        code: newCode(), seats: [{ token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null }, null],
         g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS,
         target: Number.isInteger(m.target) && m.target >= 10 && m.target <= 500 ? m.target : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
         deadline: 0, turnTimer: null, botTimer: null
@@ -209,7 +242,7 @@ function createHub(Acc) {
         attach(ws, r, s); broadcast(r); return;
       }
       if (r.seats[1] || r.bot) { send(ws, { t: 'err', code: 'full' }); return; }
-      r.seats[1] = { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, ws: null };
+      r.seats[1] = { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null };
       attach(ws, r, 1);
       startGame(r);
       return;
