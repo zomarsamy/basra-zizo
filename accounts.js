@@ -10,6 +10,12 @@ const URL_ = (env.SUPABASE_URL || DEFAULT_URL).replace(/\/$/, '');
 const PUB = env.SUPABASE_PUBLISHABLE_KEY || DEFAULT_KEY;
 const SECRET = env.SUPABASE_SERVICE_KEY || '';
 
+/* مفاتيح Supabase الجديدة (sb_secret_...) مش JWT، فبتتبعت في apikey بس. المفاتيح القديمة (JWT) بتتبعت كمان في Authorization */
+function svcHeaders() {
+  const h = { apikey: SECRET, 'content-type': 'application/json' };
+  if (!SECRET.startsWith('sb_')) h.authorization = 'Bearer ' + SECRET;
+  return h;
+}
 async function call(path, opt) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
   try { return await fetch(URL_ + path, Object.assign({ signal: ctl.signal }, opt)); } finally { clearTimeout(tm); }
@@ -35,7 +41,7 @@ async function verify(jwt) {
 /* تحديث إحصائيات لاعب (محتاج المفتاح السري، ومن غيره الدالة بتتجاهل بهدوء) */
 async function recordResult(uid, res) {
   if (!SECRET) return false;
-  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  const h = svcHeaders();
   try {
     const r = await call('/rest/v1/stats?select=*&user_id=eq.' + encodeURIComponent(uid), { headers: h });
     if (!r.ok) return false;
@@ -53,7 +59,7 @@ async function recordResult(uid, res) {
 /* إضافة (أو خصم) نقاط للاعب، بحد أدنى صفر. بترجّع المجموع الجديد أو null */
 async function addPoints(uid, delta) {
   if (!SECRET || !Number.isInteger(delta)) return null;
-  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  const h = svcHeaders();
   try {
     const r = await call('/rest/v1/stats?select=points&user_id=eq.' + encodeURIComponent(uid), { headers: h });
     if (!r.ok) return null;
@@ -68,7 +74,7 @@ async function addPoints(uid, delta) {
 async function diag() {
   const out = { secretSet: !!SECRET, serviceKeyWorks: false, profilesAvatar: false, profilesHideBoard: false, statsPoints: false, topPlayersRpc: false };
   if (!SECRET) return out;
-  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  const h = svcHeaders();
   const ok = async (path, opt) => { try { return (await call(path, Object.assign({ headers: h }, opt || {}))).ok; } catch (e) { return false; } };
   out.serviceKeyWorks = await ok('/rest/v1/profiles?select=id&limit=1');
   out.profilesAvatar = await ok('/rest/v1/profiles?select=avatar&limit=1');
