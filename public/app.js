@@ -23,6 +23,7 @@ const I18N = {
     copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
     inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
     roundEnd: 'الجولة خلصت', roundNext: 'الجولة الجاية حالًا والورق اللي على الأرض زي ما هو · الهدف {n}',
+    jokerHint: '★ الجوكر هياخد الأرض كلها',
     resumeT: 'عندك لعبة لسه شغالة', resumeB: 'كمّل اللعبة',
     newGame: 'لعبة جديدة', newMatch: 'ماتش جديد', leave: 'اخرج من الغرفة', noHand: 'إيدك فاضية',
     selSum: 'مجموع المحدد', cardVal: 'قيمة الكارت', noCap: 'مفيش أكل متاح دلوقتي',
@@ -71,6 +72,7 @@ const I18N = {
     copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
     inviteMsg: "Let's play Basra Zizo! Room code {code}",
     roundEnd: 'Round over', roundNext: 'Next round starting, floor cards stay · goal {n}',
+    jokerHint: '★ Joker takes the whole floor',
     resumeT: 'You have a game in progress', resumeB: 'Resume game',
     newGame: 'New game', newMatch: 'New match', leave: 'Leave room', noHand: 'Your hand is empty',
     selSum: 'Selected total', cardVal: 'Card value', noCap: 'No capture available now',
@@ -105,7 +107,7 @@ const I18N = {
 };
 const RULES = {
   ar: [
-    'الكروت: 52 كارت من غير جوكر. الآس 1، ومن 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20.',
+    'الكروت: 52 كارت + جوكر واحد. الجوكر بيقش الأرض كلها لما تنزله (من غير ما تختار حاجة، ومش بصرة)، وما بيطلعش على الأرض أول اللعبة. الآس 1، ومن 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20.',
     'التوزيع: 4 كروت لكل لاعب و4 كروت مكشوفة على الأرض. كل ما إيد اللاعبين تفضى، يتوزع 4 لكل واحد تاني، وكروت الأرض مش بتتجمع.',
     'الدور: اللاعب ينزل كارت من إيده. لو على الأرض مجموعة من كارتين أو أكتر مجموعهم يساوي قيمة الكارت، بتتاخد المجموعة دي لصالحه، ومعاها أي كارت على الأرض بنفس قيمة الكارت.',
     'لو مفيش مجموعة بالمجموع ده، الكارت يفضل على الأرض ومفيش رسالة خطأ. كارت واحد بنفس القيمة لوحده مش كفاية.',
@@ -115,11 +117,11 @@ const RULES = {
     'النهاية: الجولة تخلص لما الكوتشينة تخلص، والكروت اللي فاضلة على الأرض محدش بياخدها. لو حددت هدف (مثلًا 100) ومحدش وصله، الجولة الجاية بتبدأ لوحدها: ورق الأرض زي ما هو والباقي يتخلط ويتوزع (آخر توزيعة ممكن تبقى أقصر)، والنقط بتتجمع لحد ما حد يوصل الهدف.'
   ],
   en: [
-    'Cards: 52 cards, no jokers. Ace is 1, 2 to 10 are face value, Queen 5, King 10, Jack 20.',
+    'Cards: 52 cards + one joker. The joker takes the whole floor when played (no selection needed, not a basra) and never starts on the floor. Ace is 1, 2 to 10 are face value, Queen 5, King 10, Jack 20.',
     'Dealing: 4 cards to each player and 4 face-up on the floor. Whenever both hands are empty, 4 more are dealt to each. Floor cards are never collected.',
     'Turn: play a card from your hand. If the floor has a group of two or more cards adding up to the value of your card, that group is yours, plus any floor card with the same value as your card.',
     'If no group matches, the card stays on the floor with no error message. A single floor card of the same value is not enough on its own.',
-    'You can capture several groups in one turn: each group must add up to your card's value (e.g. with a 7: 3+4 and 2+5, plus any 7 on the floor). Each group gets its own colour, and the move only counts if everything you picked splits correctly.',
+    'You can capture several groups in one turn: each group must add up to your card’s value (e.g. with a 7: 3+4 and 2+5, plus any 7 on the floor). Each group gets its own colour, and the move only counts if everything you picked splits correctly.',
     'Basra: if your capture clears the whole floor, that is a basra = 10 points.',
     'Scoring: whoever captured more cards gets 20 points, plus 10 per basra. If cards tie, each player gets 10. The cards themselves are worth no points.',
     'End: a round ends when the deck runs out; cards left on the floor go to nobody. If you set a goal (say 100) and nobody reached it, the next round starts automatically: floor cards stay, the rest are reshuffled and dealt (the last deal may be shorter), and scores add up until someone hits the goal.'
@@ -202,6 +204,15 @@ const LAYOUT = {
 const faceCache = {};
 function faceSVG(id) {
   if (faceCache[id]) return faceCache[id];
+  if (id === G.JOKER) {
+    const star = (cx, cy, R, r, fill) => { let pts = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; pts += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' '; } return '<polygon points="' + pts + '" fill="' + fill + '"/>'; };
+    const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + (lang === 'ar' ? 'جوكر' : 'Joker') + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/>' +
+      '<rect x="12" y="14" width="76" height="112" rx="5" fill="#f7f0dc" stroke="#7a2a8f" stroke-width="1.2"/>' +
+      star(50, 58, 30, 13, '#c6283b') + star(50, 58, 17, 7, '#e2a42b') +
+      '<circle cx="30" cy="100" r="6" fill="#2b7a6e"/><circle cx="50" cy="106" r="6" fill="#3f7fd6"/><circle cx="70" cy="100" r="6" fill="#7a2a8f"/>' +
+      '<g class="cr">' + star(10.5, 20, 7, 3, '#c6283b') + '</g><g transform="rotate(180 50 70)">' + star(10.5, 20, 7, 3, '#c6283b') + '</g></svg>';
+    faceCache[id] = out; return out;
+  }
   const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
   const corner = '<text x="10.5" y="23" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="26" width="15" height="15"/>';
   let inner;
@@ -232,7 +243,7 @@ function cardHTML(id, o) {
   o = o || {};
   const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '') + (o.g ? ' g' + o.g : '');
   const a = o.act ? ' role="button" tabindex="0" data-act="' + o.act + '" data-id="' + id + '"' : '';
-  return '<div class="' + cls + '" data-cid="' + id + '"' + (o.g ? ' data-g="' + o.g + '"' : '') + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + G.VAL(id) + '</span></div>';
+  return '<div class="' + cls + '" data-cid="' + id + '"' + (o.g ? ' data-g="' + o.g + '"' : '') + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + (id === G.JOKER ? '★' : G.VAL(id)) + '</span></div>';
 }
 const backs = (n) => n ? Array.from({ length: n }, () => '<span class="bk">' + BACK + '</span>').join('') : '<span class="none">—</span>';
 
@@ -545,7 +556,8 @@ function gameHTML() {
   // ألوان المجموعات: كل مجموعة مجموعها = قيمة الكارت بلون، والكروت المساوية ليها ألوان بعدها
   const hs = hintShow, gmap = {};
   let pendingSum = 0, nGroups = 0;
-  if (myTurn && sel.size) {
+  if (myTurn && armed === G.JOKER) s.floor.forEach((c) => { gmap[c] = 8; });
+  else if (myTurn && sel.size) {
     const selArr = Array.from(sel);
     if (armed != null) {
       const gs = G.groupSelection(s.floor, selArr, G.VAL(armed));
@@ -558,8 +570,8 @@ function gameHTML() {
   const floorHTML = s.status === 'waiting' ? '<p class="empty">' + t('waitStart') + '</p>' : !s.floor.length ? '<p class="empty">' + t('floorEmpty') + '</p>' :
     s.floor.map((id) => cardHTML(id, { act: myTurn ? 'floor' : null, sel: sel.has(id) && !gmap[id], g: Math.min(gmap[id] || 0, 8), hint: !!(hs && hs.take.indexOf(id) >= 0), pop: prevFloor.size > 0 && !prevFloor.has(id) })).join('');
   let chips = '';
-  if (myTurn && pendingSum) chips += '<span class="chip">' + t('selSum') + ': <b>' + pendingSum + '</b>' + (armed != null ? ' / ' + G.VAL(armed) : '') + '</span>';
-  if (myTurn && armed != null && !sel.size) chips += '<span class="chip">' + t('cardVal') + ': <b>' + G.VAL(armed) + '</b></span>';
+  if (myTurn && pendingSum) chips += '<span class="chip">' + t('selSum') + ': <b>' + pendingSum + '</b>' + (armed != null && armed !== G.JOKER ? ' / ' + G.VAL(armed) : '') + '</span>';
+  if (myTurn && armed != null && !sel.size) chips += '<span class="chip">' + (armed === G.JOKER ? t('jokerHint') : t('cardVal') + ': <b>' + G.VAL(armed) + '</b>') + '</span>';
   h += '<section class="tbl"><div class="floor">' + floorHTML + '</div><div class="chips">' + chips + '</div></section>';
   prevFloor = new Set(s.floor);
 

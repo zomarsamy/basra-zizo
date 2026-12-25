@@ -78,7 +78,7 @@ function createHub(Acc) {
     const g = room.g;
     if (!g || g.status !== 'playing' || g.turn !== seat) return false;
     if (!Number.isInteger(card) || g.hands[seat].indexOf(card) < 0) return false;
-    const clean = Array.isArray(sel) ? sel.filter((x) => Number.isInteger(x)).slice(0, 52) : [];
+    const clean = Array.isArray(sel) ? sel.filter((x) => Number.isInteger(x)).slice(0, 54) : [];
     const next = G.applyPlay(g, seat, card, clean);
     if (!next) return false;
     room.g = next;

@@ -5,10 +5,11 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var rankOf = function (id) { return id % 13 + 1; };
-  var suitOf = function (id) { return (id / 13) | 0; };
+  var JOKER = 52; // الجوكر: بيقش الأرض كلها
+  var rankOf = function (id) { return id === JOKER ? 0 : id % 13 + 1; };
+  var suitOf = function (id) { return id === JOKER ? 4 : (id / 13) | 0; };
   // الآس 1، من 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20
-  var VAL = function (id) { var r = rankOf(id); return r === 11 ? 20 : r === 12 ? 5 : r === 13 ? 10 : r; };
+  var VAL = function (id) { if (id === JOKER) return 1000; var r = rankOf(id); return r === 11 ? 20 : r === 12 ? 5 : r === 13 ? 10 : r; };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -71,6 +72,7 @@
   // الكروت اللي هتتاخد من الأرض لو نزّلت card وإنت مختار sel.
   // المحدد لازم يتقسّم لمجموعات كل واحدة مجموعها بالظبط قيمة الكارت، ومعاها كل كارت قيمته زي الكارت.
   function captureOf(floor, card, sel) {
+    if (card === JOKER) return floor.slice();
     var v = VAL(card), seen = {}, ids = [];
     sel.forEach(function (c) { if (floor.indexOf(c) >= 0 && VAL(c) !== v && !seen[c]) { seen[c] = 1; ids.push(c); } });
     if (!ids.length || !partition(ids, v)) return [];
@@ -96,6 +98,7 @@
 
   // أكبر أكلة ممكنة لو نزّلت card: مجموعات منفصلة بأكبر عدد كروت + كروت نفس القيمة
   function bestCapture(floor, card) {
+    if (card === JOKER) return floor.slice();
     var v = VAL(card), groups = groupsOf(floor, v), best = [], bestCount = 0;
     if (!groups.length || floor.length > 14) {
       if (!groups.length) return [];
@@ -120,6 +123,7 @@
     var best = null;
     hand.forEach(function (c) {
       var take = bestCapture(floor, c);
+      if (c === JOKER && floor.length < 3) take = []; // الجوكر مايتصرفش على أرض فاضية تقريبًا
       if (take.length) {
         var sc = take.length + 1 + (take.length === floor.length ? 10 : 0);
         if (!best || sc > best.sc) best = { card: c, take: take, sc: sc };
@@ -128,13 +132,16 @@
     if (best) return { card: best.card, take: best.take, capture: true };
     var low = hand[0];
     hand.forEach(function (c) { if (VAL(c) < VAL(low)) low = c; });
+    if (low === JOKER && hand.length > 1) low = hand.filter(function (c) { return c !== JOKER; })[0];
     return { card: low, take: [], capture: false };
   }
 
   function freshGame(starter, gameNo, total, randInt) {
     var d = []; for (var i = 0; i < 52; i++) d.push(i);
     for (var k = 51; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
-    var h0 = d.splice(0, 4), h1 = d.splice(0, 4), fl = d.splice(0, 4);
+    var fl = d.splice(0, 4); // الجوكر مايطلعش على الأرض أول اللعبة
+    d.splice(randInt(d.length + 1), 0, JOKER);
+    var hs0 = dealHands(d, starter), h0 = hs0[0], h1 = hs0[1];
     return {
       rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: fl, hands: [h0, h1],
       capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
@@ -152,7 +159,7 @@
   }
   function nextGame(prevFloor, starter, gameNo, total, randInt) {
     var inFloor = {}; prevFloor.forEach(function (c) { inFloor[c] = 1; });
-    var d = []; for (var i = 0; i < 52; i++) { if (!inFloor[i]) d.push(i); }
+    var d = []; for (var i = 0; i < 53; i++) { if (!inFloor[i]) d.push(i); }
     for (var k = d.length - 1; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
     var floor = prevFloor.slice(); // ورق الأرض يتحط أول اللعبة بس، الباقي كله يتوزع
     var hs = dealHands(d, starter);
@@ -181,7 +188,7 @@
     if (took.length) {
       n.floor = n.floor.filter(function (c) { return took.indexOf(c) < 0; });
       n.capt[seat] += took.length + 1;
-      if (!n.floor.length) { n.basra[seat]++; basra = true; }
+      if (!n.floor.length && card !== JOKER) { n.basra[seat]++; basra = true; }
     } else { n.floor.push(card); }
     n.last = { by: seat, card: card, took: took, basra: basra };
     n.turn = n.hands[1 - seat].length ? 1 - seat : seat;
@@ -197,7 +204,7 @@
   }
 
   return {
-    rankOf: rankOf, suitOf: suitOf, VAL: VAL, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
+    JOKER: JOKER, rankOf: rankOf, suitOf: suitOf, VAL: VAL, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
     bestCapture: bestCapture, hintFor: hintFor, freshGame: freshGame, scoresOf: scoresOf, applyPlay: applyPlay
   };
 });
