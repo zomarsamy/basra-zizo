@@ -109,20 +109,20 @@ const RULES = {
     'التوزيع: 4 كروت لكل لاعب و4 كروت مكشوفة على الأرض. كل ما إيد اللاعبين تفضى، يتوزع 4 لكل واحد تاني، وكروت الأرض مش بتتجمع.',
     'الدور: اللاعب ينزل كارت من إيده. لو على الأرض مجموعة من كارتين أو أكتر مجموعهم يساوي قيمة الكارت، بتتاخد المجموعة دي لصالحه، ومعاها أي كارت على الأرض بنفس قيمة الكارت.',
     'لو مفيش مجموعة بالمجموع ده، الكارت يفضل على الأرض ومفيش رسالة خطأ. كارت واحد بنفس القيمة لوحده مش كفاية.',
-    'لو فيه أكتر من مجموعة بنفس المجموع، بتاخد مجموعة واحدة بس إنت اللي تختارها. إنت اللي بتختار الكروت، واللعبة تنفذ بس لو المجموع صح.',
+    'تقدر تاخد أكتر من مجموعة في نفس الدور: كل مجموعة مجموعها يساوي قيمة كارتك (مثال: بكارت 7 تاخد 3+4 و2+5 مع أي 7 على الأرض). اللعبة بتلوّن كل مجموعة بلون، وبتنفذ بس لو كل المختار متقسّم صح.',
     'البصرة: لو الكش فضّى الأرض كلها، دي بصرة = 10 نقط.',
     'الحساب: اللي كسب كروت أكتر ياخد 20 نقطة، + 10 نقط عن كل بصرة. لو الكروت اتعادلت كل لاعب ياخد 10. الكروت نفسها ملهاش نقط.',
-    'النهاية: اللعبة تخلص لما الكوتشينة تخلص، والكروت اللي فاضلة على الأرض محدش بياخدها.'
+    'النهاية: الجولة تخلص لما الكوتشينة تخلص، والكروت اللي فاضلة على الأرض محدش بياخدها. لو حددت هدف (مثلًا 100) ومحدش وصله، الجولة الجاية بتبدأ لوحدها: ورق الأرض زي ما هو والباقي يتخلط ويتوزع (آخر توزيعة ممكن تبقى أقصر)، والنقط بتتجمع لحد ما حد يوصل الهدف.'
   ],
   en: [
     'Cards: 52 cards, no jokers. Ace is 1, 2 to 10 are face value, Queen 5, King 10, Jack 20.',
     'Dealing: 4 cards to each player and 4 face-up on the floor. Whenever both hands are empty, 4 more are dealt to each. Floor cards are never collected.',
     'Turn: play a card from your hand. If the floor has a group of two or more cards adding up to the value of your card, that group is yours, plus any floor card with the same value as your card.',
     'If no group matches, the card stays on the floor with no error message. A single floor card of the same value is not enough on its own.',
-    'If several groups add up to the same value you take only one group, the one you choose. You pick the cards, and the game only accepts the move if the total is right.',
+    'You can capture several groups in one turn: each group must add up to your card's value (e.g. with a 7: 3+4 and 2+5, plus any 7 on the floor). Each group gets its own colour, and the move only counts if everything you picked splits correctly.',
     'Basra: if your capture clears the whole floor, that is a basra = 10 points.',
     'Scoring: whoever captured more cards gets 20 points, plus 10 per basra. If cards tie, each player gets 10. The cards themselves are worth no points.',
-    'End: the game ends when the deck runs out. Cards left on the floor go to nobody.'
+    'End: a round ends when the deck runs out; cards left on the floor go to nobody. If you set a goal (say 100) and nobody reached it, the next round starts automatically: floor cards stay, the rest are reshuffled and dealt (the last deal may be shorter), and scores add up until someone hits the goal.'
   ]
 };
 
