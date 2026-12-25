@@ -346,3 +346,15 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .lastmv .minis{flex-wrap:wrap;justify-content:center;gap:3px}
 .lastmv .mini,.lastmv .mini.played{width:44px}
 @media (max-width:560px){.lastmv .mini,.lastmv .mini.played{width:36px}.lastmv p{font-size:.95rem}}
+.lastmv .mini,.lastmv .mini.played{width:66px}
+.lastmv p{font-size:1.3rem;font-weight:700}
+@media (max-width:560px){.lastmv .mini,.lastmv .mini.played{width:50px}.lastmv p{font-size:1.15rem}}
+.app.game .side.opp{position:relative;padding:6px 10px}
+.app.game .side.opp .backs{position:absolute;top:4px;inset-inline-end:8px;opacity:.9}
+.lastmv{min-height:60px;justify-content:center;padding-top:4px}
+.lastmv .mini,.lastmv .mini.played{width:76px}
+.lastmv p{font-size:1.4rem}
+@media (max-width:560px){.lastmv .mini,.lastmv .mini.played{width:58px}.lastmv p{font-size:1.2rem}}
+@media (max-width:560px){.lastmv p{font-size:1.05rem;padding-inline:52px}.app.game .side.opp .backs{transform:scale(.8);transform-origin:top left}}
+
+.lastmv .minis{flex-wrap:nowrap}.lastmv .mini,.lastmv .mini.played{width:var(--mw,58px)}
