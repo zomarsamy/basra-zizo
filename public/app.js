@@ -23,6 +23,7 @@ const I18N = {
     copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
     inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
     roundEnd: 'الجولة خلصت', roundNext: 'الجولة الجاية حالًا والورق اللي على الأرض زي ما هو · الهدف {n}',
+    resumeT: 'عندك لعبة لسه شغالة', resumeB: 'كمّل اللعبة',
     newGame: 'لعبة جديدة', newMatch: 'ماتش جديد', leave: 'اخرج من الغرفة', noHand: 'إيدك فاضية',
     selSum: 'مجموع المحدد', cardVal: 'قيمة الكارت', noCap: 'مفيش أكل متاح دلوقتي',
     startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
@@ -70,6 +71,7 @@ const I18N = {
     copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
     inviteMsg: "Let's play Basra Zizo! Room code {code}",
     roundEnd: 'Round over', roundNext: 'Next round starting, floor cards stay · goal {n}',
+    resumeT: 'You have a game in progress', resumeB: 'Resume game',
     newGame: 'New game', newMatch: 'New match', leave: 'Leave room', noHand: 'Your hand is empty',
     selSum: 'Selected total', cardVal: 'Card value', noCap: 'No capture available now',
     startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
@@ -297,6 +299,7 @@ function onServer(m) {
 }
 
 /* ---------- اللعب ضد الكمبيوتر (محلي، بدون إنترنت) ---------- */
+const CPU_CHAT = { ar: ['ماشي 😄', 'لعبة حلوة', 'ركز بقى 😅', 'هههه', 'دورك يا بطل', 'مش هسيبك تكسب بسهولة'], en: ['Okay 😄', 'Nice game', 'Focus now 😅', 'Haha', 'Your move', 'I won\'t make it easy'] };
 const Local = {
   g: null, gameNo: 0, starter: 0, target: 0, names: ['', ''], matchOver: false, timer: null,
   start(name, target) {
@@ -346,6 +349,13 @@ const Local = {
   handle(m) {
     if (m.t === 'play') this.play(0, m.card, m.sel);
     else if (m.t === 'newgame' && this.g && this.g.status === 'done') this.newGame();
+    else if (m.t === 'react') {
+      if (rnd(3) === 0) setTimeout(() => { if (mode === 'local') onServer({ t: 'react', from: 1, e: ['👍', '😂', '😮', '👏', '🔥', '😅'][rnd(6)] }); }, 700 + rnd(900));
+    } else if (m.t === 'chat') {
+      const text = String(m.text || '').trim().slice(0, 120); if (!text) return;
+      onServer({ t: 'chat', from: 0, text, ts: Date.now() });
+      if (rnd(2) === 0) setTimeout(() => { if (mode === 'local') onServer({ t: 'chat', from: 1, text: CPU_CHAT[lang][rnd(CPU_CHAT[lang].length)], ts: Date.now() }); }, 1200 + rnd(1500));
+    }
   },
   stop() { clearTimeout(this.timer); clearTimeout(this.autoT); this.g = null; }
 };
@@ -452,12 +462,17 @@ function acctCard() {
   if (!u) return '<div class="acct"><p>' + t('accountHint') + '</p><div class="actions"><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div></div>';
   return '<div class="acct"><p><b>' + t('hello', { n: esc(u.username) }) + '</b></p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
 }
+function resumeCard() {
+  const r = store.get('resume', null);
+  if (!r || !r.code || Date.now() - r.ts > 30 * 60 * 1000) return '';
+  return '<div class="resume"><span>' + t('resumeT') + '</span><button class="btn primary" data-act="resume" data-code="' + esc(r.code) + '">' + t('resumeB') + '</button></div>';
+}
 function homeHTML() {
   const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel">' + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
+    '<section class="panel">' + resumeCard() + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
     '<p class="sub timernote">' + t('timerNote') + '</p>' +
@@ -512,8 +527,7 @@ function gameHTML() {
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
   let h = '<main class="app game' + (playing ? ' playing' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
-    (mode === 'online' ? '<button class="icon-btn" data-act="reactmenu" aria-label="' + t('reactT') + '">😀</button>' +
-      '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
+    (mode ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
     '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
@@ -535,7 +549,7 @@ function gameHTML() {
       const gs = G.groupSelection(s.floor, selArr, G.VAL(armed));
       gs.groups.forEach((grp, i) => grp.forEach((c) => { gmap[c] = i + 1; }));
       nGroups = gs.groups.length;
-      if (nGroups) s.floor.filter((c) => G.VAL(c) === G.VAL(armed)).forEach((c, k) => { gmap[c] = nGroups + k + 1; });
+      if (nGroups) s.floor.filter((c) => G.VAL(c) === G.VAL(armed)).forEach((c, k) => { gmap[c] = 8 - k; });
       pendingSum = gs.rest.reduce((x, c) => x + G.VAL(c), 0);
     } else pendingSum = selArr.reduce((x, c) => x + G.VAL(c), 0);
   }
@@ -565,6 +579,7 @@ function gameHTML() {
   if (myTurn && sel.size) s.hand.forEach((c) => { if (G.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
   h += '<section class="side me">';
   if (s.status !== 'waiting') {
+    h += '<div class="rbar">' + REACTS.map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>';
     h += '<div class="hand' + (myTurn ? '' : ' view') + '">' + (s.hand.length ? s.hand.map((id) =>
       cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
     if (myTurn) {
@@ -577,6 +592,7 @@ function gameHTML() {
   h += '</section>';
   return h + '</main>';
 }
+const REACTS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
 let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
 
 /* بيصغّر كروت الأرض لحد ما كلها تظهر من غير سكرول */
@@ -590,7 +606,7 @@ function fitFloor() {
   let w = base;
   for (; w > 28; w -= 2) {
     const cols = Math.max(1, Math.floor((W + gx) / (w + gx))), rows = Math.ceil(n / cols);
-    if (rows * (w * 1.4 + 30 + gy) - gy <= H) break;
+    if (rows * (w * 1.4 + 38 + gy) - gy <= H) break;
   }
   f.style.setProperty('--w', w + 'px');
 }
@@ -804,7 +820,7 @@ window.addEventListener('popstate', () => {
   if (S) { guardBack(); backAction(); }
 });
 function leaveGame() {
-  if (mode === 'online' && S) netSend({ t: 'leave' });
+  if (mode === 'online' && S) { if (S.status === 'playing' && S.code) store.set('resume', { code: S.code, ts: Date.now() }); netSend({ t: 'leave' }); }
   store.set('session', null); Local.stop(); S = null; mode = null; chat = []; unread = 0; prevFloor = new Set(); homeErr = '';
   closeModal(); history.replaceState(null, '', location.pathname); render();
 }
@@ -821,6 +837,11 @@ document.addEventListener('click', (e) => {
       const goal = readGoal(); store.set('goal', goal);
       mode = 'online'; pending = 'create'; homeErr = '';
       netSend({ t: 'create', token: token, name: n, target: goal }); break;
+    }
+    case 'resume': {
+      const n = readName(); if (!n) break;
+      store.set('resume', null); mode = 'online'; pending = 'join'; homeErr = '';
+      netSend({ t: 'join', code: el.dataset.code, token: token, name: n }); break;
     }
     case 'join': {
       const n = readName(); if (!n) break;
@@ -869,7 +890,7 @@ document.addEventListener('click', (e) => {
     case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
     case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
-    case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); if ($('#modal') && $('#modal').dataset.kind === 'react') closeModal(); break;
+    case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
     case 'copy': copyText(inviteLink()); break;
     case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;
     case 'mute': settings.sound = !settings.sound; store.set('settings', settings); render(); break;

@@ -55,7 +55,11 @@
     var seen = {}, ids = [];
     sel.forEach(function (c) { if (floor.indexOf(c) >= 0 && VAL(c) !== v && !seen[c]) { seen[c] = 1; ids.push(c); } });
     var full = partition(ids, v);
-    if (full) return { groups: full, rest: [] };
+    if (full) {
+      /* ترتيب ثابت: المجموعة اللي أول كارت فيها اتختار الأول تاخد أول لون */
+      full.sort(function (x, y) { return Math.min.apply(null, x.map(function (c) { return ids.indexOf(c); })) - Math.min.apply(null, y.map(function (c) { return ids.indexOf(c); })); });
+      return { groups: full, rest: [] };
+    }
     var groups = [], cur = [], sum = 0;
     ids.forEach(function (c) {
       cur.push(c); sum += VAL(c);
@@ -140,12 +144,19 @@
 
   // اللعبة الجاية في نفس الماتش: الورق اللي على الأرض يفضل، والباقي يتخلط ويتوزع.
   // لو الباقي مش بيتقسم على 8 (4 لكل لاعب)، الزيادة بتتحط على الأرض قبل التوزيع.
+  /* توزيعة: 4 لكل واحد، ولو الباقي أقل من 8 آخر توزيعة بتبقى أقصر (الكارت الزيادة للّي بيلعب تاني) */
+  function dealHands(d, starter) {
+    var n = Math.min(d.length, 8), second = Math.ceil(n / 2), first = n - second;
+    var a = d.splice(0, first), b = d.splice(0, second); // a للّي بيبدأ، b للتاني
+    return starter === 0 ? [a, b] : [b, a];
+  }
   function nextGame(prevFloor, starter, gameNo, total, randInt) {
     var inFloor = {}; prevFloor.forEach(function (c) { inFloor[c] = 1; });
     var d = []; for (var i = 0; i < 52; i++) { if (!inFloor[i]) d.push(i); }
     for (var k = d.length - 1; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
-    var floor = prevFloor.slice().concat(d.splice(0, d.length % 8));
-    var h0 = d.splice(0, 4), h1 = d.splice(0, 4);
+    var floor = prevFloor.slice(); // ورق الأرض يتحط أول اللعبة بس، الباقي كله يتوزع
+    var hs = dealHands(d, starter);
+    var h0 = hs[0], h1 = hs[1];
     return {
       rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: floor, hands: [h0, h1],
       capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
@@ -173,9 +184,9 @@
       if (!n.floor.length) { n.basra[seat]++; basra = true; }
     } else { n.floor.push(card); }
     n.last = { by: seat, card: card, took: took, basra: basra };
-    n.turn = 1 - seat;
+    n.turn = n.hands[1 - seat].length ? 1 - seat : seat;
     if (!n.hands[0].length && !n.hands[1].length) {
-      if (n.deck.length > 0) { n.hands = [n.deck.splice(0, 4), n.deck.splice(0, 4)]; }
+      if (n.deck.length > 0) { n.hands = dealHands(n.deck, n.starter); n.turn = n.hands[1 - seat].length ? 1 - seat : seat; }
       else {
         n.status = 'done';
         var r = scoresOf(n);
