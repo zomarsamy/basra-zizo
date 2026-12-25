@@ -602,7 +602,7 @@ function fitFloor() {
   const f = document.querySelector('.app.playing .floor'); if (!f) return;
   const n = f.querySelectorAll('.c').length; if (!n) return;
   f.style.removeProperty('--w');
-  const hc = document.querySelector('.hand .c'), base = Math.round((hc ? hc.getBoundingClientRect().width : 70) * 0.92);
+  const hc = document.querySelector('.hand .c'), base = Math.round((hc ? hc.getBoundingClientRect().width : 70) * 1.2);
   const cs = getComputedStyle(f), W = f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = f.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const gx = 8, gy = 6;
   let w = base;

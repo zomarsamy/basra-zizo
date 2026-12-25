@@ -363,3 +363,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 @media (max-width:560px){.lastmv p{font-size:.78rem;padding-inline:44px}}
 @media (min-width:561px){.lastmv p{font-size:.95rem}}
 .lastmv{min-height:0}
+
+@media (min-width:561px){.lastmv{flex-direction:row;gap:18px}.lastmv p{font-size:1.05rem;color:var(--ink);flex:none;max-width:40%}.app.game .side.opp{padding:8px 14px}}
