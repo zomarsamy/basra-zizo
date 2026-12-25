@@ -337,3 +337,12 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 .app.home .links{display:flex;flex-wrap:nowrap;gap:6px;width:100%;max-width:440px}
 .app.home .links .btn{flex:1;min-width:0;padding:4px 4px;font-size:.78rem;white-space:nowrap}
 @media (max-height:900px){.app.home .fan{display:none}.app.home .acct p{display:none}.app.home .acct .actions{flex:1}.app.home .acct .btn{width:100%}.app.home .timernote{font-size:.75rem;margin:0;white-space:normal}}
+.lastmv{font-size:1.2rem;font-weight:600;gap:8px}
+.lastmv .mini,.lastmv .mini.played{width:56px}
+@media (max-width:560px){.lastmv{font-size:1rem}.lastmv .mini,.lastmv .mini.played{width:42px}}
+.app.game .side.opp{flex-wrap:wrap;row-gap:4px}
+.lastmv{flex:1 1 100%;flex-direction:column-reverse;align-items:center;gap:4px;justify-content:center}
+.lastmv p{text-align:center;font-size:1.05rem}
+.lastmv .minis{flex-wrap:wrap;justify-content:center;gap:3px}
+.lastmv .mini,.lastmv .mini.played{width:44px}
+@media (max-width:560px){.lastmv .mini,.lastmv .mini.played{width:36px}.lastmv p{font-size:.95rem}}
