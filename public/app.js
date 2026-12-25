@@ -495,7 +495,7 @@ function homeHTML() {
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
     '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button></nav>' +
-    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · ' + t('free') + '</p></footer></main>';
+    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · ' + t('free') + '</p></footer></main>';
 }
 let pendingCode = '';
 try { const q = new URLSearchParams(location.search).get('r'); if (q) pendingCode = q.toUpperCase().slice(0, 4); } catch (e) { /* تجاهل */ }
