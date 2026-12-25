@@ -76,7 +76,12 @@ async function diag() {
   if (!SECRET) return out;
   const h = svcHeaders();
   const ok = async (path, opt) => { try { return (await call(path, Object.assign({ headers: h }, opt || {}))).ok; } catch (e) { return false; } };
-  out.serviceKeyWorks = await ok('/rest/v1/profiles?select=id&limit=1');
+  try {
+    const r = await call('/rest/v1/profiles?select=id&limit=1', { headers: h });
+    out.status = r.status; out.keyPrefix = SECRET.slice(0, 7); out.keyLen = SECRET.length; out.jwtStyle = !SECRET.startsWith('sb_');
+    if (!r.ok) { const t = await r.text(); out.error = t.slice(0, 160); }
+  } catch (e) { out.error = 'fetch: ' + String(e.message || e).slice(0, 80); }
+  out.serviceKeyWorks = out.status === 200;
   out.profilesAvatar = await ok('/rest/v1/profiles?select=avatar&limit=1');
   out.profilesHideBoard = await ok('/rest/v1/profiles?select=hide_board&limit=1');
   out.statsPoints = await ok('/rest/v1/stats?select=points&limit=1');
