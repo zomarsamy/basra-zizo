@@ -5,7 +5,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/ws", "/config.json", "/healthz"],
+    "run_worker_first": ["/ws", "/config.json", "/healthz", "/api/diag"],
     "not_found_handling": "single-page-application"
   },
   "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },

@@ -388,3 +388,5 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 
 .app.home .links .btn{overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){.app.home .links .btn{font-size:.7rem;padding:4px 2px}}
+
+.app.home .acct{flex-wrap:wrap}.app.home .acct .actions{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.app.home .acct .actions .btn{flex:1 1 auto;width:auto;min-width:0;padding-inline:10px}
