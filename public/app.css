@@ -358,3 +358,8 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 @media (max-width:560px){.lastmv p{font-size:1.05rem;padding-inline:52px}.app.game .side.opp .backs{transform:scale(.8);transform-origin:top left}}
 
 .lastmv .minis{flex-wrap:nowrap}.lastmv .mini,.lastmv .mini.played{width:var(--mw,58px)}
+
+.lastmv p,.lastmv p{font-size:.85rem;font-weight:400;color:var(--muted);padding-inline:0}
+@media (max-width:560px){.lastmv p{font-size:.78rem;padding-inline:44px}}
+@media (min-width:561px){.lastmv p{font-size:.95rem}}
+.lastmv{min-height:0}

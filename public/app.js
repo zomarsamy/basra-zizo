@@ -493,7 +493,7 @@ function lastHTML(s) {
   const who = s.last ? (s.last.by === s.you ? t('you') : nameOf(s.last.by)) : '';
   if (!s.last) return '<p>' + t('startedTurn', { who: s.turn === s.you ? t('you') : nameOf(s.turn) }) + '</p>';
   const nC = 1 + s.last.took.length + (s.last.took.length ? 1 : 0), avail = Math.min(innerWidth, 1040) - 40;
-  const mw = Math.max(30, Math.min(innerWidth > 560 ? 76 : 58, Math.floor(avail / nC) - 4));
+  const mw = Math.max(30, Math.min(innerWidth > 560 ? 88 : 72, Math.floor(avail / nC) - 4));
   const minis = '<span class="minis" style="--mw:' + mw + 'px"><span class="mini played">' + faceSVG(s.last.card) + '</span>' +
     (s.last.took.length ? '<span class="arrow">→</span>' + s.last.took.map((id) => '<span class="mini">' + faceSVG(id) + '</span>').join('') : '') + '</span>';
   const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t('basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
