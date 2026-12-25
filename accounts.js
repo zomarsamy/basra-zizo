@@ -64,7 +64,21 @@ async function addPoints(uid, delta) {
   } catch (e) { return null; }
 }
 
-return { verify, recordResult, addPoints, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+/* فحص جاهزية قاعدة البيانات (بيرجّع true/false بس، من غير أي بيانات أو أسرار) */
+async function diag() {
+  const out = { secretSet: !!SECRET, serviceKeyWorks: false, profilesAvatar: false, profilesHideBoard: false, statsPoints: false, topPlayersRpc: false };
+  if (!SECRET) return out;
+  const h = { apikey: SECRET, authorization: 'Bearer ' + SECRET, 'content-type': 'application/json' };
+  const ok = async (path, opt) => { try { return (await call(path, Object.assign({ headers: h }, opt || {}))).ok; } catch (e) { return false; } };
+  out.serviceKeyWorks = await ok('/rest/v1/profiles?select=id&limit=1');
+  out.profilesAvatar = await ok('/rest/v1/profiles?select=avatar&limit=1');
+  out.profilesHideBoard = await ok('/rest/v1/profiles?select=hide_board&limit=1');
+  out.statsPoints = await ok('/rest/v1/stats?select=points&limit=1');
+  out.topPlayersRpc = await ok('/rest/v1/rpc/top_players', { method: 'POST', body: JSON.stringify({ lim: 1 }) });
+  return out;
+}
+
+return { verify, recordResult, addPoints, diag, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
 }
 
 module.exports = { createAccounts };

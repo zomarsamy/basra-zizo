@@ -31,6 +31,7 @@ export default {
       return env.HUB.get(env.HUB.idFromName('main')).fetch(request);
     }
     if (pathname === '/config.json') return Response.json(createAccounts(env).config, { headers: { 'cache-control': 'no-cache' } });
+    if (pathname === '/api/diag') return Response.json(await createAccounts(env).diag(), { headers: { 'cache-control': 'no-store' } });
     if (pathname === '/healthz') return new Response('ok', { headers: { 'cache-control': 'no-store' } });
     return env.ASSETS.fetch(request);
   }
