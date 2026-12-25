@@ -98,7 +98,7 @@ const Account = {
   setPoints(total) { if (me) { me.points = total; me.pointsOn = true; } },
   async setAvatar(id) {
     if (!/^a\d{1,2}$/.test(id)) return { err: 'generic' };
-    try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ avatar: id }) }); } catch (e) { return { err: 'generic' }; }
+    try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ avatar: id }) }); } catch (e) { return { err: 'generic', detail: String(e.message || e) }; }
     me.avatar = id; return { ok: true };
   },
   async setHideBoard(v) {

@@ -944,7 +944,7 @@ document.addEventListener('click', (e) => {
     case 'stats': statsModal(); break;
     case 'board': boardModal(); break;
     case 'avatars': avatarsModal(); break;
-    case 'setav': window.BasraAccount.setAvatar(el.dataset.id).then((r) => { if (r.ok) { closeModal(); render(); } else toast(t('e_generic')); }); break;
+    case 'setav': window.BasraAccount.setAvatar(el.dataset.id).then((r) => { if (r.ok) { closeModal(); render(); } else toast(t('e_generic') + (r.detail ? ' — ' + r.detail.slice(0, 70) : '')); }); break;
     case 'install': installModal(); break;
     case 'about': aboutModal(); break;
     case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
