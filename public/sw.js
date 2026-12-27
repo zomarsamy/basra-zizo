@@ -1,4 +1,4 @@
-const CACHE = 'basra-zizo-v42';
+const CACHE = 'basra-zizo-v43';
 const ASSETS = ['/', '/index.html', '/app.js', '/game.js', '/account.js', '/app.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
@@ -7,10 +7,13 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/healthz') return;
-  e.respondWith(fetch(r).then((res) => {
+  /* شبكة أولًا، لكن لو النت بطيء (أكتر من 3 ثواني) نعرض النسخة المحفوظة على طول */
+  const net = fetch(r).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
     return res;
-  }).catch(() => caches.match(r).then((m) => m || caches.match('/'))));
+  });
+  const slow = new Promise((resolve) => setTimeout(() => caches.match(r).then((m) => resolve(m || null)), 3000));
+  e.respondWith(Promise.race([net.catch(() => null), slow]).then((res) => res || net).catch(() => caches.match(r).then((m) => m || caches.match('/'))));
 });
 
 self.addEventListener('push', (e) => {

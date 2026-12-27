@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة المتابعة · بصرة زيزو</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#fff;--ink:#241f2a;--mut:#7a7384;--line:#e2dccf;--a:#1d6b4a;--b:#3f7fd6;--c:#c6283b}
+@media (prefers-color-scheme:dark){:root{--bg:#14121a;--panel:#1e1b27;--ink:#f1ecf7;--mut:#9a93a8;--line:#322d40}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px}
+main{max-width:720px;margin:0 auto}h1{font-size:20px;margin:4px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.card b{display:block;font-size:26px}.card span{color:var(--mut);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;overflow-x:auto}
+.row{display:grid;grid-template-columns:76px 1fr 90px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.bar{height:10px;border-radius:99px;background:var(--b);min-width:2px}.num{color:var(--mut);text-align:left;direction:ltr}
+small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>📊 لوحة المتابعة</h1>
+<div class="cards" id="cards"></div>
+<div class="panel"><b>الزيارات في اليوم</b><div id="visits"></div></div>
+<div class="panel"><b>الألعاب في اليوم</b><div id="games"></div></div>
+<p><button id="rf">تحديث</button> <small id="note"></small></p>
+<small>العدّادات مجهولة تمامًا (من غير أسماء) وبتتحفظ آخر 30 يوم. «زيارة» = اتصال جديد باللعبة، مش شخص مختلف بالضرورة. «بلاغات» بتتسجّل كعدد بس، وتفاصيلها في سجلات Cloudflare.</small>
+</main>
+<script>
+(function(){
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function bars(box,days,key,color){
+  box.textContent='';var max=1;days.forEach(function(d){max=Math.max(max,d.v[key]||0)});
+  days.forEach(function(d){var r=el('div','row');r.appendChild(el('span',null,d.day.slice(5)));var w=el('div');var b=el('div','bar');b.style.width=((d.v[key]||0)/max*100)+'%';b.style.background=color;w.appendChild(b);r.appendChild(w);r.appendChild(el('span','num',String(d.v[key]||0)));box.appendChild(r)});
+}
+function load(){
+  fetch('/api/usage',{cache:'no-store'}).then(function(r){return r.json()}).then(function(u){
+    var days=Object.keys(u).sort().reverse().slice(0,14).map(function(k){return{day:k,v:u[k]}});
+    var tot=function(k){return Object.keys(u).reduce(function(s,d){return s+(u[d][k]||0)},0)};
+    var today=u[new Date().toISOString().slice(0,10)]||{};
+    var c=document.getElementById('cards');c.textContent='';
+    [['زيارات النهارده',today.visits||0],['ألعاب النهارده',today.games||0],['إجمالي الزيارات (30 يوم)',tot('visits')],['إجمالي الألعاب (30 يوم)',tot('games')],['بلاغات (30 يوم)',tot('reports')],['منضمين للبطولات',tot('tournaments_joined')]].forEach(function(x){var d=el('div','card');d.appendChild(el('b',null,String(x[1])));d.appendChild(el('span',null,x[0]));c.appendChild(d)});
+    bars(document.getElementById('visits'),days,'visits','#3f7fd6');bars(document.getElementById('games'),days,'games','#1d6b4a');
+    document.getElementById('note').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
+  }).catch(function(){document.getElementById('note').textContent='مقدرتش أجيب الأرقام، جرّب تاني'});
+}
+document.getElementById('rf').onclick=load;load();
+})();
+</script>
+</body>
+</html>
