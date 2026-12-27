@@ -8,6 +8,14 @@
     "deploy": "wrangler deploy",
     "start": "node server.js"
   },
-  "devDependencies": { "wrangler": "^4.0.0", "ws": "8.18.0" },
-  "engines": { "node": ">=18" }
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "ws": "8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0"
+  }
 }

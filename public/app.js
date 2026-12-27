@@ -43,6 +43,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    notifyFriend: '🔔 ادعيه بإشعار', pushT: 'إشعارات الدعوات', pushOn: 'فعّل الإشعارات', pushDone: 'الإشعارات شغّالة ✅', pushDenied: 'الإشعارات مرفوضة من إعدادات المتصفح', pushNeedLogin: 'سجّل دخول الأول', pushNo: 'المتصفح ده مش بيدعم الإشعارات (على الآيفون ثبّت اللعبة على الشاشة الرئيسية الأول)',
     lvl: 'مستوى الكمبيوتر', lvE: 'سهل', lvN: 'عادي', lvH: 'صعب',
     tourBtn: '🏆 بطولة', tourT: 'بطولة 4 لاعبين', tourNew: 'اعمل بطولة جديدة', tourJoin: 'ادخل بالكود', tourInfo: 'أربع لاعبين: نصف نهائي ثم نهائي، كل ماتش لحد 50 نقطة.', tourWait: 'مستنيين لاعبين ({n}/4) · الكود:', tourShare: 'ابعت الكود لأصحابك', tourSemi: 'نصف النهائي', tourFinal: 'النهائي', tourChamp: '🏆 البطل: {n}', tourPlay: 'ماتشك شغال دلوقتي', tourNextF: 'النهائي بيبدأ كمان لحظات…', tourOut: 'خرجت من البطولة، تقدر تتفرج على الجدول', tourBracket: 'الجدول', tourWin: 'كسبت! استنى الماتش الجاي', tourBack: '🏆 الجدول',
     reportBtn: '🚩 إبلاغ عن اللاعب', blockBtn: '🚫 حظر اللاعب', blockAsk: 'تحظر اللاعب ده؟ مش هيوصلك منه شات ولا إيموجي ولا دعوات.', reportedOk: 'وصلنا البلاغ، شكرًا', blockedOk: 'اتحظر اللاعب', blockNeedAcct: 'الحظر متاح بس للاعبين المسجّلين',
@@ -98,6 +99,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    notifyFriend: '🔔 Invite by notification', pushT: 'Invite notifications', pushOn: 'Enable notifications', pushDone: 'Notifications are on ✅', pushDenied: 'Notifications are blocked in browser settings', pushNeedLogin: 'Sign in first', pushNo: 'This browser does not support notifications (on iPhone, add the game to the Home Screen first)',
     lvl: 'Computer level', lvE: 'Easy', lvN: 'Normal', lvH: 'Hard',
     tourBtn: '🏆 Tournament', tourT: '4-player tournament', tourNew: 'Create a tournament', tourJoin: 'Join by code', tourInfo: 'Four players: semi-finals then a final, each match to 50 points.', tourWait: 'Waiting for players ({n}/4) · Code:', tourShare: 'Send the code to your friends', tourSemi: 'Semi-final', tourFinal: 'Final', tourChamp: '🏆 Champion: {n}', tourPlay: 'Your match is on now', tourNextF: 'The final starts in a moment…', tourOut: 'You are out, you can still watch the bracket', tourBracket: 'Bracket', tourWin: 'You won! Wait for the next match', tourBack: '🏆 Bracket',
     reportBtn: '🚩 Report player', blockBtn: '🚫 Block player', blockAsk: 'Block this player? You will no longer get their chat, reactions or invites.', reportedOk: 'Report received, thanks', blockedOk: 'Player blocked', blockNeedAcct: 'Blocking is only for signed-in players',
@@ -722,6 +724,7 @@ function settingsModal() {
   openModal('settings', '<h2>' + t('settings') + '</h2>' +
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
+    setRow(t('pushT'), '<button class="btn" data-act="pushon">' + t('pushOn') + '</button>') +
     setRow(t('lvl'), sel2('lvl', [['easy', t('lvE')], ['normal', t('lvN')], ['hard', t('lvH')]])) +
     setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')], ['royal', t('tRoyal')], ['rose', t('tRose')], ['night', t('tNight')]])) +
     setRow(t('cardSize'), sel2('cards', [['normal', t('csNormal')], ['big', t('csBig')]])) +
@@ -788,7 +791,7 @@ function renderFriends() {
   let h = '';
   if (reqs.length) h += '<h3>' + t('requests') + '</h3>' + reqs.map((x) => '<div class="setrow"><span>' + esc(x.name) + '</span><span><button class="btn" data-act="faccept" data-fid="' + x.id + '">' + t('accept') + '</button> <button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('decline') + '</button></span></div>').join('');
   h += fr.length ? fr.map((x) => '<div class="setrow"><span><span class="dot' + (onlineIds.has(x.uid) ? ' on' : '') + '"></span> ' + esc(x.name) + ' <small>' + t(onlineIds.has(x.uid) ? 'online' : 'offline') + '</small></span><span>' +
-    (onlineIds.has(x.uid) ? '<button class="btn primary" data-act="fplay" data-uid="' + x.uid + '">' + t('playFriend') + '</button> ' : '') + '<button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('remove') + '</button></span></div>').join('') : (reqs.length ? '' : '<p>' + t('noFriends') + '</p>');
+    ('<button class="btn' + (onlineIds.has(x.uid) ? ' primary' : '') + '" data-act="fplay" data-uid="' + x.uid + '">' + (onlineIds.has(x.uid) ? t('playFriend') : t('notifyFriend')) + '</button> ') + '<button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('remove') + '</button></span></div>').join('') : (reqs.length ? '' : '<p>' + t('noFriends') + '</p>');
   h += sent.map((x) => '<div class="setrow"><span>' + esc(x.name) + ' <small>…</small></span><button class="btn" data-act="fremove" data-fid="' + x.id + '">' + t('cancel') + '</button></div>').join('');
   l.innerHTML = h;
 }
@@ -819,6 +822,22 @@ function statsModal() {
     const e = $('#ostats'); if (!e || !o) return;
     e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
   }, () => {});
+}
+/* ---------- إشعارات الدعوات ---------- */
+async function enablePush() {
+  try {
+    if (!AU()) { toast(t('pushNeedLogin')); return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { toast(t('pushNo')); return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast(t('pushDenied')); return; }
+    const cfg = await (await fetch('/config.json')).json();
+    if (!cfg.push) { toast(t('e_generic')); return; }
+    const pad = '='.repeat((4 - cfg.push.length % 4) % 4), raw = atob((cfg.push + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    const key = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    netSend({ t: 'pushsub', sub: sub.toJSON() }); toast(t('pushDone'));
+  } catch (e) { toast(t('e_generic')); }
 }
 /* ---------- بطولة ---------- */
 let tour = null;
@@ -1002,6 +1021,7 @@ document.addEventListener('click', (e) => {
     }
     case 'report': send({ t: 'report', reason: 'chat' }); break;
     case 'block': if (confirm(t('blockAsk'))) send({ t: 'block' }); break;
+    case 'pushon': enablePush(); break;
     case 'tour': tourModal(); break;
     case 'tcreate': { const n = readName(); netSend({ t: 'tcreate', token: token, name: n }); break; }
     case 'tjoin': { const c = ($('#tcd') || {}).value; if (c) { const n = readName(); netSend({ t: 'tjoin', code: c.trim().toUpperCase(), token: token, name: n }); } break; }

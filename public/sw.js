@@ -1,4 +1,4 @@
-const CACHE = 'basra-zizo-v40';
+const CACHE = 'basra-zizo-v41';
 const ASSETS = ['/', '/index.html', '/app.js', '/game.js', '/account.js', '/app.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
@@ -11,4 +11,17 @@ self.addEventListener('fetch', (e) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
     return res;
   }).catch(() => caches.match(r).then((m) => m || caches.match('/'))));
+});
+
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data.json(); } catch (x) { /* تجاهل */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'بصرة زيزو', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: d.url || '/' }, dir: 'rtl', lang: 'ar' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+    for (const c of cs) { if ('focus' in c) { c.navigate(url); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

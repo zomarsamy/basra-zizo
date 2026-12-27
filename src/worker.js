@@ -2,6 +2,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createAccounts } from '../accounts.js';
 import { createHub } from '../hub.js';
+import { buildPushPayload } from '@block65/webcrypto-web-push';
+
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /* كل الغرف واللاعبين في Durable Object واحد، لأن الطابور والدعوات محتاجة حالة مشتركة */
 export class Hub extends DurableObject {
@@ -9,7 +12,11 @@ export class Hub extends DurableObject {
     super(ctx, env);
     this.usage = {};
     ctx.blockConcurrencyWhile(async () => { this.usage = (await ctx.storage.get('usage')) || {}; });
-    this.hub = createHub(createAccounts(env), { count: (k) => this.count(k) });
+    this.hub = createHub(createAccounts(env), {
+      count: (k) => this.count(k),
+      savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
+      push: (uid, data) => this.pushTo(uid, data)
+    });
     this.sweeper = setInterval(() => this.hub.sweep(), 10 * 60 * 1000);
   }
 
@@ -21,6 +28,30 @@ export class Hub extends DurableObject {
     clearTimeout(this.saveT); this.saveT = setTimeout(() => this.ctx.storage.put('usage', this.usage), 5000);
   }
   getUsage() { return this.usage; }
+
+  /* مفاتيح الإشعارات (VAPID) بتتولّد أول مرة وبتتخزن جوه الـ Durable Object، من غير أي إعداد يدوي */
+  async vapid() {
+    let v = await this.ctx.storage.get('vapid');
+    if (!v) {
+      const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      const j = await crypto.subtle.exportKey('jwk', kp.privateKey);
+      const raw = new Uint8Array(65); raw[0] = 4;
+      raw.set(Uint8Array.from(atob(j.x.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - j.x.length % 4) % 4)), (c) => c.charCodeAt(0)), 1);
+      raw.set(Uint8Array.from(atob(j.y.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - j.y.length % 4) % 4)), (c) => c.charCodeAt(0)), 33);
+      v = { publicKey: b64u(raw), privateKey: j.d, subject: 'mailto:zizo.basra@users.noreply.github.com' };
+      await this.ctx.storage.put('vapid', v);
+    }
+    return v;
+  }
+  async getPublicKey() { return (await this.vapid()).publicKey; }
+  async pushTo(uid, data) {
+    try {
+      const sub = await this.ctx.storage.get('push:' + uid); if (!sub) return;
+      const init = await buildPushPayload({ data, options: { ttl: 3600, urgency: 'high' } }, sub, await this.vapid());
+      const res = await fetch(sub.endpoint, init);
+      if (res.status === 404 || res.status === 410) await this.ctx.storage.delete('push:' + uid);
+    } catch (e) { console.warn('push failed', String(e)); }
+  }
 
   fetch() {
     const [client, server] = Object.values(new WebSocketPair());
@@ -41,7 +72,7 @@ export default {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
       return env.HUB.get(env.HUB.idFromName('main')).fetch(request);
     }
-    if (pathname === '/config.json') return Response.json(createAccounts(env).config, { headers: { 'cache-control': 'no-cache' } });
+    if (pathname === '/config.json') { let push = ''; try { push = await env.HUB.get(env.HUB.idFromName('main')).getPublicKey(); } catch (e) { /* تجاهل */ } return Response.json(Object.assign({ push }, createAccounts(env).config), { headers: { 'cache-control': 'no-cache' } }); }
     if (pathname === '/api/diag') return Response.json(await createAccounts(env).diag(), { headers: { 'cache-control': 'no-store' } });
     if (pathname === '/api/usage') return Response.json(await env.HUB.get(env.HUB.idFromName('main')).getUsage(), { headers: { 'cache-control': 'no-store' } });
     if (pathname === '/healthz') return new Response('ok', { headers: { 'cache-control': 'no-store' } });

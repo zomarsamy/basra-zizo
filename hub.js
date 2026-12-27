@@ -262,6 +262,14 @@ function createHub(Acc, opts) {
       return;
     }
     if (m.t === 'tcreate' || m.t === 'tjoin' || m.t === 'tleave') { tourHandle(ws, m); return; }
+    if (m.t === 'pushsub') {
+      const s = m.sub;
+      if (ws.user && opts && opts.savePush && s && typeof s.endpoint === 'string' && s.endpoint.startsWith('https://') && s.endpoint.length < 600 && s.keys && typeof s.keys.auth === 'string' && typeof s.keys.p256dh === 'string') {
+        opts.savePush(ws.user.id, { endpoint: s.endpoint, expirationTime: null, keys: { auth: s.keys.auth, p256dh: s.keys.p256dh } });
+        send(ws, { t: 'pushok' });
+      }
+      return;
+    }
     if (m.t === 'blocklist') { ws.blocked = new Set((Array.isArray(m.ids) ? m.ids : []).filter((x) => typeof x === 'string' && x.length < 64).slice(0, 200)); return; }
     if ((m.t === 'block' || m.t === 'report') && ws.ctx.room) {
       const room = ws.ctx.room, o = room.seats[1 - ws.ctx.seat];
@@ -277,6 +285,9 @@ function createHub(Acc, opts) {
     }
     if (m.t === 'invite') {
       const target = online.get(m.to);
+      if (ws.user && !target && opts && opts.push && ws.ctx.room && ws.ctx.room.code === m.code && !ws.ctx.room.seats[1] && typeof m.to === 'string' && m.to.length < 64) {
+        opts.push(m.to, { title: 'بصرة زيزو', body: ws.user.username + ' بيدعوك للعب 🃏', url: '/?r=' + m.code }); return;
+      }
       if (!ws.user || !target || !ws.ctx.room || ws.ctx.room.code !== m.code || ws.ctx.room.seats[1]) return;
       if (blockedBy(target, { uid: ws.user.id })) return;
       send(target, { t: 'invite', from: ws.user.username, code: m.code });
