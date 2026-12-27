@@ -42,6 +42,7 @@ const I18N = {
     installDesk: 'الكمبيوتر (Chrome أو Edge): اضغط أيقونة التثبيت في شريط العنوان.',
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
+    a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
     board: 'الترتيب', boardT: 'أفضل اللاعبين', pts: 'نقطة', chooseAv: 'اختار صورتك', boardOff: 'الترتيب لسه مش متفعّل', boardEmpty: 'لسه مفيش لاعبين في الترتيب', hideBoard: 'اخفي اسمي من الترتيب', boardLogin: 'سجّل دخول عشان تظهر في الترتيب', myPts: 'نقاطك',
@@ -93,6 +94,7 @@ const I18N = {
     installDesk: 'Desktop (Chrome or Edge): click the install icon in the address bar.',
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
+    a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
     board: 'Ranking', boardT: 'Top players', pts: 'pts', chooseAv: 'Choose your picture', boardOff: 'Ranking is not enabled yet', boardEmpty: 'No players ranked yet', hideBoard: 'Hide my name from the ranking', boardLogin: 'Sign in to appear in the ranking', myPts: 'Your points',
@@ -452,6 +454,16 @@ function playCapture(c) {
     all.forEach((el) => el.remove());
   })();
 }
+/* تحدي النهارده: بيتغير كل يوم، ومكافأته +10 نقاط مرة في اليوم للمسجّلين */
+const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+function dailyState() { let d = store.get('daily', null); if (!d || d.day !== dayNo()) { d = { day: dayNo(), id: dayNo() % 3, p: 0, done: false }; store.set('daily', d); } return d; }
+function dailyProgress(won, basras) {
+  const d = dailyState(); if (d.done) return;
+  if (d.id === 0 && won) d.p = 1; else if (d.id === 1 && basras > 0) d.p = 1; else if (d.id === 2) d.p++;
+  const need = d.id === 2 ? 3 : 1;
+  if (d.p >= need) { d.done = true; if (AU()) netSend({ t: 'daily' }); setTimeout(() => toast(t('dailyOk')), 4200); }
+  store.set('daily', d);
+}
 function finishGame(ns) {
   const me = ns.you, o = 1 - me, sc = ns.scores.sc;
   const won = sc[me] > sc[o], lost = sc[me] < sc[o];
@@ -462,6 +474,8 @@ function finishGame(ns) {
   const un = [];
   const grant = (id, cond) => { if (cond && !stats.ach[id]) { stats.ach[id] = Date.now(); un.push(id); } };
   grant('a1', stats.basras >= 1); grant('a2', ns.basra[me] >= 3); grant('a3', stats.streak >= 5); grant('a4', won && mode === 'local');
+  grant('a5', stats.wins >= 10); grant('a6', stats.games >= 25); grant('a7', stats.basras >= 10); grant('a8', won && mode !== 'local');
+  dailyProgress(won, ns.basra[me]);
   store.set('stats', stats);
   un.forEach((id, i) => setTimeout(() => toast('🏆 ' + t('unlocked', { n: t(id) })), 900 + i * 2500));
 }
@@ -766,9 +780,11 @@ function boardModal() {
   });
 }
 function statsModal() {
-  const ach = [['a1', 'a1d'], ['a2', 'a2d'], ['a3', 'a3d'], ['a4', 'a4d']].map((a) =>
+  const ach = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].map((k) => [k, k + 'd']).map((a) =>
     '<div class="' + (stats.ach[a[0]] ? '' : 'locked') + '"><span>' + (stats.ach[a[0]] ? '🏆' : '🔒') + '</span><div><b>' + t(a[0]) + '</b><br><span class="sub">' + t(a[1]) + '</span></div></div>').join('');
-  openModal('stats', '<h2>' + t('stats') + '</h2><div class="stats">' +
+  const dl = dailyState(), dneed = dl.id === 2 ? 3 : 1;
+  const daily = '<div class="daily' + (dl.done ? ' ok' : '') + '"><b>🎯 ' + t('dailyT') + '</b><span>' + t('d' + dl.id) + ' (' + Math.min(dl.p, dneed) + '/' + dneed + ')' + (dl.done ? ' ✅' : ' · ' + t('dailyBonus') + ' ⭐10') + '</span></div>';
+  openModal('stats', daily + '<h2>' + t('stats') + '</h2><div class="stats">' +
     [['sGames', stats.games], ['sWins', stats.wins], ['sLosses', stats.losses], ['sTies', stats.ties], ['sBasras', stats.basras], ['sStreak', stats.best]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') +
     '</div><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
   if (AU()) window.BasraAccount.stats().then((o) => {

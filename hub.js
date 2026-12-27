@@ -129,6 +129,15 @@ function createHub(Acc) {
     e.n++; e.last = now; cpuLog.set(ws.user.id, e);
     Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
   }
+  /* مكافأة تحدي اليوم: +10 مرة في اليوم */
+  const dailyLog = new Map();
+  function awardDaily(ws) {
+    if (!ws.user) return;
+    const day = Math.floor(Date.now() / 86400000);
+    if (dailyLog.get(ws.user.id) === day) return;
+    dailyLog.set(ws.user.id, day);
+    Acc.addPoints(ws.user.id, 10).then((total) => { if (total != null) send(ws, { t: 'points', delta: 10, total: total }); });
+  }
   /* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
   function recordGame(room, g) {
     const a = room.seats[0], b = room.seats[1];
@@ -175,6 +184,7 @@ function createHub(Acc) {
     if (m.t === 'ping') return;
 
     if (m.t === 'cpuwin') { awardCpu(ws); return; }
+    if (m.t === 'daily') { awardDaily(ws); return; }
     if (m.t === 'auth') {
       Acc.verify(m.jwt).then((u) => {
         if (ws.user) online.delete(ws.user.id);
