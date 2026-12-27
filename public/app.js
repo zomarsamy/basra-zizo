@@ -34,7 +34,7 @@ const I18N = {
     rCards: 'الكروت', rCardPts: 'نقط الكروت', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
     tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 10 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
-    table: 'ثيم الطاولة', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
+    table: 'ثيم الطاولة', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
     hintOn: 'تفعيل زرار التلميح', celebrate: 'احتفال البصرة', language: 'اللغة', resetStats: 'مسح الإحصائيات', close: 'إغلاق',
     installTitle: 'تثبيت التطبيق', installBtn: 'ثبّت دلوقتي',
     installAndroid: 'أندرويد (Chrome): اضغط قايمة النقط التلاتة، وبعدها "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".',
@@ -86,7 +86,7 @@ const I18N = {
     rCards: 'Cards', rCardPts: 'Card points', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
     tieNote: 'Cards tied ({n} each), so each player gets 10 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
-    table: 'Table theme', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
+    table: 'Table theme', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
     hintOn: 'Enable hint button', celebrate: 'Basra celebration', language: 'Language', resetStats: 'Reset stats', close: 'Close',
     installTitle: 'Install the app', installBtn: 'Install now',
     installAndroid: 'Android (Chrome): open the three-dot menu, then "Install app" or "Add to Home screen".',
@@ -704,12 +704,14 @@ function aboutModal() {
 }
 function setRow(label, ctl) { return '<div class="setrow"><span>' + label + '</span>' + ctl + '</div>'; }
 const sw = (k) => '<input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '>';
-const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+const TABLE_LOCK = { royal: 150, rose: 300, night: 500 };
+const myPts = () => (AU() && AU().points) || 0;
+const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? ' disabled' : '') + '>' + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? '🔒 ' + o[1] + ' (⭐' + TABLE_LOCK[o[0]] + ')' : o[1]) + '</option>').join('') + '</select>';
 function settingsModal() {
   openModal('settings', '<h2>' + t('settings') + '</h2>' +
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
-    setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')]])) +
+    setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')], ['royal', t('tRoyal')], ['rose', t('tRose')], ['night', t('tNight')]])) +
     setRow(t('cardSize'), sel2('cards', [['normal', t('csNormal')], ['big', t('csBig')]])) +
     setRow(t('hintOn'), sw('hint')) + setRow(t('celebrate'), sw('celebrate')) +
     setRow(t('language'), sel2('lang', [['ar', 'العربية'], ['en', 'English']])) +
