@@ -43,6 +43,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    reportBtn: '🚩 إبلاغ عن اللاعب', blockBtn: '🚫 حظر اللاعب', blockAsk: 'تحظر اللاعب ده؟ مش هيوصلك منه شات ولا إيموجي ولا دعوات.', reportedOk: 'وصلنا البلاغ، شكرًا', blockedOk: 'اتحظر اللاعب', blockNeedAcct: 'الحظر متاح بس للاعبين المسجّلين',
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
     board: 'الترتيب', boardT: 'أفضل اللاعبين', pts: 'نقطة', chooseAv: 'اختار صورتك', boardOff: 'الترتيب لسه مش متفعّل', boardEmpty: 'لسه مفيش لاعبين في الترتيب', hideBoard: 'اخفي اسمي من الترتيب', boardLogin: 'سجّل دخول عشان تظهر في الترتيب', myPts: 'نقاطك',
@@ -95,6 +96,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    reportBtn: '🚩 Report player', blockBtn: '🚫 Block player', blockAsk: 'Block this player? You will no longer get their chat, reactions or invites.', reportedOk: 'Report received, thanks', blockedOk: 'Player blocked', blockNeedAcct: 'Blocking is only for signed-in players',
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
     board: 'Ranking', boardT: 'Top players', pts: 'pts', chooseAv: 'Choose your picture', boardOff: 'Ranking is not enabled yet', boardEmpty: 'No players ranked yet', hideBoard: 'Hide my name from the ranking', boardLogin: 'Sign in to appear in the ranking', myPts: 'Your points',
@@ -308,7 +310,10 @@ function onServer(m) {
     toast((m.delta > 0 ? '⭐ +' : '⭐ ') + m.delta + ' ' + t('pts') + ' · ' + m.total);
     if (!S) render();
   }
-  else if (m.t === 'authed' || m.t === 'autherr') flushReady();
+  else if (m.t === 'authed' || m.t === 'autherr') { flushReady(); const bl = store.get('blocked', []); if (bl.length) netSend({ t: 'blocklist', ids: bl }); }
+  else if (m.t === 'reported') toast(t('reportedOk'));
+  else if (m.t === 'blockerr') toast(t('blockNeedAcct'));
+  else if (m.t === 'blocked') { const bl = store.get('blocked', []); if (!bl.includes(m.uid)) { bl.push(m.uid); store.set('blocked', bl.slice(-200)); } toast(t('blockedOk')); }
   else if (m.t === 'queued') { searching = true; openModal('queue', '<h2>' + t('searching') + '</h2><button class="btn" data-act="unqueue">' + t('cancel') + '</button>'); }
   else if (m.t === 'presence') { onlineIds = new Set(m.online); if ($('#modal').dataset.kind === 'friends') renderFriends(); }
   else if (m.t === 'invite') openModal('invite', '<h2>' + t('invitedYou', { n: esc(m.from) }) + '</h2><div class="actions"><button class="btn primary" data-act="acceptinvite" data-code="' + esc(m.code) + '">' + t('joinNow') + '</button><button class="btn" data-act="close">' + t('decline') + '</button></div>');
@@ -819,7 +824,7 @@ function menuModal() {
 }
 function chatModal() {
   unread = 0; updateBadge();
-  openModal('chat', '<h2>' + t('chatT') + '</h2><div class="chat-list" id="clist"></div><form class="chat-send" id="cform"><input type="text" id="cin" maxlength="120" placeholder="' + t('chatPh') + '" autocomplete="off"><button class="btn primary" type="submit">' + t('send') + '</button></form>' + closeBtn());
+  openModal('chat', '<h2>' + t('chatT') + '</h2><div class="chat-list" id="clist"></div><form class="chat-send" id="cform"><input type="text" id="cin" maxlength="120" placeholder="' + t('chatPh') + '" autocomplete="off"><button class="btn primary" type="submit">' + t('send') + '</button></form>' + (mode === 'online' ? '<div class="modrow"><button class="btn" data-act="report">' + t('reportBtn') + '</button><button class="btn" data-act="block">' + t('blockBtn') + '</button></div>' : '') + closeBtn());
   renderChat();
 }
 function renderChat() {
@@ -961,6 +966,8 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       mode = 'local'; chat = []; Local.start(n, readGoal()); break;
     }
+    case 'report': send({ t: 'report', reason: 'chat' }); break;
+    case 'block': if (confirm(t('blockAsk'))) send({ t: 'block' }); break;
     case 'tutoskip': store.set('tuto', true); coach(); break;
     case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; render(); } } break;

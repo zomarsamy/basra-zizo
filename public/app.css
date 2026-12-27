@@ -405,3 +405,4 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 :root[data-table="night"]{--table:#c9d2dc;--table-edge:#9aa8b8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-table="night"]{--table:#10151c;--table-edge:#222c3a}}
 :root[data-theme="dark"][data-table="night"]{--table:#10151c;--table-edge:#222c3a}
+.modrow{display:flex;gap:8px;margin:8px 0}.modrow .btn{flex:1;font-size:13px;padding:8px}

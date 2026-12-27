@@ -3,7 +3,8 @@
    بياخد أي socket فيه send() و close() و readyState، والـ adapter هو اللي بيربط الأحداث. */
 const G = require('./public/game.js');
 
-function createHub(Acc) {
+function createHub(Acc, opts) {
+  const count = (opts && opts.count) || (() => {});
   const rooms = new Map();
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
@@ -67,7 +68,7 @@ function createHub(Acc) {
     broadcast(room);
   }
   function startGame(room) {
-    room.gameNo++;
+    room.gameNo++; if (room.seats[0] && room.seats[1]) count('games');
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
     const keep = room.g && room.g.status === 'done' && !room.matchOver;
     room.matchOver = false; room.rematch = [false, false];
@@ -129,6 +130,8 @@ function createHub(Acc) {
     e.n++; e.last = now; cpuLog.set(ws.user.id, e);
     Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
   }
+  /* الحظر: كل سوكيت بيحتفظ بقايمة معرّفات اللي حظرهم، ومش بيوصله منهم شات ولا إيموجي ولا دعوات */
+  const blockedBy = (ws, seatObj) => !!(ws && ws.blocked && seatObj && seatObj.uid && ws.blocked.has(seatObj.uid));
   /* مكافأة تحدي اليوم: +10 مرة في اليوم */
   const dailyLog = new Map();
   function awardDaily(ws) {
@@ -194,6 +197,14 @@ function createHub(Acc) {
       });
       return;
     }
+    if (m.t === 'blocklist') { ws.blocked = new Set((Array.isArray(m.ids) ? m.ids : []).filter((x) => typeof x === 'string' && x.length < 64).slice(0, 200)); return; }
+    if ((m.t === 'block' || m.t === 'report') && ws.ctx.room) {
+      const room = ws.ctx.room, o = room.seats[1 - ws.ctx.seat];
+      if (!o || o.bot) return;
+      if (m.t === 'report') { count('reports'); console.warn('report', ws.user ? ws.user.id : 'guest', 'against', o.uid || o.name, String(m.reason || '').slice(0, 60)); send(ws, { t: 'reported' }); return; }
+      if (!o.uid || !ws.user) { send(ws, { t: 'blockerr' }); return; }
+      (ws.blocked = ws.blocked || new Set()).add(o.uid); send(ws, { t: 'blocked', uid: o.uid }); return;
+    }
     if (m.t === 'presence') {
       const ids = Array.isArray(m.ids) ? m.ids.slice(0, 100) : [];
       send(ws, { t: 'presence', online: ids.filter((id) => online.has(id)) });
@@ -202,13 +213,14 @@ function createHub(Acc) {
     if (m.t === 'invite') {
       const target = online.get(m.to);
       if (!ws.user || !target || !ws.ctx.room || ws.ctx.room.code !== m.code || ws.ctx.room.seats[1]) return;
+      if (blockedBy(target, { uid: ws.user.id })) return;
       send(target, { t: 'invite', from: ws.user.username, code: m.code });
       return;
     }
     if (m.t === 'queue') {
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
       dequeue(ws);
-      const i = queue.findIndex((q) => q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id));
+      const i = queue.findIndex((q) => q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id) && !blockedBy(ws, { uid: q.ws.user && q.ws.user.id }) && !blockedBy(q.ws, { uid: ws.user && ws.user.id }));
       if (i < 0) { queue.push({ ws, token: m.token, name: seatName(ws, m.name) }); send(ws, { t: 'queued' }); return; }
       const o = queue.splice(i, 1)[0];
       const r = {
@@ -275,19 +287,19 @@ function createHub(Acc) {
     if (m.t === 'react') {
       if (!REACTIONS.includes(m.e)) return;
       const o = room.seats[1 - seat];
-      if (o && o.ws) send(o.ws, { t: 'react', from: seat, e: m.e });
+      if (o && o.ws && !blockedBy(o.ws, room.seats[seat])) send(o.ws, { t: 'react', from: seat, e: m.e });
       return;
     }
     if (m.t === 'chat') {
       const text = String(m.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
       if (!text) return;
       const msg = { t: 'chat', from: seat, text, ts: now };
-      room.seats.forEach((s) => { if (s && s.ws) send(s.ws, msg); });
+      room.seats.forEach((s, i) => { if (s && s.ws && (i === seat || !blockedBy(s.ws, room.seats[seat]))) send(s.ws, msg); });
     }
   }
 
 
-  function connect(ws) { ws.ctx = { room: null, seat: null }; }
+  function connect(ws) { ws.ctx = { room: null, seat: null }; count('visits'); }
   function message(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 4096) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
