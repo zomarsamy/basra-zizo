@@ -18,12 +18,21 @@ function setSession(b) {
   sess = { access: b.access_token, refresh: b.refresh_token, exp: Date.now() + (b.expires_in || 3600) * 1000 - 60000 };
   save(sess);
 }
+let refreshing = null;
 async function token() {
   if (!sess) return null;
   if (Date.now() < sess.exp) return sess.access;
-  const r = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sess.refresh }) });
-  if (!r.ok) { sess = null; me = null; save(null); return null; }
-  setSession(r.body); return sess.access;
+  /* طلب تجديد واحد بس في نفس الوقت: توكن التجديد بيشتغل مرة واحدة، ولو اتبعت مرتين التاني بيفشل وكان بيطلّعك */
+  if (!refreshing) refreshing = (async () => {
+    try {
+      const r = await raw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: sess.refresh }) });
+      if (r.ok && r.body && r.body.access_token) { setSession(r.body); return sess.access; }
+      if (r.status === 400 || r.status === 401 || r.status === 403) { sess = null; me = null; save(null); }
+      return null;
+    } catch (e) { return null; } /* مفيش نت: نسيب الجلسة زي ما هي */
+    finally { refreshing = null; }
+  })();
+  return refreshing;
 }
 async function rest(path, opt) {
   const t = await token(); if (!t) throw new Error('auth');
