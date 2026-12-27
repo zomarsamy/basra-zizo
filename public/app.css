@@ -395,3 +395,4 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 
 .daily{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--panel-line);margin-bottom:8px}.daily.ok{border-color:#3aa86a}
 .ach{max-height:34vh;overflow:auto}
+#coach{position:fixed;left:50%;top:calc(116px + env(safe-area-inset-top,0px));opacity:.96;transform:translateX(-50%);z-index:70;width:min(92vw,520px);display:flex;align-items:center;gap:8px;background:#1d6b4a;color:#fff;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.35;box-shadow:0 4px 16px #0005}#coach span{flex:1}#coach button{background:#0003;color:#fff;border:0;border-radius:99px;width:26px;height:26px;cursor:pointer}

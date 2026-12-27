@@ -655,12 +655,26 @@ function fitFloor() {
   f.style.setProperty('--w', w + 'px');
 }
 window.addEventListener('resize', fitFloor);
+/* شرح أول مرة: شريط إرشاد فوق الأرض في أول لعبة ضد الكمبيوتر (بيتخطى بزرار ✕) */
+let coachPlays = 0;
+function coach() {
+  let e = $('#coach');
+  const on = S && mode === 'local' && S.status === 'playing' && !store.get('tuto', false);
+  if (!on) { if (e) e.remove(); return; }
+  if (!e) { e = document.createElement('div'); e.id = 'coach'; document.body.appendChild(e); }
+  const k = myTurnNow() ? (armed == null ? 0 : (sel.size ? 2 : 1)) : 3;
+  const msgs = lang === 'ar'
+    ? ['👆 اضغط على كارت من إيدك عشان تختاره', '🎯 اختار من الأرض الكروت اللي مجموعها زي قيمة كارتك، أو اضغط على الكارت تاني عشان تنزله الأرض', '✅ حلو! اضغط على الكارت تاني عشان تلعب وتاخد الكروت', '⏳ دور الكمبيوتر… شوف هو عمل إيه في «تحليل آخر حركة»']
+    : ['👆 Tap a card in your hand', '🎯 Tap floor cards that add up to your card, or tap it again to drop it', '✅ Nice! Tap your card again to play and capture', '⏳ Computer’s turn… see its move in the last-move panel'];
+  e.innerHTML = '<span>' + msgs[k] + '</span><button aria-label="x" data-act="tutoskip">✕</button>';
+}
+function myTurnNow() { return !!(S && S.turn === S.you); }
 function render() {
   const app = $('#app');
-  if (!S) { app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
+  if (!S) { const ce = $('#coach'); if (ce) ce.remove(); app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
-  app.innerHTML = gameHTML(); guardBack(); fitFloor();
+  app.innerHTML = gameHTML(); guardBack(); fitFloor(); coach();
   const f2 = app.querySelector('.floor'); if (f2) f2.scrollTop = st;
   startTick();
 }
@@ -858,6 +872,7 @@ function readName() {
 function doPlayCard(id) {
   if (busy || !S) return; busy = true; setTimeout(() => { busy = false; }, 250);
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
+  if (mode === 'local' && !store.get('tuto', false) && ++coachPlays >= 4) { store.set('tuto', true); toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
   send({ t: 'play', card: id, sel: take });
 }
 function readGoal() {
@@ -944,6 +959,7 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       mode = 'local'; chat = []; Local.start(n, readGoal()); break;
     }
+    case 'tutoskip': store.set('tuto', true); coach(); break;
     case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; render(); } } break;
     case 'play': if (myTurn && armed != null) doPlayCard(armed); break;
