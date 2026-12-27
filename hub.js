@@ -38,7 +38,7 @@ function createHub(Acc) {
       turn: g ? g.turn : 0, floor: g ? g.floor : [], hand: g ? g.hands[seat] : [],
       oppCount: g ? g.hands[o].length : 0, deck: g ? g.deck.length : 0,
       capt: g ? g.capt : [0, 0], basra: g ? g.basra : [0, 0], total: g ? g.total : [0, 0],
-      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver,
+      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver, rematch: room.rematch || [false, false],
       auto: !!(g && g.status === 'done' && room.target > 0 && !room.matchOver)
     };
     if (g && g.status === 'done') v.scores = G.scoresOf(g);
@@ -70,7 +70,7 @@ function createHub(Acc) {
     room.gameNo++;
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
     const keep = room.g && room.g.status === 'done' && !room.matchOver;
-    room.matchOver = false;
+    room.matchOver = false; room.rematch = [false, false];
     if (!keep) room.pointsDone = false;
     room.g = keep ? G.nextGame(room.g.floor, room.starter, room.gameNo, total, randInt) : G.freshGame(room.starter, room.gameNo, total, randInt);
     afterMove(room);
@@ -254,6 +254,11 @@ function createHub(Acc) {
     if (m.t === 'play') { doPlay(room, seat, m.card, m.sel); return; }
     if (m.t === 'newgame') {
       if (!room.g || room.g.status !== 'done') return;
+      const oth = room.seats[1 - seat];
+      if (oth && !oth.bot) { /* العب تاني بموافقة الاتنين */
+        room.rematch = room.rematch || [false, false]; room.rematch[seat] = true;
+        if (!room.rematch[1 - seat]) { broadcast(room); return; }
+      }
       room.starter = 1 - room.starter;
       startGame(room); return;
     }

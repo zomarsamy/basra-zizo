@@ -45,6 +45,7 @@ const I18N = {
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
     board: 'الترتيب', boardT: 'أفضل اللاعبين', pts: 'نقطة', chooseAv: 'اختار صورتك', boardOff: 'الترتيب لسه مش متفعّل', boardEmpty: 'لسه مفيش لاعبين في الترتيب', hideBoard: 'اخفي اسمي من الترتيب', boardLogin: 'سجّل دخول عشان تظهر في الترتيب', myPts: 'نقاطك',
+    rematchWait: 'مستنيين صاحبك يوافق…', rematchAccept: '{who} عايز يلعب تاني، وافق',
     yes: 'أيوه', no: 'لأ', oppLeft: 'الخصم انقطع', youTimer: 'الوقت',
     about: 'عن اللعبة', aboutT: 'عن بصرة زيزو', aboutP1: 'بصرة زيزو لعبة كوتشينة مصرية لاتنين، بتلعبوها أونلاين من أي موبايل أو كمبيوتر بمجرد ما تبعت كود الغرفة لصاحبك.',
     aboutP2: 'فكرة اللعبة وقواعدها من اختراع {z}، واتعملت كموقع عشان الشلة تلعب سوا من أي مكان.', credit: 'فكرة اللعبة: {z}', free: 'مجانية بدون تسجيل', privacy: 'الموقع مش بيطلب أي حساب ولا بيحفظ غير اسمك وإعداداتك على جهازك.',
@@ -95,6 +96,7 @@ const I18N = {
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
     board: 'Ranking', boardT: 'Top players', pts: 'pts', chooseAv: 'Choose your picture', boardOff: 'Ranking is not enabled yet', boardEmpty: 'No players ranked yet', hideBoard: 'Hide my name from the ranking', boardLogin: 'Sign in to appear in the ranking', myPts: 'Your points',
+    rematchWait: 'Waiting for your opponent…', rematchAccept: '{who} wants a rematch, accept',
     yes: 'Yes', no: 'No', oppLeft: 'Opponent disconnected', youTimer: 'Time',
     about: 'About', aboutT: 'About Basra Zizo', aboutP1: 'Basra Zizo is an Egyptian two-player card game you can play online from any phone or computer, just by sending your friend the room code.',
     aboutP2: 'The game idea and its rules were invented by {z}. It was built as a website so friends can play together from anywhere.', credit: 'Game idea: {z}', free: 'Free, no sign-up', privacy: 'The site asks for no account and only stores your name and settings on your device.',
@@ -541,7 +543,7 @@ function resultHTML(s) {
     '<tr class="total"><td>' + t('rScore') + '</td><td>' + sc[v] + '</td><td>' + sc[o] + '</td></tr>' +
     '<tr><td>' + t('rTotal') + '</td><td>' + s.total[v] + '</td><td>' + s.total[o] + '</td></tr></tbody></table>' +
     (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') +
-    '<div class="actions"><button class="btn primary" data-act="newgame">' + (s.matchOver ? t('newMatch') : t('newGame')) + '</button></div></div>';
+    '<div class="actions"><button class="btn primary" data-act="newgame"' + (mode === 'online' && s.rematch && s.rematch[v] ? ' disabled' : '') + '>' + (mode === 'online' && s.rematch && s.rematch[v] ? t('rematchWait') : mode === 'online' && s.rematch && s.rematch[o] ? t('rematchAccept', { who: esc(nameOf(o)) }) : s.matchOver ? t('newMatch') : t('newGame')) + '</button></div></div>';
 }
 function inviteLink() { return location.origin + '/?r=' + S.code; }
 
@@ -558,7 +560,7 @@ function gameHTML() {
     '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
-  const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1"><span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + '</b>' +
+  const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1"><span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
     '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
