@@ -5,7 +5,7 @@ const G = require('./public/game.js');
 
 function createHub(Acc, opts) {
   const count = (opts && opts.count) || (() => {});
-  const rooms = new Map();
+  const rooms = new Map(), conns = new Set();
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
 
@@ -376,13 +376,14 @@ function createHub(Acc, opts) {
   }
 
 
-  function connect(ws) { ws.ctx = { room: null, seat: null }; count('visits'); }
+  function connect(ws) { ws.ctx = { room: null, seat: null }; count('visits'); conns.add(ws); }
   function message(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 4096) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     try { handle(ws, m); } catch (e) { console.error('handler error', e); }
   }
   function close(ws) {
+    conns.delete(ws);
     dequeue(ws);
     if (ws.tour && ws.tour.stage === 'lobby') tourHandle(ws, { t: 'tleave' });
     if (ws.user && online.get(ws.user.id) === ws) online.delete(ws.user.id);
@@ -399,7 +400,22 @@ function createHub(Acc, opts) {
       if (!live && r.touched < limit) { clearTimers(r); rooms.delete(code); }
     }
   }
-  return { connect, message, close, sweep };
+  /* صورة لحظية للأدمن: مين أونلاين وبيعمل إيه (أسماء اللاعبين المسجّلين بس، والضيوف بيتعدّوا من غير أسماء) */
+  function snapshot() {
+    const people = [], inRoom = new Set();
+    let guests = 0;
+    conns.forEach((ws) => {
+      const r = ws.ctx && ws.ctx.room, seat = ws.ctx ? ws.ctx.seat : null;
+      const inq = queue.some((q) => q.ws === ws);
+      const state = r ? (r.seats[0] && r.seats[1] ? (r.tour ? 'tour' : 'playing') : 'waiting') : inq ? 'queue' : ws.tour ? 'tour-lobby' : 'idle';
+      if (!ws.user) { guests++; if (r) inRoom.add(ws); return; }
+      const opp = r && seat != null ? r.seats[1 - seat] : null;
+      people.push({ name: ws.user.username, avatar: ws.user.avatar || '', state: state, code: r ? r.code : '', vs: opp ? (opp.bot ? '🤖' : opp.name) : '' });
+    });
+    const active = [...rooms.values()].filter((r) => r.seats[0] && r.seats[1] && r.g && r.g.status === 'playing' && !r.bot).length;
+    return { connections: conns.size, guests: guests, loggedIn: people.length, people: people, activeRooms: active, queue: queue.length, tournaments: tours.size };
+  }
+  return { connect, message, close, sweep, snapshot };
 }
 
 module.exports = { createHub };

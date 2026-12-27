@@ -9,43 +9,72 @@
 :root{--bg:#f4f1ea;--panel:#fff;--ink:#241f2a;--mut:#7a7384;--line:#e2dccf;--a:#1d6b4a;--b:#3f7fd6;--c:#c6283b}
 @media (prefers-color-scheme:dark){:root{--bg:#14121a;--panel:#1e1b27;--ink:#f1ecf7;--mut:#9a93a8;--line:#322d40}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:16px}
-main{max-width:720px;margin:0 auto}h1{font-size:20px;margin:4px 0 14px}
+main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:4px 0 14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.card b{display:block;font-size:26px}.card span{color:var(--mut);font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;overflow-x:auto}
 .row{display:grid;grid-template-columns:76px 1fr 90px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
 .bar{height:10px;border-radius:99px;background:var(--b);min-width:2px}.num{color:var(--mut);text-align:left;direction:ltr}
 small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-</style>
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-inline-end:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg)}.tag.playing,.tag.tour{background:#1d6b4a;color:#fff}.tag.waiting,.tag.queue{background:#e2a42b;color:#222}.gate{text-align:center;padding:30px 10px}h2{font-size:15px;margin:0 0 8px}</style>
 </head>
 <body>
 <main>
 <h1>📊 لوحة المتابعة</h1>
+<div id="gate" class="panel gate" hidden><p id="gmsg">سجّل دخول بحساب جوجل بتاعك عشان تشوف اللوحة.</p><button id="gbtn">دخول بجوجل</button><p><small>بعد الدخول هتتحوّل للّعبة، افتح /stats.html تاني.</small></p></div>
+<div id="dash" hidden>
+<h2><span class="live"></span>دلوقتي</h2>
+<div class="cards" id="live"></div>
+<div class="panel"><h2>اللاعبين المسجّلين الأونلاين</h2><div id="people"></div></div>
+<h2>اللاعبين (قاعدة البيانات)</h2>
+<div class="cards" id="db"></div>
+<div class="panel"><h2>أعلى 5 بالنقاط</h2><div id="top"></div></div>
+<h2>الاستخدام</h2>
 <div class="cards" id="cards"></div>
 <div class="panel"><b>الزيارات في اليوم</b><div id="visits"></div></div>
 <div class="panel"><b>الألعاب في اليوم</b><div id="games"></div></div>
 <p><button id="rf">تحديث</button> <small id="note"></small></p>
-<small>العدّادات مجهولة تمامًا (من غير أسماء) وبتتحفظ آخر 30 يوم. «زيارة» = اتصال جديد باللعبة، مش شخص مختلف بالضرورة. «بلاغات» بتتسجّل كعدد بس، وتفاصيلها في سجلات Cloudflare.</small>
+<small>بيتحدّث لوحده كل 10 ثواني. الضيوف بيتعدّوا من غير أسماء. «زيارة» = اتصال جديد باللعبة مش شخص مختلف بالضرورة. تفاصيل البلاغات في سجلات Cloudflare.</small>
+</div>
 </main>
+<script src="/account.js"></script>
 <script>
 (function(){
+var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function bars(box,days,key,color){
-  box.textContent='';var max=1;days.forEach(function(d){max=Math.max(max,d.v[key]||0)});
-  days.forEach(function(d){var r=el('div','row');r.appendChild(el('span',null,d.day.slice(5)));var w=el('div');var b=el('div','bar');b.style.width=((d.v[key]||0)/max*100)+'%';b.style.background=color;w.appendChild(b);r.appendChild(w);r.appendChild(el('span','num',String(d.v[key]||0)));box.appendChild(r)});
+function cards(box,list){box.textContent='';list.forEach(function(x){var d=el('div','card');d.appendChild(el('b',null,x[1]==null?'—':String(x[1])));d.appendChild(el('span',null,x[0]));box.appendChild(d)})}
+function bars(box,days,key,color){box.textContent='';var max=1;days.forEach(function(d){max=Math.max(max,d.v[key]||0)});days.forEach(function(d){var r=el('div','row');r.appendChild(el('span',null,d.day.slice(5)));var w=el('div');var b=el('div','bar');b.style.width=((d.v[key]||0)/max*100)+'%';b.style.background=color;w.appendChild(b);r.appendChild(w);r.appendChild(el('span','num',String(d.v[key]||0)));box.appendChild(r)})}
+var ST={idle:'في الرئيسية',queue:'بيدوّر على لاعب',waiting:'مستني صاحبه',playing:'بيلعب',tour:'في ماتش بطولة','tour-lobby':'في لوبي بطولة'};
+function table(rows,cols){var t=el('table');var h=el('tr');cols.forEach(function(c){h.appendChild(el('th',null,c))});t.appendChild(h);rows.forEach(function(r){var tr=el('tr');r.forEach(function(c){var td=el('td');if(c&&c.tag){td.appendChild(el('span','tag '+c.cls,c.tag))}else td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});return t}
+function show(gate,msg){$('gate').hidden=!gate;$('dash').hidden=gate;if(msg)$('gmsg').textContent=msg}
+function render(d){
+  var L=d.live;
+  cards($('live'),[['متصلين الآن',L.connections],['مسجّلين',L.loggedIn],['ضيوف',L.guests],['ماتشات شغّالة',L.activeRooms],['في الطابور',L.queue],['بطولات',L.tournaments]]);
+  var box=$('people');box.textContent='';
+  if(!L.people.length)box.appendChild(el('small',null,'مفيش لاعبين مسجّلين أونلاين دلوقتي'));
+  else box.appendChild(table(L.people.map(function(p){return[p.name,{tag:ST[p.state]||p.state,cls:p.state},p.vs||'—',p.code||'—']}),['الاسم','الحالة','بيلعب ضد','كود الغرفة']));
+  var D=d.db||{};
+  cards($('db'),[['إجمالي المسجّلين',D.players],['جدد آخر 24 ساعة',D.new24h],['جدد آخر 7 أيام',D.new7d],['إجمالي ألعاب المسجّلين',D.games]]);
+  var tb=$('top');tb.textContent='';
+  if(D.top&&D.top.length)tb.appendChild(table(D.top.map(function(x,i){return[String(i+1),x.name,String(x.points),String(x.wins),String(x.games)]}),['#','الاسم','النقاط','انتصارات','ألعاب']));else tb.appendChild(el('small',null,'لسه مفيش بيانات'));
+  var u=d.usage||{};var days=Object.keys(u).sort().reverse().slice(0,14).map(function(k){return{day:k,v:u[k]}});
+  var tot=function(k){return Object.keys(u).reduce(function(s,x){return s+(u[x][k]||0)},0)};
+  var today=u[new Date().toISOString().slice(0,10)]||{};
+  cards($('cards'),[['زيارات النهارده',today.visits||0],['ألعاب النهارده',today.games||0],['زيارات (30 يوم)',tot('visits')],['ألعاب (30 يوم)',tot('games')],['بلاغات (30 يوم)',tot('reports')],['منضمين للبطولات',tot('tournaments_joined')]]);
+  bars($('visits'),days,'visits','#3f7fd6');bars($('games'),days,'games','#1d6b4a');
+  $('note').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
 }
-function load(){
-  fetch('/api/usage',{cache:'no-store'}).then(function(r){return r.json()}).then(function(u){
-    var days=Object.keys(u).sort().reverse().slice(0,14).map(function(k){return{day:k,v:u[k]}});
-    var tot=function(k){return Object.keys(u).reduce(function(s,d){return s+(u[d][k]||0)},0)};
-    var today=u[new Date().toISOString().slice(0,10)]||{};
-    var c=document.getElementById('cards');c.textContent='';
-    [['زيارات النهارده',today.visits||0],['ألعاب النهارده',today.games||0],['إجمالي الزيارات (30 يوم)',tot('visits')],['إجمالي الألعاب (30 يوم)',tot('games')],['بلاغات (30 يوم)',tot('reports')],['منضمين للبطولات',tot('tournaments_joined')]].forEach(function(x){var d=el('div','card');d.appendChild(el('b',null,String(x[1])));d.appendChild(el('span',null,x[0]));c.appendChild(d)});
-    bars(document.getElementById('visits'),days,'visits','#3f7fd6');bars(document.getElementById('games'),days,'games','#1d6b4a');
-    document.getElementById('note').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
-  }).catch(function(){document.getElementById('note').textContent='مقدرتش أجيب الأرقام، جرّب تاني'});
+async function load(){
+  try{
+    var t=await window.BasraAccount.token();if(!t){show(true);return}
+    var r=await fetch('/api/admin',{cache:'no-store',headers:{authorization:'Bearer '+t}});
+    if(r.status===403){show(true,'الحساب ده مش مسموح له يشوف اللوحة.');return}
+    if(!r.ok)throw 0;show(false);render(await r.json());
+  }catch(e){$('note').textContent='مقدرتش أجيب الأرقام، هحاول تاني'}
 }
-document.getElementById('rf').onclick=load;load();
+$('gbtn').onclick=function(){window.BasraAccount.signInGoogle()};
+$('rf').onclick=load;
+window.BasraAccount.init().then(function(){load();setInterval(function(){if(!document.hidden&&!$('dash').hidden)load()},10000)});
 })();
 </script>
 </body>

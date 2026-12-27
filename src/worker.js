@@ -4,6 +4,7 @@ import { createAccounts } from '../accounts.js';
 import { createHub } from '../hub.js';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
 
+const ADMIN_EMAIL = 'zomarsamy@gmail.com';
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /* كل الغرف واللاعبين في Durable Object واحد، لأن الطابور والدعوات محتاجة حالة مشتركة */
@@ -12,7 +13,8 @@ export class Hub extends DurableObject {
     super(ctx, env);
     this.usage = {};
     ctx.blockConcurrencyWhile(async () => { this.usage = (await ctx.storage.get('usage')) || {}; });
-    this.hub = createHub(createAccounts(env), {
+    this.acc = createAccounts(env);
+    this.hub = createHub(this.acc, {
       count: (k) => this.count(k),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
@@ -28,6 +30,7 @@ export class Hub extends DurableObject {
     clearTimeout(this.saveT); this.saveT = setTimeout(() => this.ctx.storage.put('usage', this.usage), 5000);
   }
   getUsage() { return this.usage; }
+  async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), at: Date.now() }; }
 
   /* مفاتيح الإشعارات (VAPID) بتتولّد أول مرة وبتتخزن جوه الـ Durable Object، من غير أي إعداد يدوي */
   async vapid() {
@@ -74,7 +77,16 @@ export default {
     }
     if (pathname === '/config.json') { let push = ''; try { push = await env.HUB.get(env.HUB.idFromName('main')).getPublicKey(); } catch (e) { /* تجاهل */ } return Response.json(Object.assign({ push }, createAccounts(env).config), { headers: { 'cache-control': 'no-cache' } }); }
     if (pathname === '/api/diag') return Response.json(await createAccounts(env).diag(), { headers: { 'cache-control': 'no-store' } });
-    if (pathname === '/api/usage') return Response.json(await env.HUB.get(env.HUB.idFromName('main')).getUsage(), { headers: { 'cache-control': 'no-store' } });
+    if (pathname === '/api/admin') {
+      /* لوحة الأدمن: بتتحقق من حساب جوجل المسجّل (التوكن بيتفحص عند Supabase) وإن الإيميل هو إيميل صاحب اللعبة */
+      const cfg = createAccounts(env).config;
+      const auth = request.headers.get('authorization') || '';
+      if (!auth.startsWith('Bearer ') || !cfg.url) return new Response('forbidden', { status: 403 });
+      let u = null;
+      try { const r = await fetch(cfg.url + '/auth/v1/user', { headers: { apikey: cfg.key, authorization: auth } }); if (r.ok) u = await r.json(); } catch (e) { /* تجاهل */ }
+      if (!u || !u.email || u.email.toLowerCase() !== ADMIN_EMAIL || !u.email_confirmed_at) return new Response('forbidden', { status: 403 });
+      return Response.json(await env.HUB.get(env.HUB.idFromName('main')).adminView(), { headers: { 'cache-control': 'no-store' } });
+    }
     if (pathname === '/healthz') return new Response('ok', { headers: { 'cache-control': 'no-store' } });
     return env.ASSETS.fetch(request);
   }

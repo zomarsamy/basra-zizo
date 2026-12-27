@@ -70,6 +70,28 @@ async function addPoints(uid, delta) {
   } catch (e) { return null; }
 }
 
+/* أرقام للأدمن: عدد اللاعبين المسجّلين والجدد وأعلى الترتيب (أسماء مستعارة بس، من غير إيميلات) */
+async function adminStats() {
+  if (!SECRET) return null;
+  const h = svcHeaders();
+  const cnt = async (q) => { try { const r = await call('/rest/v1/profiles?select=id' + q, { headers: Object.assign({ prefer: 'count=exact', range: '0-0' }, h) }); const m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : null; } catch (e) { return null; } };
+  const day = 86400000, since = (d) => '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - d * day).toISOString());
+  const out = { players: await cnt(''), new24h: await cnt(since(1)), new7d: await cnt(since(7)), games: null, top: [] };
+  try {
+    const r = await call('/rest/v1/stats?select=games,points,wins,user_id&order=points.desc&limit=5', { headers: h });
+    if (r.ok) {
+      const rows = await r.json();
+      const ids = rows.map((x) => x.user_id).join(',');
+      const pr = ids ? await call('/rest/v1/profiles?select=id,username&id=in.(' + ids + ')', { headers: h }) : null;
+      const names = {}; if (pr && pr.ok) (await pr.json()).forEach((p) => { names[p.id] = p.username; });
+      out.top = rows.map((x) => ({ name: names[x.user_id] || '—', points: x.points || 0, wins: x.wins || 0, games: x.games || 0 }));
+    }
+    const g = await call('/rest/v1/stats?select=games', { headers: h });
+    if (g.ok) out.games = (await g.json()).reduce((t, x) => t + (x.games || 0), 0);
+  } catch (e) { /* تجاهل */ }
+  return out;
+}
+
 /* فحص جاهزية قاعدة البيانات (بيرجّع true/false بس، من غير أي بيانات أو أسرار) */
 async function diag() {
   const out = { secretSet: !!SECRET, serviceKeyWorks: false, profilesAvatar: false, profilesHideBoard: false, statsPoints: false, topPlayersRpc: false };
@@ -89,7 +111,7 @@ async function diag() {
   return out;
 }
 
-return { verify, recordResult, addPoints, diag, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+return { verify, recordResult, addPoints, diag, adminStats, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
 }
 
 module.exports = { createAccounts };
