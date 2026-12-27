@@ -120,6 +120,27 @@
   }
 
   // تلميح: أفضل كارت ينزل، والكروت اللي تتاخد من الأرض
+  // مستوى الكمبيوتر: easy بيغلط كتير، normal زي المساعد، hard بيختار كارت الرمي اللي أقل خطر
+  function botFor(floor, hand, level) {
+    var h = hintFor(floor, hand);
+    if (level === 'easy') {
+      if (Math.random() < 0.45) { var c = hand[Math.floor(Math.random() * hand.length)]; if (c !== JOKER || hand.length === 1) return { card: c, take: [], capture: false }; }
+      return h;
+    }
+    if (level === 'hard' && !h.capture) {
+      var bestC = null, bestR = 1e9;
+      hand.forEach(function (c) {
+        if (c === JOKER) return;
+        var f2 = floor.concat([c]), risk = 0;
+        for (var r = 0; r < 13; r++) if (bestCapture(f2, r).length) risk++;
+        risk = risk + VAL(c);
+        if (risk < bestR) { bestR = risk; bestC = c; }
+      });
+      if (bestC != null) return { card: bestC, take: [], capture: false };
+    }
+    return h;
+  }
+
   function hintFor(floor, hand) {
     var best = null;
     hand.forEach(function (c) {
@@ -206,6 +227,6 @@
 
   return {
     JOKER: JOKER, rankOf: rankOf, suitOf: suitOf, VAL: VAL, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
-    bestCapture: bestCapture, hintFor: hintFor, freshGame: freshGame, scoresOf: scoresOf, applyPlay: applyPlay
+    bestCapture: bestCapture, hintFor: hintFor, botFor: botFor, freshGame: freshGame, scoresOf: scoresOf, applyPlay: applyPlay
   };
 });

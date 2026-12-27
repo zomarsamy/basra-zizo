@@ -43,6 +43,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    lvl: 'مستوى الكمبيوتر', lvE: 'سهل', lvN: 'عادي', lvH: 'صعب',
     tourBtn: '🏆 بطولة', tourT: 'بطولة 4 لاعبين', tourNew: 'اعمل بطولة جديدة', tourJoin: 'ادخل بالكود', tourInfo: 'أربع لاعبين: نصف نهائي ثم نهائي، كل ماتش لحد 50 نقطة.', tourWait: 'مستنيين لاعبين ({n}/4) · الكود:', tourShare: 'ابعت الكود لأصحابك', tourSemi: 'نصف النهائي', tourFinal: 'النهائي', tourChamp: '🏆 البطل: {n}', tourPlay: 'ماتشك شغال دلوقتي', tourNextF: 'النهائي بيبدأ كمان لحظات…', tourOut: 'خرجت من البطولة، تقدر تتفرج على الجدول', tourBracket: 'الجدول', tourWin: 'كسبت! استنى الماتش الجاي', tourBack: '🏆 الجدول',
     reportBtn: '🚩 إبلاغ عن اللاعب', blockBtn: '🚫 حظر اللاعب', blockAsk: 'تحظر اللاعب ده؟ مش هيوصلك منه شات ولا إيموجي ولا دعوات.', reportedOk: 'وصلنا البلاغ، شكرًا', blockedOk: 'اتحظر اللاعب', blockNeedAcct: 'الحظر متاح بس للاعبين المسجّلين',
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
@@ -97,6 +98,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    lvl: 'Computer level', lvE: 'Easy', lvN: 'Normal', lvH: 'Hard',
     tourBtn: '🏆 Tournament', tourT: '4-player tournament', tourNew: 'Create a tournament', tourJoin: 'Join by code', tourInfo: 'Four players: semi-finals then a final, each match to 50 points.', tourWait: 'Waiting for players ({n}/4) · Code:', tourShare: 'Send the code to your friends', tourSemi: 'Semi-final', tourFinal: 'Final', tourChamp: '🏆 Champion: {n}', tourPlay: 'Your match is on now', tourNextF: 'The final starts in a moment…', tourOut: 'You are out, you can still watch the bracket', tourBracket: 'Bracket', tourWin: 'You won! Wait for the next match', tourBack: '🏆 Bracket',
     reportBtn: '🚩 Report player', blockBtn: '🚫 Block player', blockAsk: 'Block this player? You will no longer get their chat, reactions or invites.', reportedOk: 'Report received, thanks', blockedOk: 'Player blocked', blockNeedAcct: 'Blocking is only for signed-in players',
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
@@ -144,7 +146,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
 };
 let settings = Object.assign(
-  { sound: true, vibrate: true, theme: 'auto', table: 'green', cards: 'normal', hint: false, celebrate: true, lang: null },
+  { sound: true, vibrate: true, theme: 'auto', table: 'green', cards: 'normal', lvl: 'normal', hint: false, celebrate: true, lang: null },
   store.get('settings', {})
 );
 // العربي هو الافتراضي دايمًا، ومتتغيرش غير لو اللاعب اختار بنفسه
@@ -373,7 +375,7 @@ const Local = {
     clearTimeout(this.timer);
     if (this.g && this.g.status === 'playing' && this.g.turn === 1) {
       this.timer = setTimeout(() => {
-        const h = G.hintFor(this.g.floor, this.g.hands[1]); this.play(1, h.card, h.take);
+        const h = G.botFor(this.g.floor, this.g.hands[1], settings.lvl); this.play(1, h.card, h.take);
       }, 1000 + rnd(700));
     }
   },
@@ -720,6 +722,7 @@ function settingsModal() {
   openModal('settings', '<h2>' + t('settings') + '</h2>' +
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
+    setRow(t('lvl'), sel2('lvl', [['easy', t('lvE')], ['normal', t('lvN')], ['hard', t('lvH')]])) +
     setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')], ['royal', t('tRoyal')], ['rose', t('tRose')], ['night', t('tNight')]])) +
     setRow(t('cardSize'), sel2('cards', [['normal', t('csNormal')], ['big', t('csBig')]])) +
     setRow(t('hintOn'), sw('hint')) + setRow(t('celebrate'), sw('celebrate')) +
