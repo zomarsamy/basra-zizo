@@ -39,7 +39,7 @@ function createHub(Acc, opts) {
       turn: g ? g.turn : 0, floor: g ? g.floor : [], hand: g ? g.hands[seat] : [],
       oppCount: g ? g.hands[o].length : 0, deck: g ? g.deck.length : 0,
       capt: g ? g.capt : [0, 0], basra: g ? g.basra : [0, 0], total: g ? g.total : [0, 0],
-      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver, rematch: room.rematch || [false, false],
+      last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver, tour: !!room.tour, rematch: room.rematch || [false, false],
       auto: !!(g && g.status === 'done' && room.target > 0 && !room.matchOver)
     };
     if (g && g.status === 'done') v.scores = G.scoresOf(g);
@@ -88,7 +88,7 @@ function createHub(Acc, opts) {
       const t = next.total;
       room.matchOver = Math.max(t[0], t[1]) >= room.target && t[0] !== t[1];
     }
-    if (next.status === 'done') { recordGame(room, next); awardMatch(room, next); }
+    if (next.status === 'done') { recordGame(room, next); awardMatch(room, next); if (room.tour && room.matchOver) tourMatchEnd(room, next); }
     afterMove(room);
     if (next.status === 'done' && room.target > 0 && !room.matchOver) {
       /* الهدف لسه ما اتحققش: الجولة الجاية تبدأ لوحدها، ورق الأرض زي ما هو */
@@ -129,6 +129,70 @@ function createHub(Acc, opts) {
     if (e.n >= 10 || now - e.last < 20000) return;
     e.n++; e.last = now; cpuLog.set(ws.user.id, e);
     Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
+  }
+  /* ---------- بطولة 4 لاعبين: نصف نهائي (1×2 و 3×4) ثم نهائي، كل ماتش لحد 50 نقطة ---------- */
+  const tours = new Map(), TOUR_TARGET = 50;
+  const tpub = (T, idx) => ({
+    t: 'tstate', code: T.code, stage: T.stage, you: idx, champ: T.champ,
+    players: T.players.map((p) => ({ name: p.name, avatar: p.avatar || '' })),
+    semis: T.semis.map((s) => ({ a: s.a, b: s.b, w: s.w })), final: T.final ? { a: T.final.a, b: T.final.b, w: T.final.w } : null
+  });
+  function tourPush(T) { T.players.forEach((p, i) => { if (p.ws) send(p.ws, tpub(T, i)); }); }
+  function tourRoom(T, a, b, key) {
+    const mk = (i) => { const p = T.players[i]; return { token: p.token, name: p.name, uid: p.uid, avatar: p.avatar || '', ws: null }; };
+    const r = {
+      code: newCode(), seats: [mk(a), mk(b)], g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS, target: TOUR_TARGET, bot: false, matchOver: false,
+      touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null, tour: { T, key, idx: [a, b] }
+    };
+    rooms.set(r.code, r);
+    [a, b].forEach((pi, seat) => { const ws = T.players[pi].ws; if (ws && ws.readyState === 1) attach(ws, r, seat); });
+    startGame(r);
+    return r;
+  }
+  function tourStart(T) {
+    T.stage = 'semi';
+    T.semis = [{ a: 0, b: 1, w: null }, { a: 2, b: 3, w: null }];
+    T.semis.forEach((s, i) => tourRoom(T, s.a, s.b, 's' + i));
+    tourPush(T);
+  }
+  function tourMatchEnd(room, g) {
+    const { T, key, idx } = room.tour;
+    const w = idx[g.total[0] > g.total[1] ? 0 : 1];
+    if (key === 'f') { T.final.w = w; T.champ = w; T.stage = 'done'; setTimeout(() => tours.delete(T.code), 3600 * 1000); tourPush(T); return; }
+    T.semis[+key[1]].w = w;
+    if (T.semis.every((s) => s.w != null)) {
+      T.stage = 'final'; T.final = { a: T.semis[0].w, b: T.semis[1].w, w: null };
+      setTimeout(() => { if (T.stage === 'final') tourRoom(T, T.final.a, T.final.b, 'f'); }, 6000);
+    }
+    tourPush(T);
+  }
+  function tourPlayer(ws, m) {
+    if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return null;
+    return { ws, token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '' };
+  }
+  function tourHandle(ws, m) {
+    if (m.t === 'tcreate') {
+      if (tours.size > 300) { send(ws, { t: 'err', code: 'busy' }); return; }
+      const p = tourPlayer(ws, m); if (!p) return;
+      const T = { code: newCode(), players: [p], stage: 'lobby', semis: [], final: null, champ: null };
+      tours.set(T.code, T); ws.tour = T; tourPush(T); return;
+    }
+    if (m.t === 'tjoin') {
+      const T = tours.get(String(m.code || '').toUpperCase().trim());
+      if (!T) { send(ws, { t: 'err', code: 'notfound' }); return; }
+      const p = tourPlayer(ws, m); if (!p) return;
+      const i = T.players.findIndex((x) => x.token === p.token);
+      if (i >= 0) { T.players[i].ws = ws; ws.tour = T; tourPush(T); return; }
+      if (T.stage !== 'lobby' || T.players.length >= 4) { send(ws, { t: 'err', code: 'full' }); return; }
+      T.players.push(p); ws.tour = T; count('tournaments_joined');
+      if (T.players.length === 4) tourStart(T); else tourPush(T);
+      return;
+    }
+    if (m.t === 'tleave' && ws.tour) {
+      const T = ws.tour; ws.tour = null;
+      if (T.stage === 'lobby') { T.players = T.players.filter((p) => p.ws !== ws); if (!T.players.length) tours.delete(T.code); else tourPush(T); }
+      return;
+    }
   }
   /* الحظر: كل سوكيت بيحتفظ بقايمة معرّفات اللي حظرهم، ومش بيوصله منهم شات ولا إيموجي ولا دعوات */
   const blockedBy = (ws, seatObj) => !!(ws && ws.blocked && seatObj && seatObj.uid && ws.blocked.has(seatObj.uid));
@@ -197,6 +261,7 @@ function createHub(Acc, opts) {
       });
       return;
     }
+    if (m.t === 'tcreate' || m.t === 'tjoin' || m.t === 'tleave') { tourHandle(ws, m); return; }
     if (m.t === 'blocklist') { ws.blocked = new Set((Array.isArray(m.ids) ? m.ids : []).filter((x) => typeof x === 'string' && x.length < 64).slice(0, 200)); return; }
     if ((m.t === 'block' || m.t === 'report') && ws.ctx.room) {
       const room = ws.ctx.room, o = room.seats[1 - ws.ctx.seat];
@@ -275,6 +340,7 @@ function createHub(Acc, opts) {
 
     if (m.t === 'play') { doPlay(room, seat, m.card, m.sel); return; }
     if (m.t === 'newgame') {
+      if (room.tour) return;
       if (!room.g || room.g.status !== 'done') return;
       const oth = room.seats[1 - seat];
       if (oth && !oth.bot) { /* العب تاني بموافقة الاتنين */
@@ -307,6 +373,7 @@ function createHub(Acc, opts) {
   }
   function close(ws) {
     dequeue(ws);
+    if (ws.tour && ws.tour.stage === 'lobby') tourHandle(ws, { t: 'tleave' });
     if (ws.user && online.get(ws.user.id) === ws) online.delete(ws.user.id);
     const { room, seat } = ws.ctx || {};
     if (room && seat != null && room.seats[seat] && room.seats[seat].ws === ws) {

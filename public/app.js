@@ -43,6 +43,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    tourBtn: '🏆 بطولة', tourT: 'بطولة 4 لاعبين', tourNew: 'اعمل بطولة جديدة', tourJoin: 'ادخل بالكود', tourInfo: 'أربع لاعبين: نصف نهائي ثم نهائي، كل ماتش لحد 50 نقطة.', tourWait: 'مستنيين لاعبين ({n}/4) · الكود:', tourShare: 'ابعت الكود لأصحابك', tourSemi: 'نصف النهائي', tourFinal: 'النهائي', tourChamp: '🏆 البطل: {n}', tourPlay: 'ماتشك شغال دلوقتي', tourNextF: 'النهائي بيبدأ كمان لحظات…', tourOut: 'خرجت من البطولة، تقدر تتفرج على الجدول', tourBracket: 'الجدول', tourWin: 'كسبت! استنى الماتش الجاي', tourBack: '🏆 الجدول',
     reportBtn: '🚩 إبلاغ عن اللاعب', blockBtn: '🚫 حظر اللاعب', blockAsk: 'تحظر اللاعب ده؟ مش هيوصلك منه شات ولا إيموجي ولا دعوات.', reportedOk: 'وصلنا البلاغ، شكرًا', blockedOk: 'اتحظر اللاعب', blockNeedAcct: 'الحظر متاح بس للاعبين المسجّلين',
     a3: 'سلسلة خمسة', a3d: 'خمس انتصارات ورا بعض', a4: 'غلبت الكمبيوتر', a4d: 'اكسب لعبة ضد الكمبيوتر', unlocked: 'إنجاز جديد: {n}',
     chatT: 'الدردشة', chatPh: 'اكتب رسالة…', send: 'ابعت', rulesT: 'قواعد اللعبة', menu: 'القايمة', mute: 'كتم', leaveQ: 'تخرج من اللعبة؟',
@@ -96,6 +97,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    tourBtn: '🏆 Tournament', tourT: '4-player tournament', tourNew: 'Create a tournament', tourJoin: 'Join by code', tourInfo: 'Four players: semi-finals then a final, each match to 50 points.', tourWait: 'Waiting for players ({n}/4) · Code:', tourShare: 'Send the code to your friends', tourSemi: 'Semi-final', tourFinal: 'Final', tourChamp: '🏆 Champion: {n}', tourPlay: 'Your match is on now', tourNextF: 'The final starts in a moment…', tourOut: 'You are out, you can still watch the bracket', tourBracket: 'Bracket', tourWin: 'You won! Wait for the next match', tourBack: '🏆 Bracket',
     reportBtn: '🚩 Report player', blockBtn: '🚫 Block player', blockAsk: 'Block this player? You will no longer get their chat, reactions or invites.', reportedOk: 'Report received, thanks', blockedOk: 'Player blocked', blockNeedAcct: 'Blocking is only for signed-in players',
     a3: 'Streak of five', a3d: 'Win five games in a row', a4: 'Beat the computer', a4d: 'Win a game against the computer', unlocked: 'Achievement unlocked: {n}',
     chatT: 'Chat', chatPh: 'Type a message…', send: 'Send', rulesT: 'Game rules', menu: 'Menu', mute: 'Mute', leaveQ: 'Leave the game?',
@@ -287,6 +289,7 @@ function flushReady() {
   if (wsReady || !wsOpen) return;
   wsReady = true;
   wsQueue.splice(0).forEach((m) => ws.send(m));
+  const ts = store.get('tourSess', null); if (ts) ws.send(JSON.stringify({ t: 'tjoin', code: ts.code, token: token, name: tourName() }));
   const sess = store.get('session', null);
   if (sess && mode === 'online' && !pending && !S) ws.send(JSON.stringify({ t: 'join', code: sess.code, token: token, name: playerName }));
 }
@@ -297,7 +300,7 @@ function netSend(m) {
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
-  if (m.t === 'state') { pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
+  if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
   else if (m.t === 'err') {
     pending = null;
     if (m.code === 'notfound') store.set('session', null);
@@ -311,6 +314,7 @@ function onServer(m) {
     if (!S) render();
   }
   else if (m.t === 'authed' || m.t === 'autherr') { flushReady(); const bl = store.get('blocked', []); if (bl.length) netSend({ t: 'blocklist', ids: bl }); }
+  else if (m.t === 'tstate') onTour(m);
   else if (m.t === 'reported') toast(t('reportedOk'));
   else if (m.t === 'blockerr') toast(t('blockNeedAcct'));
   else if (m.t === 'blocked') { const bl = store.get('blocked', []); if (!bl.includes(m.uid)) { bl.push(m.uid); store.set('blocked', bl.slice(-200)); } toast(t('blockedOk')); }
@@ -529,8 +533,8 @@ function homeHTML() {
     '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
-    '<button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button></nav>' +
-    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · ' + t('free') + '</p></footer></main>';
+    '<button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="tour">' + t('tourBtn') + '</button></nav>' +
+    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · ' + t('free') + '</p></footer></main>';
 }
 let pendingCode = '';
 try { const q = new URLSearchParams(location.search).get('r'); if (q) pendingCode = q.toUpperCase().slice(0, 4); } catch (e) { /* تجاهل */ }
@@ -562,7 +566,7 @@ function resultHTML(s) {
     '<tr class="total"><td>' + t('rScore') + '</td><td>' + sc[v] + '</td><td>' + sc[o] + '</td></tr>' +
     '<tr><td>' + t('rTotal') + '</td><td>' + s.total[v] + '</td><td>' + s.total[o] + '</td></tr></tbody></table>' +
     (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') +
-    '<div class="actions"><button class="btn primary" data-act="newgame"' + (mode === 'online' && s.rematch && s.rematch[v] ? ' disabled' : '') + '>' + (mode === 'online' && s.rematch && s.rematch[v] ? t('rematchWait') : mode === 'online' && s.rematch && s.rematch[o] ? t('rematchAccept', { who: esc(nameOf(o)) }) : s.matchOver ? t('newMatch') : t('newGame')) + '</button></div></div>';
+    '<div class="actions">' + (s.tour ? '<button class="btn primary" data-act="tourview">' + t('tourBack') + '</button>' : '<button class="btn primary" data-act="newgame"' + (mode === 'online' && s.rematch && s.rematch[v] ? ' disabled' : '') + '>' + (mode === 'online' && s.rematch && s.rematch[v] ? t('rematchWait') : mode === 'online' && s.rematch && s.rematch[o] ? t('rematchAccept', { who: esc(nameOf(o)) }) : s.matchOver ? t('newMatch') : t('newGame')) + '</button>') + '</div></div>';
 }
 function inviteLink() { return location.origin + '/?r=' + S.code; }
 
@@ -813,6 +817,33 @@ function statsModal() {
     e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
   }, () => {});
 }
+/* ---------- بطولة ---------- */
+let tour = null;
+function tourName() { return window.BasraAccount && window.BasraAccount.user ? window.BasraAccount.user.username : (playerName || store.get('name', '') || guestName()); }
+function tourModal() {
+  const T = tour;
+  if (!T) {
+    openModal('tour', '<h2>' + t('tourT') + '</h2><p class="sub">' + t('tourInfo') + '</p><button class="btn primary block" data-act="tcreate">' + t('tourNew') + '</button>' +
+      '<div class="joinrow"><input type="text" id="tcd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off"><button class="btn" data-act="tjoin">' + t('tourJoin') + '</button></div>' + closeBtn());
+    return;
+  }
+  const nm = (i) => (i == null ? '—' : esc(T.players[i] ? T.players[i].name : '—') + (i === T.you ? ' ⭐' : ''));
+  const row = (lab, m) => '<div class="trow"><small>' + lab + '</small><span class="' + (m.w === m.a ? 'w' : m.w != null ? 'l' : '') + '">' + nm(m.a) + '</span><i>×</i><span class="' + (m.w === m.b ? 'w' : m.w != null ? 'l' : '') + '">' + nm(m.b) + '</span></div>';
+  let body;
+  if (T.stage === 'lobby') body = '<p class="sub">' + t('tourWait', { n: T.players.length }) + '</p><div class="tcode">' + T.code + '</div><p class="sub">' + t('tourShare') + '</p><div class="plist">' + T.players.map((p) => '<span>' + esc(p.name) + '</span>').join('') + '</div>';
+  else {
+    body = '<div class="bracket">' + T.semis.map((m, i) => row(t('tourSemi') + ' ' + (i + 1), m)).join('') + (T.final ? row(t('tourFinal'), T.final) : '<div class="trow"><small>' + t('tourFinal') + '</small><span>—</span><i>×</i><span>—</span></div>') + '</div>' +
+      (T.stage === 'done' ? '<p class="champ">' + t('tourChamp', { n: nm(T.champ) }) + '</p>' : T.stage === 'final' && !(T.final && T.final.w != null) ? '<p class="sub">' + t('tourNextF') + '</p>' : '');
+  }
+  openModal('tour', '<h2>' + t('tourT') + '</h2>' + body + '<button class="btn" data-act="tleave">' + t('leave') + '</button>' + closeBtn());
+}
+function onTour(m) {
+  const prev = tour; tour = m;
+  store.set('tourSess', m.stage === 'done' ? null : { code: m.code });
+  const open = $('#modal') && !$('#modal').hidden && $('#modal').dataset.kind === 'tour';
+  if (!S || open) { if (!S || open) tourModal(); }
+  else if (!prev || prev.stage !== m.stage) toast(t('tourBracket') + ': ' + (m.stage === 'final' ? t('tourFinal') : m.stage === 'done' ? t('tourChamp', { n: (m.players[m.champ] || {}).name || '' }) : t('tourSemi')));
+}
 function installModal() {
   openModal('install', '<h2>' + t('installTitle') + '</h2>' + (deferredInstall ? '<button class="btn primary" data-act="doinstall">' + t('installBtn') + '</button>' : '') +
     '<ul><li>' + t('installAndroid') + '</li><li>' + t('installIos') + '</li><li>' + t('installDesk') + '</li></ul>' + closeBtn());
@@ -968,6 +999,11 @@ document.addEventListener('click', (e) => {
     }
     case 'report': send({ t: 'report', reason: 'chat' }); break;
     case 'block': if (confirm(t('blockAsk'))) send({ t: 'block' }); break;
+    case 'tour': tourModal(); break;
+    case 'tcreate': { const n = readName(); netSend({ t: 'tcreate', token: token, name: n }); break; }
+    case 'tjoin': { const c = ($('#tcd') || {}).value; if (c) { const n = readName(); netSend({ t: 'tjoin', code: c.trim().toUpperCase(), token: token, name: n }); } break; }
+    case 'tleave': netSend({ t: 'tleave' }); tour = null; store.set('tourSess', null); closeModal(); break;
+    case 'tourview': tourModal(); break;
     case 'tutoskip': store.set('tuto', true); coach(); break;
     case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; render(); } } break;
