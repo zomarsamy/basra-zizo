@@ -43,6 +43,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', timerOn: '30 ثانية', timerOff: 'بدون وقت', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
     cpuResumeT: 'عندك لعبة ضد الكمبيوتر لسه ماخلصتش',
     vol: 'مستوى الصوت', volL: 'واطي', volM: 'متوسط', volH: 'عالي',
     notifyFriend: '🔔 ادعيه بإشعار', pushT: 'إشعارات الدعوات', pushOn: 'فعّل الإشعارات', pushDone: 'الإشعارات شغّالة ✅', pushDenied: 'الإشعارات مرفوضة من إعدادات المتصفح', pushNeedLogin: 'سجّل دخول الأول', pushNo: 'المتصفح ده مش بيدعم الإشعارات (على الآيفون ثبّت اللعبة على الشاشة الرئيسية الأول)',
@@ -61,7 +62,7 @@ const I18N = {
     add: 'إضافة', accept: 'قبول', decline: 'رفض', remove: 'حذف', invite2: 'ادعُه', requests: 'طلبات الصداقة', noFriends: 'لسه مفيش أصحاب. ضيف حد باسمه.', invitedYou: '{n} دعاك للعب', joinNow: 'ادخل',
     online: 'أونلاين', offline: 'أوفلاين', hello: 'أهلاً {n}', accountHint: 'سجّل حساب عشان تتحفظ إحصائياتك وتضيف أصحابك. اللعب بالكود شغال من غير حساب.', onlineStats: 'إحصائياتك على الحساب',
     e_exists: 'الإيميل ده متسجل قبل كده', e_badlogin: 'الإيميل أو الباسورد غلط', e_weakpw: 'الباسورد ضعيف، اكتب 6 حروف على الأقل', e_bademail: 'الإيميل مش صحيح', e_rate: 'محاولات كتير، جرّب بعد شوية',
-    e_generic: 'حصلت مشكلة، جرّب تاني', e_badname: 'الاسم لازم يكون من 3 لـ14 حرف أو رقم أو _', e_nametaken: 'الاسم ده مأخوذ، اختار غيره', e_confirm: 'اتبعتلك رسالة تأكيد على الإيميل، أكدها وبعدين سجّل دخول',
+    e_generic: 'حصلت مشكلة، جرّب تاني', e_badname: 'الاسم لازم يكون من حرفين لـ24 حرف', e_nametaken: 'الاسم ده مأخوذ، اختار غيره', e_confirm: 'اتبعتلك رسالة تأكيد على الإيميل، أكدها وبعدين سجّل دخول',
     e_nouser: 'مفيش لاعب بالاسم ده', e_self: 'ده اسمك إنت', e_dupe: 'الطلب ده موجود بالفعل', requestSent: 'اتبعت طلب الصداقة', needAcct: 'سجّل دخول الأول', loading: 'بنحمّل…', noInvite: 'ادخل غرفة الأول وبعدين ادعُ صاحبك'
   },
   en: {
@@ -101,6 +102,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', timerOn: '30 seconds', timerOff: 'No timer', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
     cpuResumeT: 'You have an unfinished game vs the computer',
     vol: 'Volume', volL: 'Low', volM: 'Medium', volH: 'High',
     notifyFriend: '🔔 Invite by notification', pushT: 'Invite notifications', pushOn: 'Enable notifications', pushDone: 'Notifications are on ✅', pushDenied: 'Notifications are blocked in browser settings', pushNeedLogin: 'Sign in first', pushNo: 'This browser does not support notifications (on iPhone, add the game to the Home Screen first)',
@@ -119,7 +121,7 @@ const I18N = {
     add: 'Add', accept: 'Accept', decline: 'Decline', remove: 'Remove', invite2: 'Invite', requests: 'Friend requests', noFriends: 'No friends yet. Add someone by name.', invitedYou: '{n} invited you to play', joinNow: 'Join',
     online: 'Online', offline: 'Offline', hello: 'Hello {n}', accountHint: 'Create an account to save your stats and add friends. Playing with a room code works without one.', onlineStats: 'Your account stats',
     e_exists: 'This email is already registered', e_badlogin: 'Wrong email or password', e_weakpw: 'Weak password, use at least 6 characters', e_bademail: 'Invalid email', e_rate: 'Too many attempts, try again soon',
-    e_generic: 'Something went wrong, try again', e_badname: 'Name must be 3 to 14 letters, digits or _', e_nametaken: 'That name is taken, pick another', e_confirm: 'We sent a confirmation email. Confirm it, then sign in',
+    e_generic: 'Something went wrong, try again', e_badname: 'Name must be 2 to 24 characters', e_nametaken: 'That name is taken, pick another', e_confirm: 'We sent a confirmation email. Confirm it, then sign in',
     e_nouser: 'No player with that name', e_self: 'That is your own name', e_dupe: 'This request already exists', requestSent: 'Friend request sent', needAcct: 'Sign in first', loading: 'Loading…', noInvite: 'Join a room first, then invite your friend'
   }
 };
@@ -152,7 +154,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
 };
 let settings = Object.assign(
-  { sound: true, vol: 'mid', vibrate: true, theme: 'auto', table: 'green', cards: 'normal', lvl: 'normal', hint: false, celebrate: true, lang: null },
+  { sound: true, vol: 'mid', vibrate: true, theme: 'auto', table: 'green', cards: 'normal', lvl: 'normal', timerMode: '30', hint: false, celebrate: true, lang: null },
   store.get('settings', {})
 );
 // العربي هو الافتراضي دايمًا، ومتتغيرش غير لو اللاعب اختار بنفسه
@@ -330,11 +332,12 @@ function onServer(m) {
     toast((m.delta > 0 ? '⭐ +' : '⭐ ') + m.delta + ' ' + t('pts') + ' · ' + m.total);
     if (!S) render();
   }
-  else if (m.t === 'authed' || m.t === 'autherr') { flushReady(); const bl = store.get('blocked', []); if (bl.length) netSend({ t: 'blocklist', ids: bl }); }
+  else if (m.t === 'authed' || m.t === 'autherr') { flushReady(); const bl = Object.keys(store.get('blockedN', {})).concat(store.get('blocked', [])); if (bl.length) netSend({ t: 'blocklist', ids: Array.from(new Set(bl)) }); }
   else if (m.t === 'tstate') onTour(m);
   else if (m.t === 'reported') toast(t('reportedOk'));
   else if (m.t === 'blockerr') toast(t('blockNeedAcct'));
-  else if (m.t === 'blocked') { const bl = store.get('blocked', []); if (!bl.includes(m.uid)) { bl.push(m.uid); store.set('blocked', bl.slice(-200)); } toast(t('blockedOk')); }
+  else if (m.t === 'blocked') { const bn = store.get('blockedN', {}); bn[m.uid] = m.name || '—'; store.set('blockedN', bn); store.set('blocked', Object.keys(bn).slice(-200)); toast(t('blockedOk')); }
+  else if (m.t === 'banned') { toast(t('bannedMsg')); }
   else if (m.t === 'queued') { searching = true; openModal('queue', '<h2>' + t('searching') + '</h2><button class="btn" data-act="unqueue">' + t('cancel') + '</button>'); }
   else if (m.t === 'presence') { onlineIds = new Set(m.online); if ($('#modal').dataset.kind === 'friends') renderFriends(); }
   else if (m.t === 'invite') openModal('invite', '<h2>' + t('invitedYou', { n: esc(m.from) }) + '</h2><div class="actions"><button class="btn primary" data-act="acceptinvite" data-code="' + esc(m.code) + '">' + t('joinNow') + '</button><button class="btn" data-act="close">' + t('decline') + '</button></div>');
@@ -349,9 +352,9 @@ function onServer(m) {
 /* ---------- اللعب ضد الكمبيوتر (محلي، بدون إنترنت) ---------- */
 const CPU_CHAT = { ar: ['ماشي 😄', 'لعبة حلوة', 'ركز بقى 😅', 'هههه', 'دورك يا بطل', 'مش هسيبك تكسب بسهولة'], en: ['Okay 😄', 'Nice game', 'Focus now 😅', 'Haha', 'Your move', 'I won\'t make it easy'] };
 const Local = {
-  g: null, gameNo: 0, starter: 0, target: 0, names: ['', ''], matchOver: false, timer: null,
+  g: null, gameNo: 0, starter: 0, target: 0, names: ['', ''], matchOver: false, timer: null, auto: false,
   start(name, target) {
-    this.names = [name, t('cpu')]; this.target = target; this.gameNo = 0; this.starter = 0; this.matchOver = false; this.g = null;
+    this.names = [name, t('cpu')]; this.target = target; this.gameNo = 0; this.starter = 0; this.matchOver = false; this.g = null; this.auto = false;
     this.newGame();
   },
   newGame() {
@@ -368,7 +371,7 @@ const Local = {
     const v = {
       t: 'state', code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
       status: g.status, gameNo: this.gameNo, rev: g.rev, turn: g.turn, floor: g.floor, hand: g.hands[0], oppCount: g.hands[1].length,
-      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''],
+      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''], autos: [!!this.auto, false],
       auto: g.status === 'done' && this.target > 0 && !this.matchOver
     };
     if (g.status === 'done') v.scores = G.scoresOf(g);
@@ -399,9 +402,9 @@ const Local = {
   },
   schedule() {
     clearTimeout(this.timer);
-    if (this.g && this.g.status === 'playing' && this.g.turn === 1) {
+    if (this.g && this.g.status === 'playing' && (this.g.turn === 1 || this.auto)) {
       this.timer = setTimeout(() => {
-        const h = G.botFor(this.g.floor, this.g.hands[1], settings.lvl); this.play(1, h.card, h.take);
+        const sd = this.g.turn; const h = G.botFor(this.g.floor, this.g.hands[sd], sd === 1 ? settings.lvl : 'normal'); this.play(sd, h.card, h.take);
       }, 1000 + rnd(700));
     }
   },
@@ -426,7 +429,7 @@ function onState(ns) {
   if (inviteAfter && ns.status === 'waiting') { netSend({ t: 'invite', to: inviteAfter, code: ns.code }); toast(t('invSent')); inviteAfter = null; }
   const same = prev && prev.code === ns.code && prev.gameNo === ns.gameNo;
   deadlineAt = ns.remain ? Date.now() + ns.remain : 0;
-  const myTurn = ns.status === 'playing' && ns.turn === ns.you;
+  const myTurn = ns.status === 'playing' && ns.turn === ns.you && !ns.spec;
   if (!myTurn || !same || prev.rev !== ns.rev) { sel.clear(); armed = null; hintShow = null; }
   note = '';
   let cap = null;
@@ -436,6 +439,7 @@ function onState(ns) {
       if (ns.last.card === G.JOKER) { sfx('joker'); jokerFx(); } else if (ns.last.took.length) sfx(ns.last.basra ? 'basra' : 'take'); else sfx('drop');
       if (ns.last.basra && settings.celebrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
     }
+    if (ns.autos && prev.autos && ns.autos[ns.you] && !prev.autos[ns.you] && mode === 'online') toast(t('autoOn'));
     if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz([140, 70, 140]); if (document.hidden) document.title = '🔔 ' + t('yourTurn'); }
     if (ns.status === 'done' && prev.status !== 'done' && !ns.auto) finishGame(ns);
   }
@@ -552,13 +556,13 @@ function homeHTML() {
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel">' + resumeCard() + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="14" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
+    '<section class="panel">' + resumeCard() + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
     '<p class="sub timernote">' + t('timerNote') + '</p>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
-    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button></div>' +
+    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button></div>' +
     '<button class="btn block" data-act="random">' + t('random') + '</button>' +
     '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
@@ -567,7 +571,7 @@ function homeHTML() {
     '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · ' + t('free') + '</p></footer></main>';
 }
 let pendingCode = '';
-try { const q = new URLSearchParams(location.search).get('r'); if (q) pendingCode = q.toUpperCase().slice(0, 4); } catch (e) { /* تجاهل */ }
+try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }
 
 function lastHTML(s) {
   const who = s.last ? (s.last.by === s.you ? t('you') : nameOf(s.last.by)) : '';
@@ -601,7 +605,7 @@ function resultHTML(s) {
 function inviteLink() { return location.origin + '/?r=' + S.code; }
 
 function gameHTML() {
-  const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing' || !!s.auto, myTurn = playing && s.turn === me;
+  const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing' || !!s.auto, myTurn = playing && s.turn === me && !s.spec;
   let pills = connState === 'connected' || mode === 'local' ? '' : connPill();
   if (mode === 'online' && !playing) pills += '<span class="pill code" data-act="copy">' + s.code + '</span>';
   if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">🃏 <b>' + s.deck + '</b></span>';
@@ -609,7 +613,8 @@ function gameHTML() {
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
   let h = '<main class="app game' + (playing ? ' playing' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
-    (mode ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
+    (mode && !s.spec && s.status === 'playing' ? '<button class="icon-btn' + ((s.autos && s.autos[me]) ? ' apon' : '') + '" data-act="autopilot" aria-label="' + t('autoT') + '" title="' + t('autoT') + '">🤖</button>' : '') +
+    (mode && !s.spec ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
     '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
@@ -653,7 +658,7 @@ function gameHTML() {
         '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
         (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
-    } else h += s.auto ? roundHTML(s) : resultHTML(s);
+    } else h += s.spec ? '<p class="msg">' + t('specDone') + '</p>' : (s.auto ? roundHTML(s) : resultHTML(s));
     h += '</section>';
   }
   freshBanner = false;
@@ -661,7 +666,8 @@ function gameHTML() {
   const validSet = new Set();
   if (myTurn && sel.size) s.hand.forEach((c) => { if (G.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
   h += '<section class="side me">';
-  if (s.status !== 'waiting') {
+  if (s.spec) h += '<div class="specnote">👀 ' + t('specNote', { n: s.watchers || 1 }) + '<br><small>' + esc(s.names[0] || '') + ': ' + (s.myCount || 0) + ' · ' + esc(s.names[1] || '') + ': ' + (s.oppCount || 0) + ' ' + t('cardsW') + '</small></div>';
+  else if (s.status !== 'waiting') {
     h += '<div class="rbar">' + REACTS.map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>';
     h += '<div class="hand' + (myTurn ? '' : ' view') + '">' + (s.hand.length ? s.hand.map((id) =>
       cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
@@ -707,7 +713,7 @@ function coach() {
     : ['👆 Tap a card in your hand', '🎯 Tap floor cards that add up to your card, or tap it again to drop it', '✅ Nice! Tap your card again to play and capture', '⏳ Computer’s turn… see its move in the last-move panel'];
   e.innerHTML = '<span>' + msgs[k] + '</span><button aria-label="x" data-act="tutoskip">✕</button>';
 }
-function myTurnNow() { return !!(S && S.turn === S.you); }
+function myTurnNow() { return !!(S && S.turn === S.you && !S.spec); }
 function render() {
   const app = $('#app');
   if (!S) { const ce = $('#coach'); if (ce) ce.remove(); app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
@@ -750,6 +756,8 @@ function settingsModal() {
   openModal('settings', '<h2>' + t('settings') + '</h2>' +
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
+    setRow(t('noTimerT'), sel2('timerMode', [['30', t('timerOn')], ['none', t('timerOff')]])) +
+    setRow(t('blockedT'), '<button class="btn" data-act="blocked">' + t('blockedOpen') + ' (' + Object.keys(store.get('blockedN', {})).length + ')</button>') +
     setRow(t('pushT'), '<button class="btn" data-act="pushon">' + t('pushOn') + '</button>') +
     setRow(t('vol'), sel2('vol', [['low', t('volL')], ['mid', t('volM')], ['high', t('volH')]])) +
     setRow(t('lvl'), sel2('lvl', [['easy', t('lvE')], ['normal', t('lvN')], ['hard', t('lvH')]])) +
@@ -764,7 +772,7 @@ function authModal(tab, err) {
   openModal('auth', '<h2>' + t(su ? 'signup' : 'login') + '</h2><button class="btn gbtn block" data-act="google"><svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>' + t('google') + '</span></button><div class="sep">' + t('orEmail') + '</div><div class="actions"><button class="btn' + (su ? '' : ' primary') + '" data-act="authtab" data-tab="login">' + t('login') + '</button><button class="btn' + (su ? ' primary' : '') + '" data-act="authtab" data-tab="signup">' + t('signup') + '</button></div>' +
     '<label class="f">' + t('email') + '<input type="email" id="ae" autocomplete="email" dir="ltr"></label>' +
     '<label class="f">' + t('password') + '<input type="password" id="ap" autocomplete="' + (su ? 'new-password' : 'current-password') + '" dir="ltr"></label>' +
-    (su ? '<label class="f">' + t('username') + '<input type="text" id="au" maxlength="14" autocomplete="username"></label>' : '') +
+    (su ? '<label class="f">' + t('username') + '<input type="text" id="au" maxlength="24" autocomplete="username"></label>' : '') +
     '<p class="err" id="aerr">' + esc(err || '') + '</p><button class="btn primary" data-act="authgo" data-tab="' + tab + '">' + t(su ? 'signup' : 'login') + '</button>' + closeBtn());
 }
 async function doAuth(tab) {
@@ -849,6 +857,10 @@ function statsModal() {
     const e = $('#ostats'); if (!e || !o) return;
     e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
   }, () => {});
+}
+function blockedModal() {
+  const bn = store.get('blockedN', {}), ids = Object.keys(bn);
+  openModal('blocked', '<h2>' + t('blockedT') + '</h2>' + (ids.length ? ids.map((u) => '<div class="setrow"><span>' + esc(bn[u]) + '</span><button class="btn" data-act="unblock" data-uid="' + esc(u) + '">' + t('unblockB') + '</button></div>').join('') : '<p class="sub">' + t('blockedNone') + '</p>') + closeBtn());
 }
 /* ---------- إشعارات الدعوات ---------- */
 async function enablePush() {
@@ -952,7 +964,7 @@ const guestName = () => {
 };
 function readName() {
   if (window.BasraAccount && window.BasraAccount.user) { playerName = window.BasraAccount.user.username; return playerName; }
-  const el = $('#nm'); const v = el ? el.value.trim().slice(0, 14) : playerName;
+  const el = $('#nm'); const v = el ? el.value.trim().slice(0, 24) : playerName;
   if (v) { playerName = v; store.set('name', v); return v; }
   playerName = guestName(); return playerName;
 }
@@ -983,7 +995,7 @@ window.addEventListener('popstate', () => {
   if (S) { guardBack(); backAction(); }
 });
 function leaveGame() {
-  if (mode === 'online' && S) { if (S.status === 'playing' && S.code) store.set('resume', { code: S.code, ts: Date.now() }); netSend({ t: 'leave' }); }
+  if (mode === 'online' && S) { if (S.status === 'playing' && S.code && !S.spec) store.set('resume', { code: S.code, ts: Date.now() }); netSend({ t: 'leave' }); }
   store.set('session', null); store.set('cpuSave', null); Local.stop(); S = null; mode = null; chat = []; unread = 0; prevFloor = new Set(); homeErr = '';
   closeModal(); history.replaceState(null, '', location.pathname); render();
 }
@@ -992,14 +1004,14 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'modal') { closeModal(); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const act = el.dataset.act, id = el.dataset.id != null ? +el.dataset.id : null;
-  const myTurn = !!(S && S.status === 'playing' && S.turn === S.you);
+  const myTurn = !!(S && S.status === 'playing' && S.turn === S.you && !S.spec);
   switch (act) {
     case 'lang': settings.lang = lang === 'ar' ? 'en' : 'ar'; settings.langChosen = true; applySettings(); Object.keys(faceCache).forEach((k) => delete faceCache[k]); render(); break;
     case 'create': {
       const n = readName(); if (!n) break;
       const goal = readGoal(); store.set('goal', goal);
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: goal }); break;
+      netSend({ t: 'create', token: token, name: n, target: goal, notimer: settings.timerMode === 'none' }); break;
     }
     case 'resume': {
       const n = readName(); if (!n) break;
@@ -1016,13 +1028,13 @@ document.addEventListener('click', (e) => {
     case 'random': {
       const n = readName(); if (!n) break;
       mode = 'online'; pending = 'queue'; homeErr = '';
-      netSend({ t: 'queue', token: token, name: n }); break;
+      netSend({ t: 'queue', token: token, name: n, notimer: settings.timerMode === 'none' }); break;
     }
     case 'unqueue': searching = false; netSend({ t: 'unqueue' }); mode = null; pending = null; closeModal(); break;
     case 'acceptinvite': { const c = el.dataset.code; closeModal(); if (S) leaveGame(); mode = 'online'; pending = 'join'; netSend({ t: 'join', code: c, token: token, name: playerName || (AU() && AU().username) || '' }); break; }
     case 'authopen': authModal('login'); break;
     case 'google': window.BasraAccount.signInGoogle(); break;
-    case 'renameopen': openModal('rename', '<h2>' + t('rename') + '</h2><label class="f"><input type="text" id="rn" maxlength="14" value="' + esc(AU().username) + '"></label><p class="err" id="rerr"></p><button class="btn primary" data-act="renamego">' + t('save') + '</button>' + closeBtn()); break;
+    case 'renameopen': openModal('rename', '<h2>' + t('rename') + '</h2><label class="f"><input type="text" id="rn" maxlength="24" value="' + esc(AU().username) + '"></label><p class="err" id="rerr"></p><button class="btn primary" data-act="renamego">' + t('save') + '</button>' + closeBtn()); break;
     case 'renamego': window.BasraAccount.rename($('#rn').value.trim()).then((r) => { if (r.err) { $('#rerr').textContent = t('e_' + r.err); return; } playerName = AU().username; store.set('name', playerName); closeModal(); render(); try { ws.close(); } catch (x) { /* هيتوثق تاني */ } }); break;
     case 'authtab': authModal(el.dataset.tab); break;
     case 'authgo': doAuth(el.dataset.tab); break;
@@ -1038,7 +1050,7 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       closeModal(); inviteAfter = uid;
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0) }); break;
+      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0), notimer: settings.timerMode === 'none' }); break;
     }
     case 'back': backAction(); break;
     case 'stay': closeModal(); break;
@@ -1049,6 +1061,13 @@ document.addEventListener('click', (e) => {
     }
     case 'report': send({ t: 'report', reason: 'chat' }); break;
     case 'block': if (confirm(t('blockAsk'))) send({ t: 'block' }); break;
+    case 'autopilot':
+      if (mode === 'local') { Local.auto = !Local.auto; Local.emit(); Local.schedule(); }
+      else netSend({ t: 'autopilot', on: !(S && S.autos && S.autos[S.you]) });
+      break;
+    case 'watch': { const c = (($('#cd') || {}).value || '').trim().toUpperCase(); if (!c) break; mode = 'online'; pending = 'watch'; homeErr = ''; netSend({ t: 'watch', code: c }); break; }
+    case 'blocked': blockedModal(); break;
+    case 'unblock': { const bn = store.get('blockedN', {}); delete bn[el.dataset.uid]; store.set('blockedN', bn); store.set('blocked', Object.keys(bn)); netSend({ t: 'blocklist', ids: Object.keys(bn) }); blockedModal(); break; }
     case 'pushon': enablePush(); break;
     case 'tour': tourModal(); break;
     case 'tcreate': { const n = readName(); netSend({ t: 'tcreate', token: token, name: n }); break; }

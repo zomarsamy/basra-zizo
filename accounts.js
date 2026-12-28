@@ -34,7 +34,7 @@ async function verify(jwt) {
     let p = await call('/rest/v1/profiles?select=username,avatar&id=eq.' + encodeURIComponent(u.id), { headers: h });
     if (!p.ok) p = await call('/rest/v1/profiles?select=username&id=eq.' + encodeURIComponent(u.id), { headers: h }); // قبل تشغيل ملف النقاط
     if (p.ok) { const rows = await p.json(); if (rows[0]) { if (rows[0].username) username = rows[0].username; if (/^a\d{1,2}$/.test(rows[0].avatar || '')) avatar = rows[0].avatar; } }
-    return { id: u.id, username: String(username || 'لاعب').slice(0, 14), avatar: avatar };
+    return { id: u.id, username: String(username || 'لاعب').slice(0, 24), avatar: avatar };
   } catch (e) { return null; }
 }
 

@@ -16,7 +16,7 @@ main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:4px 0 14px}
 .row{display:grid;grid-template-columns:76px 1fr 90px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
 .bar{height:10px;border-radius:99px;background:var(--b);min-width:2px}.num{color:var(--mut);text-align:left;direction:ltr}
 small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-inline-end:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg)}.tag.playing,.tag.tour{background:#1d6b4a;color:#fff}.tag.waiting,.tag.queue{background:#e2a42b;color:#222}.gate{text-align:center;padding:30px 10px}h2{font-size:15px;margin:0 0 8px}</style>
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-inline-end:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg)}.tag.playing,.tag.tour{background:#1d6b4a;color:#fff}.tag.waiting,.tag.queue{background:#e2a42b;color:#222}.mini{font:inherit;font-size:12px;padding:2px 8px;margin-inline-start:6px}.danger{background:#c6283b;color:#fff;border-color:#c6283b}.gate{text-align:center;padding:30px 10px}h2{font-size:15px;margin:0 0 8px}</style>
 </head>
 <body>
 <main>
@@ -26,6 +26,10 @@ small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;b
 <h2><span class="live"></span>دلوقتي</h2>
 <div class="cards" id="live"></div>
 <div class="panel"><h2>اللاعبين المسجّلين الأونلاين</h2><div id="people"></div></div>
+<div class="panel"><h2>الماتشات الشغّالة (تقدر تتفرج)</h2><div id="rooms"></div></div>
+<div class="panel"><h2>🚩 البلاغات <button class="mini" data-clear="reports">مسح</button></h2><div id="reports"></div></div>
+<div class="panel"><h2>🚫 سجل الحظر بين اللاعبين <button class="mini" data-clear="blocks">مسح</button></h2><div id="blocks"></div></div>
+<div class="panel"><h2>⛔ المحظورين من اللعبة</h2><div id="bans"></div></div>
 <h2>اللاعبين (قاعدة البيانات)</h2>
 <div class="cards" id="db"></div>
 <div class="panel"><h2>أعلى 5 بالنقاط</h2><div id="top"></div></div>
@@ -45,7 +49,8 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 function cards(box,list){box.textContent='';list.forEach(function(x){var d=el('div','card');d.appendChild(el('b',null,x[1]==null?'—':String(x[1])));d.appendChild(el('span',null,x[0]));box.appendChild(d)})}
 function bars(box,days,key,color){box.textContent='';var max=1;days.forEach(function(d){max=Math.max(max,d.v[key]||0)});days.forEach(function(d){var r=el('div','row');r.appendChild(el('span',null,d.day.slice(5)));var w=el('div');var b=el('div','bar');b.style.width=((d.v[key]||0)/max*100)+'%';b.style.background=color;w.appendChild(b);r.appendChild(w);r.appendChild(el('span','num',String(d.v[key]||0)));box.appendChild(r)})}
 var ST={idle:'في الرئيسية',queue:'بيدوّر على لاعب',waiting:'مستني صاحبه',playing:'بيلعب',tour:'في ماتش بطولة','tour-lobby':'في لوبي بطولة'};
-function table(rows,cols){var t=el('table');var h=el('tr');cols.forEach(function(c){h.appendChild(el('th',null,c))});t.appendChild(h);rows.forEach(function(r){var tr=el('tr');r.forEach(function(c){var td=el('td');if(c&&c.tag){td.appendChild(el('span','tag '+c.cls,c.tag))}else td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});return t}
+function btn(txt,cls,fn){var b=el('button',cls||'mini',txt);b.onclick=fn;return{node:b}}
+function table(rows,cols){var t=el('table');var h=el('tr');cols.forEach(function(c){h.appendChild(el('th',null,c))});t.appendChild(h);rows.forEach(function(r){var tr=el('tr');r.forEach(function(c){var td=el('td');if(c&&c.tag){td.appendChild(el('span','tag '+c.cls,c.tag))}else if(c&&c.node){td.appendChild(c.node)}else if(c&&c.nodes){c.nodes.forEach(function(n){td.appendChild(n)})}else td.textContent=c;tr.appendChild(td)});t.appendChild(tr)});return t}
 function show(gate,msg){$('gate').hidden=!gate;$('dash').hidden=gate;if(msg)$('gmsg').textContent=msg}
 function render(d){
   var L=d.live;
@@ -64,12 +69,38 @@ function render(d){
   bars($('visits'),days,'visits','#3f7fd6');bars($('games'),days,'games','#1d6b4a');
   $('note').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
 }
+async function act(o,msg){
+  if(msg&&!confirm(msg))return;
+  var t=await window.BasraAccount.token();
+  await fetch('/api/admin',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(o)});load();
+}
+function fmt(ms){return new Date(ms).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
+function ban(uid,name){return btn('حظر','mini danger',function(){act({act:'ban',uid:uid,name:name},'تحظر '+name+' من اللعبة؟')})}
+function renderAdmin(d){
+  var L=d.live,bans=d.bans||[],banned={};bans.forEach(function(b){banned[b.uid]=1});
+  var box=$('people');box.textContent='';
+  if(!L.people.length)box.appendChild(el('small',null,'مفيش لاعبين مسجّلين أونلاين دلوقتي'));
+  else box.appendChild(table(L.people.map(function(p){return[p.name,{tag:ST[p.state]||p.state,cls:p.state},p.vs||'—',p.code||'—',banned[p.uid]?'محظور':{nodes:[btn('طرد','mini',function(){act({act:'kick',uid:p.uid})}).node,ban(p.uid,p.name).node]}]}),['الاسم','الحالة','بيلعب ضد','كود الغرفة','تحكم']));
+  var rb=$('rooms');rb.textContent='';
+  if(!(L.rooms||[]).length)rb.appendChild(el('small',null,'مفيش ماتشات شغّالة'));
+  else rb.appendChild(table(L.rooms.map(function(r){var a=el('a',null,'👀 تفرّج');a.href='/?w='+r.code;a.target='_blank';return[r.a+' × '+r.b,r.sa+' - '+r.sb,String(r.watchers),r.code,{node:a}]}),['اللاعبين','النتيجة','متفرجين','الكود','']));
+  var rp=$('reports');rp.textContent='';
+  if(!(d.reports||[]).length)rp.appendChild(el('small',null,'مفيش بلاغات'));
+  else rp.appendChild(table(d.reports.slice(0,50).map(function(r){return[fmt(r.at),r.by,r.against,r.code,r.againstId?(banned[r.againstId]?'محظور':ban(r.againstId,r.against)):'ضيف']}),['الوقت','المُبلِّغ','عن','الغرفة','تحكم']));
+  var bl=$('blocks');bl.textContent='';
+  if(!(d.blocks||[]).length)bl.appendChild(el('small',null,'مفيش حظر بين لاعبين'));
+  else bl.appendChild(table(d.blocks.slice(0,50).map(function(r){return[fmt(r.at),r.by,r.against]}),['الوقت','اللي حظر','اتحظر']));
+  var bn=$('bans');bn.textContent='';
+  if(!bans.length)bn.appendChild(el('small',null,'مفيش حد محظور'));
+  else bn.appendChild(table(bans.map(function(b){return[b.name||b.uid.slice(0,8),fmt(b.at),btn('فك الحظر','mini',function(){act({act:'unban',uid:b.uid})})]}),['الاسم','من','']));
+  document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){act({act:'clear',kind:b.dataset.clear},'تمسح السجل؟')}});
+}
 async function load(){
   try{
     var t=await window.BasraAccount.token();if(!t){show(true);return}
     var r=await fetch('/api/admin',{cache:'no-store',headers:{authorization:'Bearer '+t}});
     if(r.status===403){show(true,'الحساب ده مش مسموح له يشوف اللوحة.');return}
-    if(!r.ok)throw 0;show(false);render(await r.json());
+    if(!r.ok)throw 0;show(false);var dd=await r.json();render(dd);renderAdmin(dd);
   }catch(e){$('note').textContent='مقدرتش أجيب الأرقام، هحاول تاني'}
 }
 $('gbtn').onclick=function(){window.BasraAccount.signInGoogle()};

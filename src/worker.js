@@ -11,11 +11,17 @@ const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.usage = {};
-    ctx.blockConcurrencyWhile(async () => { this.usage = (await ctx.storage.get('usage')) || {}; });
+    this.usage = {}; this.logs = { reports: [], blocks: [] }; this.bans = {};
+    ctx.blockConcurrencyWhile(async () => {
+      this.usage = (await ctx.storage.get('usage')) || {};
+      this.logs = (await ctx.storage.get('logs')) || this.logs;
+      this.bans = (await ctx.storage.get('bans')) || {};
+    });
     this.acc = createAccounts(env);
     this.hub = createHub(this.acc, {
       count: (k) => this.count(k),
+      isBanned: (uid) => !!this.bans[uid],
+      logEvent: (kind, rec) => this.logEvent(kind, rec),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
     });
@@ -30,7 +36,20 @@ export class Hub extends DurableObject {
     clearTimeout(this.saveT); this.saveT = setTimeout(() => this.ctx.storage.put('usage', this.usage), 5000);
   }
   getUsage() { return this.usage; }
-  async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), at: Date.now() }; }
+  logEvent(kind, rec) {
+    const a = this.logs[kind] = this.logs[kind] || [];
+    a.unshift(Object.assign({ at: Date.now() }, rec)); if (a.length > 200) a.length = 200;
+    this.ctx.storage.put('logs', this.logs);
+  }
+  async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), reports: this.logs.reports || [], blocks: this.logs.blocks || [], bans: Object.entries(this.bans).map(([uid, b]) => Object.assign({ uid }, b)), at: Date.now() }; }
+  /* أفعال الأدمن: حظر/فك حظر حساب، طرد فوري، مسح البلاغات */
+  async adminAct(a) {
+    if (a.act === 'ban' && typeof a.uid === 'string' && a.uid.length < 64) { this.bans[a.uid] = { name: String(a.name || '').slice(0, 24), at: Date.now() }; await this.ctx.storage.put('bans', this.bans); this.hub.kick(a.uid); }
+    else if (a.act === 'unban' && typeof a.uid === 'string') { delete this.bans[a.uid]; await this.ctx.storage.put('bans', this.bans); }
+    else if (a.act === 'kick' && typeof a.uid === 'string') this.hub.kick(a.uid);
+    else if (a.act === 'clear' && (a.kind === 'reports' || a.kind === 'blocks')) { this.logs[a.kind] = []; await this.ctx.storage.put('logs', this.logs); }
+    return { ok: true };
+  }
 
   /* مفاتيح الإشعارات (VAPID) بتتولّد أول مرة وبتتخزن جوه الـ Durable Object، من غير أي إعداد يدوي */
   async vapid() {
@@ -85,7 +104,9 @@ export default {
       let u = null;
       try { const r = await fetch(cfg.url + '/auth/v1/user', { headers: { apikey: cfg.key, authorization: auth } }); if (r.ok) u = await r.json(); } catch (e) { /* تجاهل */ }
       if (!u || !u.email || u.email.toLowerCase() !== ADMIN_EMAIL || !u.email_confirmed_at) return new Response('forbidden', { status: 403 });
-      return Response.json(await env.HUB.get(env.HUB.idFromName('main')).adminView(), { headers: { 'cache-control': 'no-store' } });
+      const stub = env.HUB.get(env.HUB.idFromName('main'));
+      if (request.method === 'POST') { let body = {}; try { body = await request.json(); } catch (e) { /* تجاهل */ } return Response.json(await stub.adminAct(body)); }
+      return Response.json(await stub.adminView(), { headers: { 'cache-control': 'no-store' } });
     }
     if (pathname === '/healthz') return new Response('ok', { headers: { 'cache-control': 'no-store' } });
     return env.ASSETS.fetch(request);

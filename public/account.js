@@ -3,7 +3,9 @@
 'use strict';
 let cfg = null, sess = null, me = null;
 const KEY = 'bz.acct';
-const NAME_RE = /^[A-Za-z0-9_\u0600-\u06FF]{3,14}$/;
+/* الاسم: أي حروف أو أرقام أو رموز، من حرفين لـ24 حرف، من غير تكرار (الفرق بين الكبير والصغير مش بيتحسب) */
+const NAME_RE = { test: (n) => typeof n === 'string' && n === n.trim() && [...n].length >= 2 && [...n].length <= 24 && !/[\u0000-\u001f\u007f<>]/.test(n) };
+const likeEsc = (n) => n.replace(/[\\%_*]/g, (m) => '\\' + m);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
 const save = (s) => { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* تجاهل */ } };
 
@@ -58,6 +60,9 @@ async function loadMe() {
   try { p = await rest('profiles?select=username,avatar,hide_board&id=eq.' + u.body.id); } catch (e) { p = await rest('profiles?select=username&id=eq.' + u.body.id); } // لو ملف النقاط لسه ما اتشغلش
   me = { id: u.body.id, email: u.body.email, username: (p[0] && p[0].username) || (u.body.user_metadata && u.body.user_metadata.username) || 'لاعب',
     avatar: (p[0] && /^a\d{1,2}$/.test(p[0].avatar || '') ? p[0].avatar : ''), hideBoard: !!(p[0] && p[0].hide_board), points: 0, pointsOn: false };
+  /* الاسم اتقصّ لـ14 حرف عند التسجيل (قيد قديم في قاعدة البيانات): نرجّعه كامل */
+  const mu = u.body.user_metadata && u.body.user_metadata.username;
+  if (mu && me.username.length === 14 && mu.length > 14 && mu.startsWith(me.username) && NAME_RE.test(mu)) { try { await rest('profiles?id=eq.' + me.id, { method: 'PATCH', body: JSON.stringify({ username: mu }) }); me.username = mu; } catch (e) { /* مأخوذ */ } }
   try { const st = await rest('stats?select=points&user_id=eq.' + me.id); if (st[0] && typeof st[0].points === 'number') { me.points = st[0].points; me.pointsOn = true; } } catch (e) { /* النقاط مش متفعّلة */ }
   return me;
 }
@@ -87,7 +92,7 @@ const Account = {
   token,
   async signUp(email, pw, username) {
     if (!NAME_RE.test(username)) return { err: 'badname' };
-    const dup = await raw('/rest/v1/profiles?select=id&username=ilike.' + encodeURIComponent(username) + '&limit=1', null, null);
+    const dup = await raw('/rest/v1/profiles?select=id&username=ilike.' + encodeURIComponent(likeEsc(username)) + '&limit=1', null, null);
     // القراءة محتاجة تسجيل دخول، فلو رجع خطأ صلاحيات نسيب الفحص للقاعدة (فهرس فريد)
     if (dup.ok && dup.body && dup.body.length) return { err: 'nametaken' };
     const r = await raw('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: pw, data: { username } }) });
@@ -130,7 +135,7 @@ const Account = {
   },
   async addFriend(username) {
     if (!NAME_RE.test(username)) return { err: 'badname' };
-    const p = await rest('profiles?select=id,username&username=ilike.' + encodeURIComponent(username) + '&limit=1');
+    const p = await rest('profiles?select=id,username&username=ilike.' + encodeURIComponent(likeEsc(username)) + '&limit=1');
     if (!p[0]) return { err: 'nouser' };
     if (p[0].id === me.id) return { err: 'self' };
     try { await rest('friendships', { method: 'POST', body: JSON.stringify({ requester: me.id, addressee: p[0].id }) }); } catch (e) { return { err: 'dupe' }; }
