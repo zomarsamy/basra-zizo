@@ -41,13 +41,13 @@ export class Hub extends DurableObject {
     a.unshift(Object.assign({ at: Date.now() }, rec)); if (a.length > 200) a.length = 200;
     this.ctx.storage.put('logs', this.logs);
   }
-  async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), reports: this.logs.reports || [], blocks: this.logs.blocks || [], bans: Object.entries(this.bans).map(([uid, b]) => Object.assign({ uid }, b)), at: Date.now() }; }
+  async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), reports: this.logs.reports || [], blocks: this.logs.blocks || [], errors: this.logs.errors || [], bans: Object.entries(this.bans).map(([uid, b]) => Object.assign({ uid }, b)), at: Date.now() }; }
   /* أفعال الأدمن: حظر/فك حظر حساب، طرد فوري، مسح البلاغات */
   async adminAct(a) {
     if (a.act === 'ban' && typeof a.uid === 'string' && a.uid.length < 64) { this.bans[a.uid] = { name: String(a.name || '').slice(0, 24), at: Date.now() }; await this.ctx.storage.put('bans', this.bans); this.hub.kick(a.uid); }
     else if (a.act === 'unban' && typeof a.uid === 'string') { delete this.bans[a.uid]; await this.ctx.storage.put('bans', this.bans); }
     else if (a.act === 'kick' && typeof a.uid === 'string') this.hub.kick(a.uid);
-    else if (a.act === 'clear' && (a.kind === 'reports' || a.kind === 'blocks')) { this.logs[a.kind] = []; await this.ctx.storage.put('logs', this.logs); }
+    else if (a.act === 'clear' && (a.kind === 'reports' || a.kind === 'blocks' || a.kind === 'errors')) { this.logs[a.kind] = []; await this.ctx.storage.put('logs', this.logs); }
     return { ok: true };
   }
 
@@ -72,7 +72,7 @@ export class Hub extends DurableObject {
       const init = await buildPushPayload({ data, options: { ttl: 3600, urgency: 'high' } }, sub, await this.vapid());
       const res = await fetch(sub.endpoint, init);
       if (res.status === 404 || res.status === 410) await this.ctx.storage.delete('push:' + uid);
-    } catch (e) { console.warn('push failed', String(e)); }
+    } catch (e) { console.warn('push failed', String(e)); this.logEvent('errors', { where: 'push', msg: String(e).slice(0, 300) }); }
   }
 
   fetch() {
@@ -80,8 +80,8 @@ export class Hub extends DurableObject {
     server.accept();
     this.hub.connect(server);
     /* أي خطأ في معالجة رسالة بيتسجّل بدل ما يطلع كخطأ غير معالَج ويوقع الاتصال */
-    server.addEventListener('message', (e) => { try { this.hub.message(server, typeof e.data === 'string' ? e.data : ''); } catch (err) { console.warn('hub.message failed', String(err && err.stack || err).slice(0, 400)); } });
-    const end = () => { try { this.hub.close(server); } catch (err) { console.warn('hub.close failed', String(err)); } };
+    server.addEventListener('message', (e) => { try { this.hub.message(server, typeof e.data === 'string' ? e.data : ''); } catch (err) { console.warn('hub.message failed', String(err)); this.logEvent('errors', { where: 'message', msg: String(err && err.stack || err).slice(0, 500) }); } });
+    const end = () => { try { this.hub.close(server); } catch (err) { console.warn('hub.close failed', String(err)); this.logEvent('errors', { where: 'close', msg: String(err && err.stack || err).slice(0, 500) }); } };
     server.addEventListener('close', end);
     server.addEventListener('error', end);
     return new Response(null, { status: 101, webSocket: client });

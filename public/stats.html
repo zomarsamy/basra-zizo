@@ -30,6 +30,7 @@ small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;b
 <div class="panel"><h2>🚩 البلاغات <button class="mini" data-clear="reports">مسح</button></h2><div id="reports"></div></div>
 <div class="panel"><h2>🚫 سجل الحظر بين اللاعبين <button class="mini" data-clear="blocks">مسح</button></h2><div id="blocks"></div></div>
 <div class="panel"><h2>⛔ المحظورين من اللعبة</h2><div id="bans"></div></div>
+<div class="panel"><h2>⚠️ أخطاء السيرفر <button class="mini" data-clear="errors">مسح</button></h2><div id="errors"></div></div>
 <h2>اللاعبين (قاعدة البيانات)</h2>
 <div class="cards" id="db"></div>
 <div class="panel"><h2>أعلى 5 بالنقاط</h2><div id="top"></div></div>
@@ -93,6 +94,9 @@ function renderAdmin(d){
   var bn=$('bans');bn.textContent='';
   if(!bans.length)bn.appendChild(el('small',null,'مفيش حد محظور'));
   else bn.appendChild(table(bans.map(function(b){return[b.name||b.uid.slice(0,8),fmt(b.at),btn('فك الحظر','mini',function(){act({act:'unban',uid:b.uid})})]}),['الاسم','من','']));
+  var er=$('errors');er.textContent='';
+  if(!(d.errors||[]).length)er.appendChild(el('small',null,'مفيش أخطاء متسجّلة ✅'));
+  else er.appendChild(table(d.errors.slice(0,30).map(function(r){return[fmt(r.at),r.where,r.msg.slice(0,160)]}),['الوقت','فين','الخطأ']));
   document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){act({act:'clear',kind:b.dataset.clear},'تمسح السجل؟')}});
 }
 async function load(){
