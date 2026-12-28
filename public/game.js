@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var HAND = 5; // كروت كل لاعب في التوزيعة
+  var HAND = 4; // كروت كل لاعب في التوزيعة
   var JOKER = 52; // الجوكر: بيقش الأرض كلها
   var rankOf = function (id) { return id === JOKER ? 0 : id % 13 + 1; };
   var suitOf = function (id) { return id === JOKER ? 4 : (id / 13) | 0; };
@@ -161,7 +161,7 @@
   function freshGame(starter, gameNo, total, randInt) {
     var d = []; for (var i = 0; i < 52; i++) d.push(i);
     for (var k = 51; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
-    var fl = d.splice(0, 4); // الجوكر مايطلعش على الأرض أول اللعبة
+    var fl = d.splice(0, 5); // 5 على الأرض (والباقي 48 يتقسم بالتساوي). الجوكر مايطلعش على الأرض أول اللعبة
     d.splice(randInt(d.length + 1), 0, JOKER);
     var hs0 = dealHands(d, starter), h0 = hs0[0], h1 = hs0[1];
     return {
@@ -172,8 +172,7 @@
   }
 
   // اللعبة الجاية في نفس الماتش: الورق اللي على الأرض يفضل، والباقي يتخلط ويتوزع.
-  // لو الباقي مش بيتقسم على 8 (4 لكل لاعب)، الزيادة بتتحط على الأرض قبل التوزيع.
-  /* توزيعة: 4 لكل واحد، ولو الباقي أقل من 8 آخر توزيعة بتبقى أقصر (الكارت الزيادة للّي بيلعب تاني) */
+  /* توزيعة: 4 لكل واحد، وآخر توزيعة ممكن تبقى أقصر بس بالتساوي بين الاتنين */
   function dealHands(d, starter) {
     var n = Math.min(d.length, 2 * HAND), second = Math.ceil(n / 2), first = n - second;
     var a = d.splice(0, first), b = d.splice(0, second); // a للّي بيبدأ، b للتاني
@@ -184,6 +183,8 @@
     var d = []; for (var i = 0; i < 53; i++) { if (!inFloor[i]) d.push(i); }
     for (var k = d.length - 1; k > 0; k--) { var j = randInt(k + 1); var t = d[k]; d[k] = d[j]; d[j] = t; }
     var floor = prevFloor.slice(); // ورق الأرض يتحط أول اللعبة بس، الباقي كله يتوزع
+    // لو الباقي عدد فردي، كارت عشوائي (مش الجوكر) بيتشال عشان التوزيع يتقسم بالتساوي ومحدش ياخد دور زيادة
+    if (d.length % 2) { var bi; do { bi = randInt(d.length); } while (d[bi] === JOKER); d.splice(bi, 1); }
     var hs = dealHands(d, starter);
     var h0 = hs[0], h1 = hs[1];
     return {
