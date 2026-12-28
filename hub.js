@@ -269,7 +269,7 @@ function createHub(Acc, opts) {
         if (u) online.set(u.id, ws);
         if (u && opts && opts.isBanned && opts.isBanned(u.id)) { ws.user = null; online.delete(u.id); send(ws, { t: 'banned' }); try { ws.close(); } catch (e) { /* تجاهل */ } return; }
         send(ws, u ? { t: 'authed', id: u.id, username: u.username, avatar: u.avatar } : { t: 'autherr' });
-      });
+      }).catch(() => { send(ws, { t: 'autherr' }); });
       return;
     }
     if (m.t === 'tcreate' || m.t === 'tjoin' || m.t === 'tleave') { tourHandle(ws, m); return; }

@@ -79,8 +79,9 @@ export class Hub extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     this.hub.connect(server);
-    server.addEventListener('message', (e) => this.hub.message(server, typeof e.data === 'string' ? e.data : ''));
-    const end = () => this.hub.close(server);
+    /* أي خطأ في معالجة رسالة بيتسجّل بدل ما يطلع كخطأ غير معالَج ويوقع الاتصال */
+    server.addEventListener('message', (e) => { try { this.hub.message(server, typeof e.data === 'string' ? e.data : ''); } catch (err) { console.warn('hub.message failed', String(err && err.stack || err).slice(0, 400)); } });
+    const end = () => { try { this.hub.close(server); } catch (err) { console.warn('hub.close failed', String(err)); } };
     server.addEventListener('close', end);
     server.addEventListener('error', end);
     return new Response(null, { status: 101, webSocket: client });
