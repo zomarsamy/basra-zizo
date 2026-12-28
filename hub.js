@@ -15,7 +15,7 @@ function createHub(Acc, opts) {
     return b[0] % n;
   };
   const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
-  const TURN_SECONDS = 30, AUTO_MS = 5000; // مؤقت الدور ثابت لكل اللعب الأونلاين
+  const TURN_SECONDS = (typeof process !== "undefined" && process.env && +process.env.TURN_SECONDS) || 30, AUTO_MS = 5000; // مؤقت الدور ثابت لكل اللعب الأونلاين
   function cleanName(s) {
     s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
     return s || 'لاعب';
@@ -234,7 +234,7 @@ function createHub(Acc, opts) {
   function autoPlay(room, seat) {
     const g = room.g; if (!g || g.status !== 'playing' || g.turn !== seat) return;
     const sx = room.seats[seat];
-    if (sx && !sx.bot && ++sx.missed >= 2) sx.auto = true; /* غاب دورين ورا بعض: الكمبيوتر يلعب مكانه لحد ما يرجع */
+    if (sx && !sx.bot) { sx.missed = (sx.missed || 0) + 1; if (sx.missed >= 2) sx.auto = true; } /* غاب دورين ورا بعض: الكمبيوتر يلعب مكانه لحد ما يرجع */
     let low = g.hands[seat][0];
     g.hands[seat].forEach((c) => { if (G.VAL(c) < G.VAL(low)) low = c; });
     doPlay(room, seat, low, []);
