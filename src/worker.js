@@ -12,11 +12,12 @@ const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.usage = {}; this.logs = { reports: [], blocks: [] }; this.bans = {};
+    this.season = {}; this.usage = {}; this.logs = { reports: [], blocks: [] }; this.bans = {};
     ctx.blockConcurrencyWhile(async () => {
       this.usage = (await ctx.storage.get('usage')) || {};
       this.logs = (await ctx.storage.get('logs')) || this.logs;
       this.bans = (await ctx.storage.get('bans')) || {};
+      this.season = (await ctx.storage.get('season')) || {};
     });
     this.acc = createAccounts(env);
     this.hub = createHub(this.acc, {
@@ -24,6 +25,8 @@ export class Hub extends DurableObject {
       isBanned: (uid) => !!this.bans[uid],
       allow: (ws, kind, limit, windowMs) => this.ipAllow((ws && ws.ip) || 'local', kind, limit, windowMs),
       logEvent: (kind, rec) => this.logEvent(kind, rec),
+      season: (uid, name, avatar, delta, hide) => this.seasonAdd(uid, name, avatar, delta, hide),
+      board: (per) => this.seasonTop(per),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
     });
@@ -36,6 +39,25 @@ export class Hub extends DurableObject {
     (u[d] = u[d] || {})[k] = (u[d][k] || 0) + 1;
     const keys = Object.keys(u).sort(); while (keys.length > 30) delete u[keys.shift()];
     clearTimeout(this.saveT); this.saveT = setTimeout(() => this.ctx.storage.put('usage', this.usage), 5000);
+  }
+  /* ترتيب شهري وسنوي: النقاط بتتجمّع هنا في الـDO (من غير جداول جديدة) */
+  seasonKeys() { const d = new Date().toISOString(); return { month: 'm:' + d.slice(0, 7), year: 'y:' + d.slice(0, 4) }; }
+  seasonAdd(uid, name, avatar, delta, hide) {
+    const k = this.seasonKeys();
+    [k.month, k.year].forEach((key) => {
+      const b = this.season[key] = this.season[key] || {};
+      const e = b[uid] || { n: '', a: '', p: 0 };
+      e.n = String(name || '').slice(0, 24); e.a = avatar || ''; e.h = hide ? 1 : 0; e.p = Math.max(0, e.p + delta); b[uid] = e;
+    });
+    const keep = Object.keys(this.season).sort();
+    const ms = keep.filter((x) => x[0] === 'm'), ys = keep.filter((x) => x[0] === 'y');
+    while (ms.length > 3) delete this.season[ms.shift()];
+    while (ys.length > 2) delete this.season[ys.shift()];
+    clearTimeout(this.seasonT); this.seasonT = setTimeout(() => this.ctx.storage.put('season', this.season), 3000);
+  }
+  seasonTop(per) {
+    const b = this.season[this.seasonKeys()[per]] || {};
+    return Object.keys(b).map((u) => b[u]).filter((e) => e.p > 0 && !e.h).sort((x, y) => y.p - x.p || (x.n < y.n ? -1 : 1)).slice(0, 20).map((e) => ({ username: e.n, avatar: e.a, points: e.p }));
   }
   getUsage() { return this.usage; }
   logEvent(kind, rec) {

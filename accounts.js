@@ -31,10 +31,12 @@ async function verify(jwt) {
     const u = await r.json();
     if (!u || !u.id) return null;
     let username = (u.user_metadata && u.user_metadata.username) || '', avatar = '';
-    let p = await call('/rest/v1/profiles?select=username,avatar&id=eq.' + encodeURIComponent(u.id), { headers: h });
+    let p = await call('/rest/v1/profiles?select=username,avatar,hide_board&id=eq.' + encodeURIComponent(u.id), { headers: h });
+    if (!p.ok) p = await call('/rest/v1/profiles?select=username,avatar&id=eq.' + encodeURIComponent(u.id), { headers: h });
     if (!p.ok) p = await call('/rest/v1/profiles?select=username&id=eq.' + encodeURIComponent(u.id), { headers: h }); // قبل تشغيل ملف النقاط
-    if (p.ok) { const rows = await p.json(); if (rows[0]) { if (rows[0].username) username = rows[0].username; if (/^a\d{1,2}$/.test(rows[0].avatar || '')) avatar = rows[0].avatar; } }
-    return { id: u.id, username: String(username || 'لاعب').slice(0, 24), avatar: avatar };
+    let hide = false;
+    if (p.ok) { const rows = await p.json(); if (rows[0]) { hide = !!rows[0].hide_board; if (rows[0].username) username = rows[0].username; if (/^a\d{1,2}$/.test(rows[0].avatar || '')) avatar = rows[0].avatar; } }
+    return { id: u.id, username: String(username || 'لاعب').slice(0, 24), avatar: avatar, hide: hide };
   } catch (e) { return null; }
 }
 

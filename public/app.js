@@ -46,6 +46,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    bMonth: 'الشهر ده', bYear: 'السنة دي', bAll: 'الكل',
     pubT: 'غرف مفتوحة', pubHost: 'خلّي الغرفة مفتوحة للكل', pubNone: 'مفيش غرف مفتوحة دلوقتي. اعمل غرفة وافتحها للكل وهتظهر هنا.', pubJoin: 'ادخل', pubTimerOff: 'من غير مؤقت', pubGoal: 'لحد {n}', pubOne: 'جولة واحدة',
     autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', timerOn: '30 ثانية', timerOff: 'بدون وقت', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
     cpuResumeT: 'عندك لعبة ضد الكمبيوتر لسه ماخلصتش',
@@ -107,6 +108,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    bMonth: 'This month', bYear: 'This year', bAll: 'All time',
     pubT: 'Open rooms', pubHost: 'Open this room to everyone', pubNone: 'No open rooms right now. Create one and open it to everyone.', pubJoin: 'Join', pubTimerOff: 'No timer', pubGoal: 'To {n}', pubOne: 'Single round',
     autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', timerOn: '30 seconds', timerOff: 'No timer', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
     cpuResumeT: 'You have an unfinished game vs the computer',
@@ -325,6 +327,7 @@ function netSend(m) {
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
+  if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab) e.innerHTML = m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'; return; }
   if (m.t === 'lobby') { lobbyRender(m.rooms || []); return; }
   if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
   else if (m.t === 'err') {
@@ -535,7 +538,7 @@ function dailyProgress(won, basras) {
   const d = dailyState(); if (d.done) return;
   if (d.id === 0 && won) d.p = 1; else if (d.id === 1 && basras > 0) d.p = 1; else if (d.id === 2) d.p++;
   const need = d.id === 2 ? 3 : 1;
-  if (d.p >= need) { d.done = true; if (AU()) netSend({ t: 'daily' }); setTimeout(() => toast(t('dailyOk')), 4200); }
+  if (d.p >= need) { d.done = true; if (AU()) setTimeout(() => netSend({ t: 'daily' }), 400); setTimeout(() => toast(t('dailyOk')), 4200); }
   store.set('daily', d);
 }
 function finishGame(ns) {
@@ -912,16 +915,26 @@ function avatarsModal() {
   openModal('avatars', '<h2>' + t('chooseAv') + '</h2><div class="avgrid">' + AVATARS.map((_, i) => '<button data-act="setav" data-id="a' + i + '">' + avatarHTML('a' + i, 'big') + '</button>').join('') + '</div>' +
     '<label class="chk"><input type="checkbox" id="hb"' + (AU() && AU().hideBoard ? ' checked' : '') + '> ' + t('hideBoard') + '</label>' + closeBtn());
 }
+let boardTab = 'month';
+function boardRows(rows, mineName) {
+  return rows.map((r, i) => '<div class="brow' + (r.username === mineName ? ' mine' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span>' + (avatarHTML(r.avatar, 'sm') || '<span class="av sm" style="--h:150">🙂</span>') + '<b>' + esc(r.username) + '</b><span class="pp">' + r.points + ' ' + t('pts') + '</span></div>').join('');
+}
+function boardLoad() {
+  const e = $('#brd'); if (!e) return;
+  document.querySelectorAll('.btabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === boardTab));
+  if (!AU()) { e.innerHTML = '<p class="sub">' + t('boardLogin') + '</p>'; return; }
+  e.innerHTML = '<p class="sub">…</p>';
+  if (boardTab === 'all') {
+    window.BasraAccount.leaderboard().then((rows) => {
+      const e2 = $('#brd'); if (!e2 || boardTab !== 'all') return;
+      if (!rows) { e2.innerHTML = '<p class="sub">' + t('boardOff') + '</p>'; return; }
+      e2.innerHTML = rows.length ? boardRows(rows.map((r) => ({ username: r.username, avatar: r.avatar, points: r.points })), AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>';
+    });
+  } else netSend({ t: 'board', period: boardTab });
+}
 function boardModal() {
-  openModal('board', '<h2>' + t('boardT') + '</h2><div id="brd" class="board"><p class="sub">…</p></div>' + closeBtn());
-  if (!AU()) { $('#brd').innerHTML = '<p class="sub">' + t('boardLogin') + '</p>'; return; }
-  window.BasraAccount.leaderboard().then((rows) => {
-    const e = $('#brd'); if (!e) return;
-    if (!rows) { e.innerHTML = '<p class="sub">' + t('boardOff') + '</p>'; return; }
-    if (!rows.length) { e.innerHTML = '<p class="sub">' + t('boardEmpty') + '</p>'; return; }
-    const me = AU().username;
-    e.innerHTML = rows.map((r, i) => '<div class="brow' + (r.username === me ? ' mine' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span>' + (avatarHTML(r.avatar, 'sm') || '<span class="av sm" style="--h:150">🙂</span>') + '<b>' + esc(r.username) + '</b><span class="pp">' + r.points + ' ' + t('pts') + '</span></div>').join('');
-  });
+  openModal('board', '<h2>' + t('boardT') + '</h2><div class="btabs"><button class="btn" data-act="btab" data-tab="month">' + t('bMonth') + '</button><button class="btn" data-act="btab" data-tab="year">' + t('bYear') + '</button><button class="btn" data-act="btab" data-tab="all">' + t('bAll') + '</button></div><div id="brd" class="board"><p class="sub">…</p></div>' + closeBtn());
+  boardLoad();
 }
 function statsModal() {
   const ach = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].map((k) => [k, k + 'd']).map((a) =>
@@ -1179,6 +1192,7 @@ document.addEventListener('click', (e) => {
     case 'leave': leaveGame(); break;
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
+    case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;
     case 'joinpub': { lobbyStop(); closeModal(); const ci = $('#cd'); if (ci) { ci.value = el.dataset.code; const jb = document.querySelector('[data-act="join"]'); if (jb) jb.click(); } break; }
     case 'replay': replayModal(); break;

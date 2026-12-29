@@ -77,6 +77,7 @@ function createHub(Acc, opts) {
     }
     broadcast(room);
   }
+  const seasonAdd = (uid, name, avatar, delta, hide) => { try { if (uid && opts && opts.season) opts.season(uid, name, avatar, delta, !!hide); } catch (e) { /* تجاهل */ } };
   function startGame(room) {
     room.gameNo++; if (room.seats[0] && room.seats[1]) count('games');
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
@@ -132,7 +133,8 @@ function createHub(Acc, opts) {
     [w, 1 - w].forEach((i) => {
       const delta = i === w ? WIN_PTS : -LOSE_PTS;
       Acc.addPoints(room.seats[i].uid, delta).then((total) => {
-        const s = room.seats[i]; if (total != null && s && s.ws) send(s.ws, { t: 'points', delta: delta, total: total });
+        const s = room.seats[i]; if (total != null && s) seasonAdd(s.uid, s.name, s.avatar, delta, s.ws && s.ws.user && s.ws.user.hide);
+        if (total != null && s && s.ws) send(s.ws, { t: 'points', delta: delta, total: total });
       });
     });
   }
@@ -143,7 +145,7 @@ function createHub(Acc, opts) {
     if (e.day !== day) { e.day = day; e.n = 0; }
     if (e.n >= 10 || now - e.last < 20000) return;
     e.n++; e.last = now; cpuLog.set(ws.user.id, e);
-    Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
+    Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 5, ws.user.hide); if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
   }
   /* ---------- بطولة 4 لاعبين: نصف نهائي (1×2 و 3×4) ثم نهائي، كل ماتش لحد 50 نقطة ---------- */
   const tours = new Map(), TOUR_TARGET = 50;
@@ -219,7 +221,7 @@ function createHub(Acc, opts) {
     const day = Math.floor(Date.now() / 86400000);
     if (dailyLog.get(ws.user.id) === day) return;
     dailyLog.set(ws.user.id, day);
-    Acc.addPoints(ws.user.id, 10).then((total) => { if (total != null) send(ws, { t: 'points', delta: 10, total: total }); });
+    Acc.addPoints(ws.user.id, 10).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 10, ws.user.hide); if (total != null) send(ws, { t: 'points', delta: 10, total: total }); });
   }
   /* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
   function recordGame(room, g) {
@@ -356,6 +358,12 @@ function createHub(Acc, opts) {
       const r = ws.ctx.room;
       if (!r || ws.ctx.seat !== 0 || r.seats[1] || r.bot || r.tour || r.g) return;
       r.public = !!m.on; broadcast(r); return;
+    }
+    if (m.t === 'board') {
+      if (!ws.user || !opts || !opts.board) return;
+      const per = m.period === 'year' ? 'year' : 'month';
+      Promise.resolve(opts.board(per)).then((rows) => send(ws, { t: 'board', period: per, rows: rows || [] })).catch(() => {});
+      return;
     }
     if (m.t === 'lobby') {
       const list = [];
