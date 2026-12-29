@@ -35,7 +35,7 @@ function createHub(Acc, opts) {
       t: 'state', code: room.code, you: seat,
       names: room.seats.map((s) => (s ? s.name : null)), avatars: room.seats.map((s) => (s && s.avatar) || ''),
       online: room.seats.map((s) => !!(s && (s.bot || s.ws))),
-      bot: !!room.bot, timer: room.timer, target: room.target, remain: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
+      bot: !!room.bot, pub: !!room.public, timer: room.timer, target: room.target, remain: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
       status: g ? g.status : 'waiting', gameNo: room.gameNo, rev: g ? g.rev : 0,
       turn: g ? g.turn : 0, floor: g ? g.floor : [], hand: g ? g.hands[seat] : [],
       oppCount: g ? g.hands[o].length : 0, deck: g ? g.deck.length : 0,
@@ -352,6 +352,21 @@ function createHub(Acc, opts) {
       ws.ctx = { room: null, seat: null }; return;
     }
 
+    if (m.t === 'setpublic') {
+      const r = ws.ctx.room;
+      if (!r || ws.ctx.seat !== 0 || r.seats[1] || r.bot || r.tour || r.g) return;
+      r.public = !!m.on; broadcast(r); return;
+    }
+    if (m.t === 'lobby') {
+      const list = [];
+      rooms.forEach((r) => {
+        if (list.length >= 30 || !r.public || r.seats[1] || r.bot || r.tour || r.g) return;
+        const s0 = r.seats[0]; if (!s0 || !s0.ws) return;
+        if (blockedBy(ws, s0) || (ws.user && s0.ws.blocked && s0.ws.blocked.has(ws.user.id))) return;
+        list.push({ code: r.code, name: s0.name, avatar: s0.avatar || '', target: r.target, notimer: r.timer === 0 });
+      });
+      send(ws, { t: 'lobby', rooms: list }); return;
+    }
     if (m.t === 'create') {
       if (opts && opts.allow && !opts.allow(ws, 'room', 60, 60000)) { send(ws, { t: 'err', code: 'busy' }); return; }
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;

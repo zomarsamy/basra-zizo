@@ -46,6 +46,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    pubT: 'غرف مفتوحة', pubHost: 'خلّي الغرفة مفتوحة للكل', pubNone: 'مفيش غرف مفتوحة دلوقتي. اعمل غرفة وافتحها للكل وهتظهر هنا.', pubJoin: 'ادخل', pubTimerOff: 'من غير مؤقت', pubGoal: 'لحد {n}', pubOne: 'جولة واحدة',
     autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', timerOn: '30 ثانية', timerOff: 'بدون وقت', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
     cpuResumeT: 'عندك لعبة ضد الكمبيوتر لسه ماخلصتش',
     vol: 'مستوى الصوت', volL: 'واطي', volM: 'متوسط', volH: 'عالي',
@@ -106,6 +107,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    pubT: 'Open rooms', pubHost: 'Open this room to everyone', pubNone: 'No open rooms right now. Create one and open it to everyone.', pubJoin: 'Join', pubTimerOff: 'No timer', pubGoal: 'To {n}', pubOne: 'Single round',
     autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', timerOn: '30 seconds', timerOff: 'No timer', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
     cpuResumeT: 'You have an unfinished game vs the computer',
     vol: 'Volume', volL: 'Low', volM: 'Medium', volH: 'High',
@@ -323,6 +325,7 @@ function netSend(m) {
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
+  if (m.t === 'lobby') { lobbyRender(m.rooms || []); return; }
   if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
   else if (m.t === 'err') {
     pending = null;
@@ -592,7 +595,7 @@ function homeHTML() {
     '<p class="sub timernote">' + t('timerNote') + '</p>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
-    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button></div>' +
+    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button><button class="btn" data-act="lobby" title="' + t('pubT') + '">🌐</button></div>' +
     '<button class="btn block" data-act="random">' + t('random') + '</button>' +
     '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
@@ -687,7 +690,8 @@ function gameHTML() {
         (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
         '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
-        (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div></div>';
+        (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div>' +
+        (mode === 'online' && !s.bot ? '<label class="pubsw"><input type="checkbox" data-act="setpub"' + (s.pub ? ' checked' : '') + '> ' + t('pubHost') + '</label>' : '') + '</div>';
     } else h += s.spec ? '<p class="msg">' + t('specDone') + '</p>' : (s.auto ? roundHTML(s) : resultHTML(s));
     h += '</section>';
   }
@@ -772,6 +776,17 @@ function openModal(kind, html) {
   m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
 }
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.dataset.kind = ''; }
+let lobbyT = null;
+function lobbyStop() { clearInterval(lobbyT); lobbyT = null; }
+function lobbyModal() {
+  openModal('lobby', '<h2>' + t('pubT') + '</h2><div id="lobbylist" class="lobbylist"><p class="sub">…</p></div>' + closeBtn());
+  const ask = () => { if (($('#modal') || {}).dataset && $('#modal').dataset.kind === 'lobby') netSend({ t: 'lobby' }); else lobbyStop(); };
+  ask(); lobbyStop(); lobbyT = setInterval(ask, 4000);
+}
+function lobbyRender(rooms) {
+  const el = $('#lobbylist'); if (!el) return;
+  el.innerHTML = rooms.length ? rooms.map((r) => '<div class="lrow">' + (avatarHTML(r.avatar) || '<span class="av" style="--h:150">🙂</span>') + '<span class="lnm"><b>' + esc(r.name) + '</b><small>' + (r.target ? t('pubGoal', { n: r.target }) : t('pubOne')) + (r.notimer ? ' · ' + t('pubTimerOff') : '') + '</small></span><button class="btn primary" data-act="joinpub" data-code="' + esc(r.code) + '">' + t('pubJoin') + '</button></div>').join('') : '<p class="sub">' + t('pubNone') + '</p>';
+}
 function rpStop() { if (rp && rp.timer) clearInterval(rp.timer); if (rp) rp.timer = null; }
 function rpHTML() {
   const st = rp.states[rp.i], lr = lastRound, n = rp.states.length - 1, me = lr.you;
@@ -1162,7 +1177,10 @@ document.addEventListener('click', (e) => {
     case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
     case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }; store.set('stats', stats); statsModal(); break;
     case 'leave': leaveGame(); break;
-    case 'close': rpStop(); closeModal(); break;
+    case 'close': rpStop(); lobbyStop(); closeModal(); break;
+    case 'lobby': lobbyModal(); break;
+    case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;
+    case 'joinpub': { lobbyStop(); closeModal(); const ci = $('#cd'); if (ci) { ci.value = el.dataset.code; const jb = document.querySelector('[data-act="join"]'); if (jb) jb.click(); } break; }
     case 'replay': replayModal(); break;
     case 'rpgo': rpGo(el.dataset.d); break;
     default: break;
