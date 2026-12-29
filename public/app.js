@@ -33,6 +33,7 @@ const I18N = {
     lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +10 نقط', waitOpp: 'استنى لحد ما الخصم يلعب.',
     howTo: 'اختار كروت من الأرض لو عايز تاخدها، وبعدها اضغط على كارت من إيدك مرتين (أو زرار النزول). الإطار الأخضر يعني اختيارك مظبوط مع الكارت ده.',
     win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
+    fairOk: '✅ الخلط عشوائي ومتحقَّق منه', fairShort: '✅ خلط موثّق', fairBad: '⚠️ فشل التحقق من الخلط', replayB: '🔁 شوف الجولة تاني', replayT: 'إعادة الجولة', rpMove: 'النقلة', rpStart: 'التوزيعة الأولى', rpFloor: 'الأرض', rpPlay: 'تشغيل', rpPause: 'إيقاف', rpTook: 'أخد', rpDrop: 'نزّل', rpBasra: 'بصرة!', fairHow: 'بصمة الخلط اتبعتت قبل ما الجولة تبدأ، والبذرة اتكشفت في الآخر. المتصفح بيعيد الخلط ويقارنه بكروتك.',
     rCards: 'الكروت', rCardPts: 'نقط الكروت', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
     tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 10 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
@@ -92,6 +93,7 @@ const I18N = {
     lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +10 points', waitOpp: 'Wait for your opponent to play.',
     howTo: 'Select floor cards if you want to capture, then tap a card in your hand twice (or press Play). A green frame means your selection works with that card.',
     win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
+    fairOk: '✅ Shuffle verified as fair', fairShort: '✅ Verified shuffle', fairBad: '⚠️ Shuffle verification failed', replayB: '🔁 Replay the round', replayT: 'Round replay', rpMove: 'Move', rpStart: 'Initial deal', rpFloor: 'Floor', rpPlay: 'Play', rpPause: 'Pause', rpTook: 'took', rpDrop: 'dropped', rpBasra: 'Basra!', fairHow: 'The shuffle fingerprint was sent before the round started and the seed is revealed at the end. Your browser redoes the shuffle and compares it with your cards.',
     rCards: 'Cards', rCardPts: 'Card points', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
     tieNote: 'Cards tied ({n} each), so each player gets 10 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
@@ -365,7 +367,10 @@ const Local = {
     if (this.gameNo > 0) this.starter = 1 - this.starter;
     clearTimeout(this.autoT);
     this.gameNo++; this.matchOver = false;
-    this.g = keep ? G.nextGame(this.g.floor, this.starter, this.gameNo, total, rnd) : G.freshGame(this.starter, this.gameNo, total, rnd);
+    const sb = new Uint8Array(16); crypto.getRandomValues(sb);
+    this.proof = { seed: Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join(''), kind: keep ? 'next' : 'fresh', prevFloor: keep ? this.g.floor.slice() : [], starter: this.starter, gameNo: this.gameNo, total: total.slice() };
+    this.moves = [];
+    this.g = G.dealFromProof(this.proof);
     this.emit(); this.schedule();
   },
   view() {
@@ -376,7 +381,7 @@ const Local = {
       deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''], autos: [!!this.auto, false],
       auto: g.status === 'done' && this.target > 0 && !this.matchOver
     };
-    if (g.status === 'done') v.scores = G.scoresOf(g);
+    if (g.status === 'done') { v.scores = G.scoresOf(g); if (this.proof) { v.proof = this.proof; v.moves = this.moves || []; } }
     return JSON.parse(JSON.stringify(v));
   },
   emit() { onState(this.view()); this.persist(); },
@@ -384,17 +389,17 @@ const Local = {
   persist() {
     const g = this.g;
     if (!g || (g.status === 'done' && (this.target === 0 || this.matchOver))) { store.set('cpuSave', null); return; }
-    store.set('cpuSave', { g: g, gameNo: this.gameNo, starter: this.starter, target: this.target, names: this.names, ts: Date.now() });
+    store.set('cpuSave', { g: g, proof: this.proof || null, moves: this.moves || [], gameNo: this.gameNo, starter: this.starter, target: this.target, names: this.names, ts: Date.now() });
   },
   restore(sv) {
-    this.g = sv.g; this.gameNo = sv.gameNo; this.starter = sv.starter; this.target = sv.target; this.names = sv.names; this.matchOver = false;
+    this.g = sv.g; this.proof = sv.proof || null; this.moves = sv.moves || []; this.gameNo = sv.gameNo; this.starter = sv.starter; this.target = sv.target; this.names = sv.names; this.matchOver = false;
     this.emit(); this.schedule();
     if (this.g.status === 'done' && this.target > 0) { const g0 = this.g; this.autoT = setTimeout(() => { if (this.g === g0) this.newGame(); }, 2000); }
   },
   play(seat, card, selArr) {
     const g = this.g; if (!g || g.status !== 'playing' || g.turn !== seat || g.hands[seat].indexOf(card) < 0) return;
     const next = G.applyPlay(g, seat, card, selArr || []); if (!next) return;
-    this.g = next;
+    this.g = next; if (this.moves) this.moves.push([seat, card, (selArr || []).slice()]);
     if (next.status === 'done' && this.target > 0) { const tt = next.total; this.matchOver = Math.max(tt[0], tt[1]) >= this.target && tt[0] !== tt[1]; }
     this.emit(); this.schedule();
     if (next.status === 'done' && this.target > 0 && !this.matchOver) {
@@ -426,8 +431,31 @@ const Local = {
 function send(m) { if (mode === 'local') Local.handle(m); else netSend(m); }
 
 /* ---------- استقبال الحالة ---------- */
+let rec = null, lastRound = null, rp = null;
+function verifyRound(ns, key) {
+  if (!rec || rec.key !== key || !rec.commit) return null;
+  const p = ns.proof;
+  if (G.sha256hex(p.seed) !== rec.commit) return 'bad';
+  const st = G.replayStates(p, ns.moves || []);
+  if (!st) return 'bad';
+  const init = st[0], end = st[st.length - 1], j = JSON.stringify;
+  if (rec.floor && (j(init.floor) !== j(rec.floor) || (!ns.spec && j(init.hands[ns.you]) !== j(rec.hand)))) return 'bad';
+  if (end.capt.join() !== ns.capt.join() || end.basra.join() !== ns.basra.join()) return 'bad';
+  return 'ok';
+}
+function trackRound(ns) {
+  const key = ns.code + ':' + ns.gameNo;
+  if (ns.status === 'playing' && ns.commit) {
+    if (!rec || rec.key !== key) rec = { key: key, commit: ns.commit, floor: null, hand: null };
+    if (ns.rev === 1 && !rec.floor) { rec.floor = ns.floor.slice(); rec.hand = ns.hand.slice(); }
+  }
+  if (ns.status === 'done' && ns.proof) {
+    ns.vf = ns.commit ? verifyRound(ns, key) : null;
+    lastRound = { proof: ns.proof, moves: ns.moves || [], names: ns.names.slice(), you: ns.you };
+  }
+}
 function onState(ns) {
-  const prev = S; S = ns;
+  const prev = S; S = ns; trackRound(ns);
   if (inviteAfter && ns.status === 'waiting') { netSend({ t: 'invite', to: inviteAfter, code: ns.code }); toast(t('invSent')); inviteAfter = null; }
   const same = prev && prev.code === ns.code && prev.gameNo === ns.gameNo;
   deadlineAt = ns.remain ? Date.now() + ns.remain : 0;
@@ -595,7 +623,7 @@ function resultHTML(s) {
   if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
   const cardPts = (i) => tie ? 10 : (s.capt[i] > s.capt[1 - i] ? 20 : 0);
-  return '<div class="result"><h2>' + title + '</h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
+  return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
     '<tr><td>' + t('rCardPts') + '</td><td>' + cardPts(v) + '</td><td>' + cardPts(o) + '</td></tr>' +
     '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 10</td><td>' + s.basra[o] + ' × 10</td></tr>' +
@@ -744,6 +772,39 @@ function openModal(kind, html) {
   m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
 }
 function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; m.dataset.kind = ''; }
+function rpStop() { if (rp && rp.timer) clearInterval(rp.timer); if (rp) rp.timer = null; }
+function rpHTML() {
+  const st = rp.states[rp.i], lr = lastRound, n = rp.states.length - 1, me = lr.you;
+  const mini = (id) => cardHTML(id).replace('class="c"', 'class="c" style="--w:42px"');
+  const row = (ids) => '<div class="rprow">' + (ids.length ? ids.map(mini).join('') : '<span class="none">—</span>') + '</div>';
+  let what = t('rpStart');
+  if (rp.i > 0) {
+    const l = st.last, who = lr.names[l.by] || '';
+    what = esc(who) + ' ' + (l.took.length ? t('rpTook') + ' ' + (l.took.length + 1) : t('rpDrop')) + (l.basra ? ' · ' + t('rpBasra') : '');
+  }
+  return '<h2>' + t('replayT') + '</h2><p class="sub rpwhat">' + t('rpMove') + ' ' + rp.i + ' / ' + n + ' — ' + what + '</p>' +
+    '<div class="rpbox"><b>' + esc(lr.names[1 - me] || '') + '</b>' + row(st.hands[1 - me]) + '<b>' + t('rpFloor') + '</b>' + row(st.floor) + '<b>' + esc(lr.names[me] || '') + '</b>' + row(st.hands[me]) + '</div>' +
+    '<div class="rpctl"><button class="btn" data-act="rpgo" data-d="start" aria-label="⏮">⏮</button><button class="btn" data-act="rpgo" data-d="-1" aria-label="◀">◀</button>' +
+    '<button class="btn primary" data-act="rpgo" data-d="play">' + (rp.timer ? t('rpPause') : t('rpPlay')) + '</button>' +
+    '<button class="btn" data-act="rpgo" data-d="1" aria-label="▶">▶</button><button class="btn" data-act="rpgo" data-d="end" aria-label="⏭">⏭</button></div>' + closeBtn();
+}
+function replayModal() {
+  if (!lastRound) return;
+  const states = G.replayStates(lastRound.proof, lastRound.moves); if (!states) return;
+  rpStop(); rp = { states: states, i: 0, timer: null };
+  openModal('replay', rpHTML());
+}
+function rpGo(d) {
+  if (!rp) return;
+  const n = rp.states.length - 1;
+  if (d === 'play') {
+    if (rp.timer) rpStop(); else { if (rp.i >= n) rp.i = 0; rp.timer = setInterval(() => { if (rp.i >= n) { rpStop(); } else rp.i++; rpRender(); }, 900); }
+  } else {
+    rpStop(); rp.i = d === 'start' ? 0 : d === 'end' ? n : Math.max(0, Math.min(n, rp.i + (+d)));
+  }
+  rpRender();
+}
+function rpRender() { const sh = document.querySelector('#modal[data-kind="replay"] .sheet'); if (sh && rp) sh.innerHTML = rpHTML(); }
 const closeBtn = () => '<button class="btn" data-act="close">' + t('close') + '</button>';
 function rulesModal() { openModal('rules', '<h2>' + t('rulesT') + '</h2><ul>' + RULES[lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + closeBtn()); }
 function aboutModal() {
@@ -913,7 +974,7 @@ function installModal() {
 }
 function menuModal() {
   openModal('menu', '<h2>' + t('menu') + '</h2><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
-    '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button>' +
+    (lastRound ? '<button class="btn" data-act="replay">' + t('replayB') + '</button>' : '') + '<button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="install">' + t('install') + '</button>' +
     '<button class="btn" data-act="about">' + t('about') + '</button><button class="btn" data-act="leave">' + t('leave') + '</button>' + closeBtn());
 }
 function chatModal() {
@@ -1101,7 +1162,9 @@ document.addEventListener('click', (e) => {
     case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
     case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }; store.set('stats', stats); statsModal(); break;
     case 'leave': leaveGame(); break;
-    case 'close': closeModal(); break;
+    case 'close': rpStop(); closeModal(); break;
+    case 'replay': replayModal(); break;
+    case 'rpgo': rpGo(el.dataset.d); break;
     default: break;
   }
 });

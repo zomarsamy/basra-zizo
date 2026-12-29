@@ -44,7 +44,8 @@ function createHub(Acc, opts) {
       auto: !!(g && g.status === 'done' && room.target > 0 && !room.matchOver),
       autos: room.seats.map((s) => !!(s && s.auto)), watchers: room.watchers ? room.watchers.size : 0
     };
-    if (g && g.status === 'done') v.scores = G.scoresOf(g);
+    v.commit = room.commit || '';
+    if (g && g.status === 'done') { v.scores = G.scoresOf(g); if (room.proof) { v.proof = room.proof; v.moves = room.moves || []; } }
     return v;
   }
   /* المتفرّج بيشوف الأرض والأسماء والنتيجة، من غير كروت أي لاعب */
@@ -82,7 +83,12 @@ function createHub(Acc, opts) {
     const keep = room.g && room.g.status === 'done' && !room.matchOver;
     room.matchOver = false; room.rematch = [false, false];
     if (!keep) room.pointsDone = false;
-    room.g = keep ? G.nextGame(room.g.floor, room.starter, room.gameNo, total, randInt) : G.freshGame(room.starter, room.gameNo, total, randInt);
+    /* خلط عادل: البذرة بتتولّد عشوائي، وبصمتها (commit) بتتبعت أول الجولة، والبذرة نفسها بتتكشف آخر الجولة */
+    const sb = new Uint8Array(16); crypto.getRandomValues(sb);
+    const seed = Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join('');
+    room.proof = { seed, kind: keep ? 'next' : 'fresh', prevFloor: keep ? room.g.floor.slice() : [], starter: room.starter, gameNo: room.gameNo, total: total.slice() };
+    room.commit = G.sha256hex(seed); room.moves = [];
+    room.g = G.dealFromProof(room.proof);
     afterMove(room);
   }
   function doPlay(room, seat, card, sel) {
@@ -92,7 +98,7 @@ function createHub(Acc, opts) {
     const clean = Array.isArray(sel) ? sel.filter((x) => Number.isInteger(x)).slice(0, 54) : [];
     const next = G.applyPlay(g, seat, card, clean);
     if (!next) return false;
-    room.g = next;
+    room.g = next; if (room.moves) room.moves.push([seat, card, clean]);
     if (next.status === 'done' && room.target > 0) {
       const t = next.total;
       room.matchOver = Math.max(t[0], t[1]) >= room.target && t[0] !== t[1];
