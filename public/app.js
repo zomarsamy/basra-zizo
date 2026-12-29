@@ -46,6 +46,7 @@ const I18N = {
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
+    shareRes: 'خلّصت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى العب معايا', shareResW: 'كسبت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى اتحداني',
     bMonth: 'الشهر ده', bYear: 'السنة دي', bAll: 'الكل',
     pubT: 'غرف مفتوحة', pubHost: 'خلّي الغرفة مفتوحة للكل', pubNone: 'مفيش غرف مفتوحة دلوقتي. اعمل غرفة وافتحها للكل وهتظهر هنا.', pubJoin: 'ادخل', pubTimerOff: 'من غير مؤقت', pubGoal: 'لحد {n}', pubOne: 'جولة واحدة',
     autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', timerOn: '30 ثانية', timerOff: 'بدون وقت', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
@@ -108,6 +109,7 @@ const I18N = {
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
+    shareRes: 'Finished a Basra game {a} - {b} on Basra Zizo 🃏 come play with me', shareResW: 'Won a Basra game {a} - {b} on Basra Zizo 🃏 come challenge me',
     bMonth: 'This month', bYear: 'This year', bAll: 'All time',
     pubT: 'Open rooms', pubHost: 'Open this room to everyone', pubNone: 'No open rooms right now. Create one and open it to everyone.', pubJoin: 'Join', pubTimerOff: 'No timer', pubGoal: 'To {n}', pubOne: 'Single round',
     autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', timerOn: '30 seconds', timerOff: 'No timer', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
@@ -629,7 +631,7 @@ function resultHTML(s) {
   if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
   const cardPts = (i) => tie ? 10 : (s.capt[i] > s.capt[1 - i] ? 20 : 0);
-  return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
+  return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (navigator.share && !s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
     '<tr><td>' + t('rCardPts') + '</td><td>' + cardPts(v) + '</td><td>' + cardPts(o) + '</td></tr>' +
     '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 10</td><td>' + s.basra[o] + ' × 10</td></tr>' +
@@ -1192,6 +1194,7 @@ document.addEventListener('click', (e) => {
     case 'leave': leaveGame(); break;
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
+    case 'shareres': { const v = S.you, sc = S.scores.sc, w = sc[v] > sc[1 - v]; navigator.share({ title: t('name'), text: t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[1 - v] }), url: location.origin + '/' }).catch(() => {}); break; }
     case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;
     case 'joinpub': { lobbyStop(); closeModal(); const ci = $('#cd'); if (ci) { ci.value = el.dataset.code; const jb = document.querySelector('[data-act="join"]'); if (jb) jb.click(); } break; }

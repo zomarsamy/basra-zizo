@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /stats.html
+Disallow: /api/
+Sitemap: https://zizo.basra.workers.dev/sitemap.xml
