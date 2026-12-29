@@ -591,7 +591,7 @@ function resumeCard() {
 }
 function homeHTML() {
   const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
-  return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + t('language') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
+  return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + (lang === 'ar' ? 'English' : 'العربية') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
     '<section class="panel">' + resumeCard() + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
