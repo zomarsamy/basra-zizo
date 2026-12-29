@@ -1,3 +1,4 @@
+/* © 2026 Omar Samy. All rights reserved. Basra Zizo (بصرة زيزو). Unauthorized copying or republishing is prohibited. */
 /* قواعد لعبة البصرة، مشتركة بين السيرفر والمتصفح */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

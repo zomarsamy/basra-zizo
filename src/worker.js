@@ -1,3 +1,4 @@
+/* © 2026 Omar Samy. All rights reserved. Basra Zizo (بصرة زيزو). Unauthorized copying or republishing is prohibited. */
 /* Cloudflare Worker: بيقدّم الموقع (الملفات الثابتة) وبيوصّل اللاعبين بالـ Hub عبر WebSocket */
 import { DurableObject } from 'cloudflare:workers';
 import { createAccounts } from '../accounts.js';
@@ -21,6 +22,7 @@ export class Hub extends DurableObject {
     this.hub = createHub(this.acc, {
       count: (k) => this.count(k),
       isBanned: (uid) => !!this.bans[uid],
+      allow: (ws, kind, limit, windowMs) => this.ipAllow((ws && ws.ip) || 'local', kind, limit, windowMs),
       logEvent: (kind, rec) => this.logEvent(kind, rec),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
@@ -75,13 +77,26 @@ export class Hub extends DurableObject {
     } catch (e) { console.warn('push failed', String(e)); this.logEvent('errors', { where: 'push', msg: String(e).slice(0, 300) }); }
   }
 
-  fetch() {
+  /* حدود الحماية لكل IP: اتصالات متزامنة، رسائل في الدقيقة، وإنشاء غرف */
+  ipAllow(ip, kind, limit, windowMs) {
+    const now = Date.now(), k = kind + ':' + ip; this.rl = this.rl || new Map();
+    let e = this.rl.get(k); if (!e || now - e.t > windowMs) { e = { t: now, n: 0 }; this.rl.set(k, e); }
+    if (this.rl.size > 5000) { for (const [kk, v] of this.rl) if (now - v.t > 120000) this.rl.delete(kk); }
+    return ++e.n <= limit;
+  }
+  fetch(request) {
+    const ip = (request && request.headers.get('CF-Connecting-IP')) || 'local';
+    this.ipConns = this.ipConns || new Map();
+    if ((this.ipConns.get(ip) || 0) >= 60 || !this.ipAllow(ip, 'conn', 120, 60000)) return new Response('Too many connections', { status: 429 });
+    this.ipConns.set(ip, (this.ipConns.get(ip) || 0) + 1);
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
+    server.ip = ip;
     this.hub.connect(server);
     /* أي خطأ في معالجة رسالة بيتسجّل بدل ما يطلع كخطأ غير معالَج ويوقع الاتصال */
-    server.addEventListener('message', (e) => { try { this.hub.message(server, typeof e.data === 'string' ? e.data : ''); } catch (err) { console.warn('hub.message failed', String(err)); this.logEvent('errors', { where: 'message', msg: String(err && err.stack || err).slice(0, 500) }); } });
-    const end = () => { try { this.hub.close(server); } catch (err) { console.warn('hub.close failed', String(err)); this.logEvent('errors', { where: 'close', msg: String(err && err.stack || err).slice(0, 500) }); } };
+    server.addEventListener('message', (e) => { if (typeof e.data !== 'string' || e.data.length > 4096) { if (typeof e.data !== 'string' || e.data.length > 65536) { try { server.close(1009, 'too big'); } catch (er) { /* تجاهل */ } } return; } if (!this.ipAllow(ip, 'msg', 3000, 60000)) return; try { this.hub.message(server, typeof e.data === 'string' ? e.data : ''); } catch (err) { console.warn('hub.message failed', String(err)); this.logEvent('errors', { where: 'message', msg: String(err && err.stack || err).slice(0, 500) }); } });
+    let ended = false;
+    const end = () => { if (ended) return; ended = true; this.ipConns.set(ip, Math.max(0, (this.ipConns.get(ip) || 1) - 1)); try { this.hub.close(server); } catch (err) { console.warn('hub.close failed', String(err)); this.logEvent('errors', { where: 'close', msg: String(err && err.stack || err).slice(0, 500) }); } };
     server.addEventListener('close', end);
     server.addEventListener('error', end);
     return new Response(null, { status: 101, webSocket: client });
@@ -93,6 +108,9 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === '/ws') {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
+      /* بنقبل الاتصال بس من صفحات الموقع نفسه، عشان محدّش يستخدم السيرفر بتاعك من موقع تاني */
+      const origin = request.headers.get('Origin');
+      if (origin) { let ok = false; try { ok = new URL(origin).host === new URL(request.url).host; } catch (e) { /* تجاهل */ } if (!ok) return new Response('Forbidden origin', { status: 403 }); }
       return env.HUB.get(env.HUB.idFromName('main')).fetch(request);
     }
     if (pathname === '/config.json') { let push = ''; try { push = await env.HUB.get(env.HUB.idFromName('main')).getPublicKey(); } catch (e) { /* تجاهل */ } return Response.json(Object.assign({ push }, createAccounts(env).config), { headers: { 'cache-control': 'no-cache' } }); }

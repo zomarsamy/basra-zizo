@@ -1,6 +1,8 @@
 /* بصرة زيزو: واجهة اللعبة (أونلاين + ضد الكمبيوتر من غير نت) */
+/* © 2026 Omar Samy. All rights reserved. Basra Zizo (بصرة زيزو), game concept by Mohamed Hamdy (Zizo). Copying, redistributing or republishing this code, design or content without written permission is prohibited. */
 (function () {
 'use strict';
+try { const fl = document.querySelector('link[data-fonts]'); if (fl) fl.media = 'all'; } catch (e) { /* تجاهل */ }
 const G = window.BasraGame;
 const $ = (s) => document.querySelector(s);
 
@@ -568,7 +570,7 @@ function homeHTML() {
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
     '<button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="tour">' + t('tourBtn') + '</button></nav>' +
-    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · ' + t('free') + '</p></footer></main>';
+    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · <a class="lnk" href="/terms.html">' + (lang === 'ar' ? 'الشروط' : 'Terms') + '</a> · ' + t('free') + ' · © 2026' + '</p></footer></main>';
 }
 let pendingCode = '';
 try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }

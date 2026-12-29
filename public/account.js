@@ -1,3 +1,4 @@
+/* © 2026 Omar Samy. All rights reserved. Basra Zizo (بصرة زيزو). Unauthorized copying or republishing is prohibited. */
 /* حسابات اللاعبين: تسجيل، أصحاب، إحصائيات (بتكلم Supabase مباشرة بمفتاح عام، والحماية بـ RLS) */
 (function () {
 'use strict';

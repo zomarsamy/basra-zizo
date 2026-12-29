@@ -1,3 +1,4 @@
+/* © 2026 Omar Samy. All rights reserved. Basra Zizo (بصرة زيزو). Unauthorized copying or republishing is prohibited. */
 'use strict';
 /* قلب اللعبة: الغرف والأدوار والطابور والدعوات. مستقل عن مكان التشغيل (Cloudflare أو Node)،
    بياخد أي socket فيه send() و close() و readyState، والـ adapter هو اللي بيربط الأحداث. */
@@ -180,6 +181,7 @@ function createHub(Acc, opts) {
   }
   function tourHandle(ws, m) {
     if (m.t === 'tcreate') {
+      if (opts && opts.allow && !opts.allow(ws, 'room', 60, 60000)) { send(ws, { t: 'err', code: 'busy' }); return; }
       if (tours.size > 300) { send(ws, { t: 'err', code: 'busy' }); return; }
       const p = tourPlayer(ws, m); if (!p) return;
       const T = { code: newCode(), players: [p], stage: 'lobby', semis: [], final: null, champ: null };
@@ -314,6 +316,7 @@ function createHub(Acc, opts) {
       return;
     }
     if (m.t === 'queue') {
+      if (opts && opts.allow && !opts.allow(ws, 'room', 60, 60000)) { send(ws, { t: 'err', code: 'busy' }); return; }
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
       dequeue(ws);
       const i = queue.findIndex((q) => q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id) && !blockedBy(ws, { uid: q.ws.user && q.ws.user.id }) && !blockedBy(q.ws, { uid: ws.user && ws.user.id }));
@@ -344,6 +347,7 @@ function createHub(Acc, opts) {
     }
 
     if (m.t === 'create') {
+      if (opts && opts.allow && !opts.allow(ws, 'room', 60, 60000)) { send(ws, { t: 'err', code: 'busy' }); return; }
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
       if (rooms.size > 2000) { send(ws, { t: 'err', code: 'busy' }); return; }
       const r = {
