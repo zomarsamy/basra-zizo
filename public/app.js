@@ -163,12 +163,13 @@ const RULES = {
 };
 
 /* ---------- تخزين وإعدادات ---------- */
+let toSent = '';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('bz.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
 };
 let settings = Object.assign(
-  { sound: true, vol: 'mid', vibrate: true, theme: 'dark', table: 'onyx', cards: 'normal', lvl: 'normal', timerMode: '30', hint: false, celebrate: true, lang: null },
+  { sound: true, vol: 'mid', vibrate: true, theme: 'dark', table: 'onyx', cards: 'normal', lvl: 'normal', timerMode: '30', toMode: 'smart', hint: false, celebrate: true, lang: null },
   store.get('settings', {})
 );
 // التصميم الفخم (أسود وذهبي): مرة واحدة بس بنحوّل الإعدادات القديمة، وبعدها اللاعب يختار اللي يعجبه
@@ -345,7 +346,7 @@ setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 function onServer(m) {
   if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab) e.innerHTML = (m.champ ? '<div class="champ">' + t(m.period === 'year' ? 'champY' : 'champM') + ': <b>' + esc(m.champ.username) + '</b> · ' + m.champ.points + ' ' + t('pts') + '</div>' : '') + (m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'); return; }
   if (m.t === 'lobby') { lobbyRender(m.rooms || []); return; }
-  if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
+  if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); if (!m.spec && m.code !== toSent) { toSent = m.code; setTimeout(() => netSend({ t: 'topref', v: settings.toMode || 'smart' }), 250); } onState(m); }
   else if (m.t === 'err') {
     pending = null;
     if (m.code === 'notfound') store.set('session', null);
@@ -850,6 +851,7 @@ function setRow(label, ctl) { return '<div class="setrow"><span>' + label + '</s
 const sw = (k) => '<input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '>';
 const TABLE_LOCK = { royal: 150, rose: 300, night: 500 };
 const myPts = () => (AU() && AU().points) || 0;
+const TO_OPTS = () => lang === 'ar' ? [['smart', 'الكمبيوتر يلعب حركة ذكية مكاني'], ['auto', 'الكمبيوتر يكمّل مكاني لحد ما أرجع'], ['min', 'يلعب أصغر ورقة بس']] : [['smart', 'Computer plays a smart move'], ['auto', 'Computer plays until I return'], ['min', 'Plays lowest card only']];
 const TIMER_OPTS = () => [15, 20, 30, 45, 60, 90, 120].map((n) => [String(n), lang === 'ar' ? n + ' ثانية' : n + ' seconds']).concat([['none', lang === 'ar' ? 'بلا وقت' : 'No timer']]);
 const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? ' disabled' : '') + '>' + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? '🔒 ' + o[1] + ' (⭐' + TABLE_LOCK[o[0]] + ')' : o[1]) + '</option>').join('') + '</select>';
 function settingsModal() {
@@ -857,6 +859,7 @@ function settingsModal() {
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
     setRow(t('noTimerT'), sel2('timerMode', TIMER_OPTS())) +
+    setRow(lang === 'ar' ? 'لو الوقت خلص ولعبتش' : 'If time runs out', sel2('toMode', TO_OPTS())) +
     setRow(t('blockedT'), '<button class="btn" data-act="blocked">' + t('blockedOpen') + ' (' + Object.keys(store.get('blockedN', {})).length + ')</button>') +
     setRow(t('pushT'), '<button class="btn" data-act="pushon">' + t('pushOn') + '</button>') +
     setRow(t('vol'), sel2('vol', [['low', t('volL')], ['mid', t('volM')], ['high', t('volH')]])) +
@@ -1224,7 +1227,7 @@ document.addEventListener('input', (e) => { if (e.target.id === 'fname') onFrien
 document.addEventListener('change', (e) => {
   if (e.target.id === 'gl') { const c = $('#glc'); c.hidden = e.target.value !== 'c'; if (!c.hidden) c.focus(); return; }
   const k = e.target.dataset && e.target.dataset.set; if (!k) return;
-  settings[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  settings[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'toMode' && mode === 'online') netSend({ t: 'topref', v: settings.toMode });
   if (k === 'lang') settings.langChosen = true;
   applySettings();
   if (k === 'lang') { Object.keys(faceCache).forEach((x) => delete faceCache[x]); settingsModal(); }

@@ -254,7 +254,9 @@ function createHub(Acc, opts) {
   function autoPlay(room, seat) {
     const g = room.g; if (!g || g.status !== 'playing' || g.turn !== seat) return;
     const sx = room.seats[seat];
-    if (sx && !sx.bot) { sx.missed = (sx.missed || 0) + 1; if (sx.missed >= 2) sx.auto = true; } /* غاب دورين ورا بعض: الكمبيوتر يلعب مكانه لحد ما يرجع */
+    const mode = sx && !sx.bot ? (sx.to || 'smart') : 'min';
+    if (sx && !sx.bot) { sx.missed = (sx.missed || 0) + 1; if (mode === 'auto' || sx.missed >= 2) sx.auto = true; } /* 'auto': الكمبيوتر يكمّل مكانه من أول مرة؛ غير كده بعد غياب دورين */
+    if (mode !== 'min') { const h = G.botFor(g.floor, g.hands[seat], 'normal'); doPlay(room, seat, h.card, h.take); return; }
     let low = g.hands[seat][0];
     g.hands[seat].forEach((c) => { if (G.VAL(c) < G.VAL(low)) low = c; });
     doPlay(room, seat, low, []);
@@ -424,6 +426,7 @@ function createHub(Acc, opts) {
     if (!room) return;
     room.touched = now;
 
+    if (m.t === 'topref') { const sx = room.seats[seat]; if (sx && ['smart', 'auto', 'min'].includes(m.v)) sx.to = m.v; return; }
     if (m.t === 'autopilot') {
       const sx = room.seats[seat]; if (!sx) return;
       sx.auto = !!m.on; sx.missed = 0;
