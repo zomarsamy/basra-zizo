@@ -29,7 +29,7 @@ async function act(o,msg){
   var t=await window.BasraAccount.token();
   await fetch('/api/admin',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:JSON.stringify(o)});load();
 }
-function fmt(ms){return new Date(ms).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
+function fmt(ms){return new Date(ms).toLocaleString('ar-EG',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}
 function ban(uid,name){return btn('حظر','mini danger',function(){act({act:'ban',uid:uid,name:name},'تحظر '+name+' من اللعبة؟')})}
 function renderAdmin(d){
   var since=Date.now()-86400000,ne=(d.errors||[]).filter(function(x){return x.at>since}).length,nr=(d.reports||[]).filter(function(x){return x.at>since}).length,al=$('alert');
@@ -79,7 +79,7 @@ async function openProfile(id,quiet){
     var line=el('p');line.appendChild(el('span',null,p.online?('🟢 أونلاين: '+(ST[p.online.state]||p.online.state)+(p.online.vs?' ضد '+p.online.vs:'')):'⚪ أوفلاين'+(p.lastSeen?' · آخر نشاط '+fmt(p.lastSeen):'')));box.appendChild(line);
     if(p.online&&p.online.code){var a=el('a',null,' 👀 تفرّج');a.href='/?w='+p.online.code;a.target='_blank';line.appendChild(a)}
     var S=p.stats||{};
-    var kv=el('div','kv');[['الإيميل',p.email||'—'],['طريقة الدخول',p.provider||'—'],['انضم',p.created?fmt(Date.parse(p.created)):'—'],['آخر دخول',p.lastSignIn?fmt(Date.parse(p.lastSignIn)):'—'],['النقاط',S.points],['ألعاب',S.games],['فوز',S.wins],['خسارة',S.losses],['بصرات',S.basras],['أفضل سلسلة',S.best_streak],['مخفي من الترتيب',p.hidden?'أيوه':'لا']].forEach(function(x){var d=el('div');d.appendChild(el('b',null,x[1]==null?'—':String(x[1])));d.appendChild(el('small',null,x[0]));kv.appendChild(d)});box.appendChild(kv);
+    var kv=el('div','kv');[['الإيميل',p.email||'—'],['طريقة الدخول',p.provider||'—'],['انضم',p.created?fmt(Date.parse(p.created)):'—'],['آخر دخول',p.lastSignIn?fmt(Date.parse(p.lastSignIn)):'—'],['النقاط',S.points],['ألعاب',S.games],['فوز',S.wins],['خسارة',S.losses],['بصرات',S.basras],['أفضل سلسلة',S.best_streak],['مخفي من الترتيب',p.hidden?'أيوه':'لا']].forEach(function(x){var d=el('div',x[0]==='الإيميل'?'wide':null);d.appendChild(el('b',null,x[1]==null?'—':String(x[1])));d.appendChild(el('small',null,x[0]));kv.appendChild(d)});box.appendChild(kv);
     var ac=el('p');
     if(p.banned)ac.appendChild(btn('فك الحظر','mini',function(){act({act:'unban',uid:id},null).then(function(){U.banned[id]=0;openProfile(id)})}).node);
     else ac.appendChild(btn('حظر','mini danger',function(){act({act:'ban',uid:id,name:p.name},'تحظر '+p.name+' من اللعبة؟').then(function(){U.banned[id]=1;openProfile(id)})}).node);

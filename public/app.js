@@ -265,11 +265,18 @@ function faceSVG(id) {
   else if (r > 10) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
     // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
-    const lbl = fig === 'j' ? '<text class="lbl" x="30" y="8.6" text-anchor="middle">أسد</text>' : fig === 'q' ? '<text class="lbl" x="30" y="8.6" text-anchor="middle">لبوة</text>' : '';
-    const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/>' + lbl + '<use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
-    inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
-      half + '<g transform="rotate(180 50 70)">' + half + '</g>' +
-      '<line x1="20" y1="70" x2="80" y2="70" stroke="#2b2430" stroke-width=".4"/>';
+    if (fig === 'j' || fig === 'q') {
+      // الأسد واللبوة: رسمة واحدة كاملة على الكارت كله، ومكتوب اسمها فوق
+      inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
+        '<g transform="translate(20 15)"><use href="#fig-' + fig + '"/></g>' +
+        '<text class="lbl" x="50" y="19.4" text-anchor="middle">' + (fig === 'j' ? 'أسد' : 'لبوة') + '</text>' +
+        '<use href="#su-' + sym + '" x="22.5" y="14.5" width="11" height="11"/>';
+    } else {
+      const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/><use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
+      inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
+        half + '<g transform="rotate(180 50 70)">' + half + '</g>' +
+        '<line x1="20" y1="70" x2="80" y2="70" stroke="#2b2430" stroke-width=".4"/>';
+    }
   } else {
     const ps = r >= 9 ? 18 : r >= 7 ? 22 : 25, hp = ps / 2;
     // الرموز اللي في النص السفلي مقلوبة لكل الأنواع، زي أي كوتشينة تقليدية
@@ -606,7 +613,7 @@ function homeHTML() {
     '<section class="panel">' + (inviteCode ? '<div class="resume invite"><span>' + t('inviteIn') + ' <b>' + esc(inviteCode) + '</b></span><button class="btn primary" data-act="join">' + t('inviteGo') + '</button></div>' : resumeCard()) + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
-    '<p class="sub timernote">' + t('timerNote') + '</p>' +
+    '<label class="f tmr">⏱ ' + t('noTimerT') + '<select data-set="timerMode">' + TIMER_OPTS().map((o) => '<option value="' + o[0] + '"' + (String(settings.timerMode) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
     '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button><button class="btn" data-act="lobby" title="' + t('pubT') + '">🌐</button></div>' +
@@ -658,14 +665,14 @@ function gameHTML() {
   if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">🃏 <b>' + s.deck + '</b></span>';
   if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
-  let h = '<main class="app game' + (playing ? ' playing' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
+  let h = '<main class="app game' + (playing ? ' playing' : '') + (playing && s.turn === me ? ' myturn' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
     '<button class="icon-btn" data-act="mute" aria-label="' + t('mute') + '">' + (settings.sound ? '🔊' : '🔇') + '</button>' +
     (mode && !s.spec && s.status === 'playing' ? '<button class="icon-btn' + ((s.autos && s.autos[me]) ? ' apon' : '') + '" data-act="autopilot" aria-label="' + t('autoT') + '" title="' + t('autoT') + '">🤖</button>' : '') +
     (mode && !s.spec ? '<button class="icon-btn" data-act="chat" aria-label="' + t('chatT') + '">💬<span class="dotb" id="chatbadge"' + (unread ? '' : ' hidden') + '>' + unread + '</span></button>' : '') +
     '<button class="icon-btn" data-act="menu" aria-label="' + t('menu') + '">☰</button></div></header>' + tbar;
 
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
-  const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1"><span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
+  const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1">' + (playing && s.turn === i ? (isMe ? '<span class="tb me">🔔 ' + (lang === 'ar' ? 'دورك' : 'Your turn') + '</span>' : '<span class="tb">' + (lang === 'ar' ? 'بيلعب…' : 'Playing…') + '</span>') : '') + '<span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
     '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
@@ -799,7 +806,7 @@ function lobbyModal() {
 }
 function lobbyRender(rooms) {
   const el = $('#lobbylist'); if (!el) return;
-  el.innerHTML = rooms.length ? rooms.map((r) => '<div class="lrow">' + (avatarHTML(r.avatar) || '<span class="av" style="--h:150">🙂</span>') + '<span class="lnm"><b>' + esc(r.name) + '</b><small>' + (r.target ? t('pubGoal', { n: r.target }) : t('pubOne')) + (r.notimer ? ' · ' + t('pubTimerOff') : '') + '</small></span><button class="btn primary" data-act="joinpub" data-code="' + esc(r.code) + '">' + t('pubJoin') + '</button></div>').join('') : '<p class="sub">' + t('pubNone') + '</p>';
+  el.innerHTML = rooms.length ? rooms.map((r) => '<div class="lrow">' + (avatarHTML(r.avatar) || '<span class="av" style="--h:150">🙂</span>') + '<span class="lnm"><b>' + esc(r.name) + '</b><small>' + (r.target ? t('pubGoal', { n: r.target }) : t('pubOne')) + (r.notimer ? ' · ' + t('pubTimerOff') : (r.secs && r.secs !== 30 ? ' · ⏱ ' + r.secs + (lang === 'ar' ? ' ث' : 's') : '')) + '</small></span><button class="btn primary" data-act="joinpub" data-code="' + esc(r.code) + '">' + t('pubJoin') + '</button></div>').join('') : '<p class="sub">' + t('pubNone') + '</p>';
 }
 function rpStop() { if (rp && rp.timer) clearInterval(rp.timer); if (rp) rp.timer = null; }
 function rpHTML() {
@@ -843,12 +850,13 @@ function setRow(label, ctl) { return '<div class="setrow"><span>' + label + '</s
 const sw = (k) => '<input type="checkbox" data-set="' + k + '"' + (settings[k] ? ' checked' : '') + '>';
 const TABLE_LOCK = { royal: 150, rose: 300, night: 500 };
 const myPts = () => (AU() && AU().points) || 0;
+const TIMER_OPTS = () => [15, 20, 30, 45, 60, 90, 120].map((n) => [String(n), lang === 'ar' ? n + ' ثانية' : n + ' seconds']).concat([['none', lang === 'ar' ? 'بلا وقت' : 'No timer']]);
 const sel2 = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (settings[k] === o[0] ? ' selected' : '') + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? ' disabled' : '') + '>' + (k === 'table' && TABLE_LOCK[o[0]] && myPts() < TABLE_LOCK[o[0]] ? '🔒 ' + o[1] + ' (⭐' + TABLE_LOCK[o[0]] + ')' : o[1]) + '</option>').join('') + '</select>';
 function settingsModal() {
   openModal('settings', '<h2>' + t('settings') + '</h2>' +
     setRow(t('sound'), sw('sound')) + setRow(t('vibrate'), sw('vibrate')) +
     setRow(t('theme'), sel2('theme', [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]])) +
-    setRow(t('noTimerT'), sel2('timerMode', [['30', t('timerOn')], ['none', t('timerOff')]])) +
+    setRow(t('noTimerT'), sel2('timerMode', TIMER_OPTS())) +
     setRow(t('blockedT'), '<button class="btn" data-act="blocked">' + t('blockedOpen') + ' (' + Object.keys(store.get('blockedN', {})).length + ')</button>') +
     setRow(t('pushT'), '<button class="btn" data-act="pushon">' + t('pushOn') + '</button>') +
     setRow(t('vol'), sel2('vol', [['low', t('volL')], ['mid', t('volM')], ['high', t('volH')]])) +
@@ -1113,7 +1121,7 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       const goal = readGoal(); store.set('goal', goal);
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: goal, notimer: settings.timerMode === 'none' }); break;
+      netSend({ t: 'create', token: token, name: n, target: goal, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'resume': {
       const n = readName(); if (!n) break;
@@ -1130,7 +1138,7 @@ document.addEventListener('click', (e) => {
     case 'random': {
       const n = readName(); if (!n) break;
       mode = 'online'; pending = 'queue'; homeErr = '';
-      netSend({ t: 'queue', token: token, name: n, notimer: settings.timerMode === 'none' }); break;
+      netSend({ t: 'queue', token: token, name: n, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'unqueue': searching = false; netSend({ t: 'unqueue' }); mode = null; pending = null; closeModal(); break;
     case 'acceptinvite': { const c = el.dataset.code; closeModal(); if (S) leaveGame(); mode = 'online'; pending = 'join'; netSend({ t: 'join', code: c, token: token, name: playerName || (AU() && AU().username) || '' }); break; }
@@ -1152,7 +1160,7 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       closeModal(); inviteAfter = uid;
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0), notimer: settings.timerMode === 'none' }); break;
+      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0), notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'back': backAction(); break;
     case 'stay': closeModal(); break;
