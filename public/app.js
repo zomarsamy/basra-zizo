@@ -37,7 +37,7 @@ const I18N = {
     rCards: 'الكروت', rCardPts: 'نقط الكروت', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
     tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 10 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
-    table: 'ثيم الطاولة', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
+    table: 'ثيم الطاولة', tOnyx: 'أسود ملكي', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
     hintOn: 'تفعيل زرار التلميح', celebrate: 'احتفال البصرة', language: 'اللغة', resetStats: 'مسح الإحصائيات', close: 'إغلاق',
     installTitle: 'تثبيت التطبيق', installBtn: 'ثبّت دلوقتي',
     installAndroid: 'أندرويد (Chrome): اضغط قايمة النقط التلاتة، وبعدها "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".',
@@ -102,7 +102,7 @@ const I18N = {
     rCards: 'Cards', rCardPts: 'Card points', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
     tieNote: 'Cards tied ({n} each), so each player gets 10 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
-    table: 'Table theme', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
+    table: 'Table theme', tOnyx: 'Royal black', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
     hintOn: 'Enable hint button', celebrate: 'Basra celebration', language: 'Language', resetStats: 'Reset stats', close: 'Close',
     installTitle: 'Install the app', installBtn: 'Install now',
     installAndroid: 'Android (Chrome): open the three-dot menu, then "Install app" or "Add to Home screen".',
@@ -168,9 +168,11 @@ const store = {
   set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
 };
 let settings = Object.assign(
-  { sound: true, vol: 'mid', vibrate: true, theme: 'auto', table: 'green', cards: 'normal', lvl: 'normal', timerMode: '30', hint: false, celebrate: true, lang: null },
+  { sound: true, vol: 'mid', vibrate: true, theme: 'dark', table: 'onyx', cards: 'normal', lvl: 'normal', timerMode: '30', hint: false, celebrate: true, lang: null },
   store.get('settings', {})
 );
+// التصميم الفخم (أسود وذهبي): مرة واحدة بس بنحوّل الإعدادات القديمة، وبعدها اللاعب يختار اللي يعجبه
+if (!settings.lux) { settings.lux = 1; settings.table = 'onyx'; if (settings.theme === 'auto') settings.theme = 'dark'; }
 // العربي هو الافتراضي دايمًا، ومتتغيرش غير لو اللاعب اختار بنفسه
 if (!settings.langChosen || !settings.lang) settings.lang = 'ar';
 let stats = Object.assign({ games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }, store.get('stats', {}));
@@ -249,11 +251,11 @@ function faceSVG(id) {
   if (faceCache[id]) return faceCache[id];
   if (id === G.JOKER) {
     const star = (cx, cy, R, r, fill) => { let pts = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; pts += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' '; } return '<polygon points="' + pts + '" fill="' + fill + '"/>'; };
-    const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + (lang === 'ar' ? 'جوكر' : 'Joker') + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/>' +
-      '<rect x="12" y="14" width="76" height="112" rx="5" fill="#f7f0dc" stroke="#7a2a8f" stroke-width="1.2"/>' +
-      star(50, 58, 30, 13, '#c6283b') + star(50, 58, 17, 7, '#e2a42b') +
-      '<circle cx="30" cy="100" r="6" fill="#2b7a6e"/><circle cx="50" cy="106" r="6" fill="#3f7fd6"/><circle cx="70" cy="100" r="6" fill="#7a2a8f"/>' +
-      '<g class="cr">' + star(10.5, 20, 7, 3, '#c6283b') + '</g><g transform="rotate(180 50 70)">' + star(10.5, 20, 7, 3, '#c6283b') + '</g></svg>';
+    const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + (lang === 'ar' ? 'جوكر' : 'Joker') + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/><rect class="gf" x="2.2" y="2.2" width="95.6" height="135.6" rx="6.3"/>' +
+      '<rect x="12" y="14" width="76" height="112" rx="5" fill="#f7f0dc" stroke="#b8923a" stroke-width="1.2"/>' +
+      star(50, 58, 30, 13, '#15120c') + star(50, 58, 17, 7, '#e8b92f') +
+      '<circle cx="30" cy="100" r="6" fill="#b8923a"/><circle cx="50" cy="106" r="6" fill="#e8b92f"/><circle cx="70" cy="100" r="6" fill="#8a6d1d"/>' +
+      '<g class="cr">' + star(10.5, 20, 7, 3, '#15120c') + '</g><g transform="rotate(180 50 70)">' + star(10.5, 20, 7, 3, '#15120c') + '</g></svg>';
     faceCache[id] = out; return out;
   }
   const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
@@ -263,7 +265,8 @@ function faceSVG(id) {
   else if (r > 10) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
     // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
-    const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/><use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
+    const lbl = fig === 'j' ? '<text class="lbl" x="30" y="8.6" text-anchor="middle">أسد</text>' : fig === 'q' ? '<text class="lbl" x="30" y="8.6" text-anchor="middle">لبوة</text>' : '';
+    const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/>' + lbl + '<use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
     inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
       half + '<g transform="rotate(180 50 70)">' + half + '</g>' +
       '<line x1="20" y1="70" x2="80" y2="70" stroke="#2b2430" stroke-width=".4"/>';
@@ -274,7 +277,7 @@ function faceSVG(id) {
       (p[1] > 70 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
   }
   const label = (RL[r] || r) + ' ' + (lang === 'ar' ? SUIT_AR[s] : SUIT_EN[s]);
-  const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + label + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/>' +
+  const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + label + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/><rect class="gf" x="2.2" y="2.2" width="95.6" height="135.6" rx="6.3"/>' +
     '<g class="' + cls + '">' + corner + '</g><g class="' + cls + '" transform="rotate(180 50 70)">' + corner + '</g><g class="' + cls + '">' + inner + '</g></svg>';
   faceCache[id] = out; return out;
 }
@@ -850,7 +853,7 @@ function settingsModal() {
     setRow(t('pushT'), '<button class="btn" data-act="pushon">' + t('pushOn') + '</button>') +
     setRow(t('vol'), sel2('vol', [['low', t('volL')], ['mid', t('volM')], ['high', t('volH')]])) +
     setRow(t('lvl'), sel2('lvl', [['easy', t('lvE')], ['normal', t('lvN')], ['hard', t('lvH')]])) +
-    setRow(t('table'), sel2('table', [['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')], ['royal', t('tRoyal')], ['rose', t('tRose')], ['night', t('tNight')]])) +
+    setRow(t('table'), sel2('table', [['onyx', t('tOnyx')], ['green', t('tGreen')], ['blue', t('tBlue')], ['wood', t('tWood')], ['royal', t('tRoyal')], ['rose', t('tRose')], ['night', t('tNight')]])) +
     setRow(t('cardSize'), sel2('cards', [['normal', t('csNormal')], ['big', t('csBig')]])) +
     setRow(t('hintOn'), sw('hint')) + setRow(t('celebrate'), sw('celebrate')) +
     setRow(t('language'), sel2('lang', [['ar', 'العربية'], ['en', 'English']])) +
