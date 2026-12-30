@@ -94,6 +94,40 @@ async function adminStats() {
   return out;
 }
 
+/* قايمة كل المستخدمين للأدمن (بحث بالاسم، 30 في الصفحة) */
+async function adminUsers(q, off) {
+  if (!SECRET) return null;
+  const h = svcHeaders();
+  q = String(q || '').replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 24); off = Math.max(0, Math.min(100000, +off || 0));
+  try {
+    const path = '/rest/v1/profiles?select=id,username,avatar,created_at,hide_board&order=created_at.desc&limit=30&offset=' + off + (q ? '&username=ilike.' + encodeURIComponent('*' + q + '*') : '');
+    const r = await call(path, { headers: Object.assign({ prefer: 'count=exact' }, h) });
+    if (!r.ok) return null;
+    const total = +((/\/(\d+)/.exec(r.headers.get('content-range') || '') || [])[1] || 0);
+    const rows = await r.json();
+    const ids = rows.map((x) => x.id).join(',');
+    const st = {};
+    if (ids) { const sr = await call('/rest/v1/stats?select=user_id,games,wins,points&user_id=in.(' + ids + ')', { headers: h }); if (sr.ok) (await sr.json()).forEach((x) => { st[x.user_id] = x; }); }
+    return { total: total, users: rows.map((x) => ({ id: x.id, name: x.username, avatar: x.avatar || '', created: x.created_at, hidden: !!x.hide_board, points: (st[x.id] || {}).points || 0, games: (st[x.id] || {}).games || 0, wins: (st[x.id] || {}).wins || 0 })) };
+  } catch (e) { return null; }
+}
+/* بروفايل لاعب واحد للأدمن: بيانات الحساب + الإحصائيات */
+async function adminUser(uid) {
+  if (!SECRET || typeof uid !== 'string' || !/^[0-9a-f-]{36}$/i.test(uid)) return null;
+  const h = svcHeaders(), out = { id: uid };
+  try {
+    const [p, s, a] = await Promise.all([
+      call('/rest/v1/profiles?select=username,avatar,created_at,hide_board&id=eq.' + uid, { headers: h }),
+      call('/rest/v1/stats?select=*&user_id=eq.' + uid, { headers: h }),
+      call('/auth/v1/admin/users/' + uid, { headers: h })
+    ]);
+    if (p.ok) { const x = (await p.json())[0]; if (x) { out.name = x.username; out.avatar = x.avatar || ''; out.created = x.created_at; out.hidden = !!x.hide_board; } }
+    if (s.ok) out.stats = (await s.json())[0] || null;
+    if (a.ok) { const x = await a.json(); out.email = x.email || ''; out.lastSignIn = x.last_sign_in_at || ''; out.provider = (x.app_metadata && x.app_metadata.provider) || ''; }
+    return out.name ? out : null;
+  } catch (e) { return null; }
+}
+
 /* فحص جاهزية قاعدة البيانات (بيرجّع true/false بس، من غير أي بيانات أو أسرار) */
 async function diag() {
   const out = { secretSet: !!SECRET, serviceKeyWorks: false, profilesAvatar: false, profilesHideBoard: false, statsPoints: false, topPlayersRpc: false };
@@ -113,7 +147,7 @@ async function diag() {
   return out;
 }
 
-return { verify, recordResult, addPoints, diag, adminStats, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
+return { verify, recordResult, addPoints, diag, adminStats, adminUsers, adminUser, config: { url: URL_, key: PUB }, canRecord: !!SECRET };
 }
 
 module.exports = { createAccounts };

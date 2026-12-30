@@ -77,6 +77,7 @@ function createHub(Acc, opts) {
     }
     broadcast(room);
   }
+  const track = (uid, name, kind, text) => { try { if (uid && opts && opts.track) opts.track(uid, name, kind, text); } catch (e) { /* تجاهل */ } };
   const seasonAdd = (uid, name, avatar, delta, hide) => { try { if (uid && opts && opts.season) opts.season(uid, name, avatar, delta, !!hide); } catch (e) { /* تجاهل */ } };
   function startGame(room) {
     room.gameNo++; if (room.seats[0] && room.seats[1]) count('games');
@@ -233,6 +234,7 @@ function createHub(Acc, opts) {
     [0, 1].forEach((i) => {
       const me = sc[i], op = sc[1 - i];
       Acc.recordResult(room.seats[i].uid, { outcome: me > op ? 'win' : me < op ? 'loss' : 'tie', basras: g.basra[i] });
+      track(room.seats[i].uid, room.seats[i].name, 'game', (me > op ? 'كسب' : me < op ? 'خسر' : 'تعادل') + ' ضد ' + room.seats[1 - i].name + ' (' + me + '-' + op + ')');
     });
   }
   function botMove(room) {
@@ -278,6 +280,7 @@ function createHub(Acc, opts) {
         ws.user = u || null;
         if (u) online.set(u.id, ws);
         if (u && opts && opts.isBanned && opts.isBanned(u.id)) { ws.user = null; online.delete(u.id); send(ws, { t: 'banned' }); try { ws.close(); } catch (e) { /* تجاهل */ } return; }
+        if (u) track(u.id, u.username, 'login', 'دخل اللعبة');
         send(ws, u ? { t: 'authed', id: u.id, username: u.username, avatar: u.avatar } : { t: 'autherr' });
       }).catch(() => { send(ws, { t: 'autherr' }); });
       return;
@@ -299,12 +302,14 @@ function createHub(Acc, opts) {
         const key = room.code + ':' + (o.uid || o.name); ws.reported = ws.reported || new Set();
         if (!ws.reported.has(key) && ws.reported.size < 20) {
           ws.reported.add(key); count('reports');
+          track(ws.user && ws.user.id, ws.user && ws.user.username, 'report', 'بلّغ عن ' + o.name); track(o.uid, o.name, 'report', 'اتبلّغ عنه من ' + (ws.user ? ws.user.username : 'ضيف'));
           if (opts && opts.logEvent) opts.logEvent('reports', { by: ws.user ? ws.user.username : 'ضيف', byId: ws.user ? ws.user.id : null, against: o.name, againstId: o.uid || null, code: room.code });
         }
         send(ws, { t: 'reported' }); return;
       }
       if (!o.uid || !ws.user) { send(ws, { t: 'blockerr' }); return; }
       (ws.blocked = ws.blocked || new Set()).add(o.uid);
+      track(ws.user.id, ws.user.username, 'block', 'حظر ' + o.name); track(o.uid, o.name, 'block', 'اتحظر من ' + ws.user.username);
       if (opts && opts.logEvent) opts.logEvent('blocks', { by: ws.user.username, byId: ws.user.id, against: o.name, againstId: o.uid });
       send(ws, { t: 'blocked', uid: o.uid, name: o.name }); return;
     }
@@ -385,7 +390,7 @@ function createHub(Acc, opts) {
         target: Number.isInteger(m.target) && m.target >= 10 && m.target <= 500 ? m.target : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
         deadline: 0, turnTimer: null, botTimer: null
       };
-      rooms.set(r.code, r);
+      rooms.set(r.code, r); if (ws.user) track(ws.user.id, ws.user.username, 'room', 'فتح غرفة ' + r.code);
       attach(ws, r, 0);
       if (r.bot) { r.seats[1] = { bot: true, name: 'الكمبيوتر', ws: null }; startGame(r); }
       else broadcast(r);
@@ -403,7 +408,7 @@ function createHub(Acc, opts) {
       }
       if (r.seats[1] || r.bot) { send(ws, { t: 'err', code: 'full' }); return; }
       r.seats[1] = { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null };
-      attach(ws, r, 1);
+      attach(ws, r, 1); if (ws.user) track(ws.user.id, ws.user.username, 'room', 'دخل غرفة ' + r.code);
       startGame(r);
       return;
     }

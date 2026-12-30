@@ -53,12 +53,53 @@ function renderAdmin(d){
   else er.appendChild(table(d.errors.slice(0,30).map(function(r){return[fmt(r.at),r.where,r.msg.slice(0,160)]}),['الوقت','فين','الخطأ']));
   document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){act({act:'clear',kind:b.dataset.clear},'تمسح السجل؟')}});
 }
+
+var U={q:'',off:0,open:null,banned:{}};
+async function adminGet(qs){var t=await window.BasraAccount.token();var r=await fetch('/api/admin?'+qs,{cache:'no-store',headers:{authorization:'Bearer '+t}});if(!r.ok)throw 0;return r.json()}
+async function loadUsers(){
+  try{
+    var d=await adminGet('users=1&q='+encodeURIComponent(U.q)+'&off='+U.off);
+    $('utotal').textContent='('+d.total+')';
+    var box=$('ulist');box.textContent='';
+    if(!d.users.length){box.appendChild(el('small',null,'مفيش نتايج'));return}
+    box.appendChild(table(d.users.map(function(u){return[u.name+(U.banned[u.id]?' ⛔':''),new Date(u.created).toLocaleDateString('ar-EG'),String(u.points),String(u.games),btn('بروفايل','mini',function(){openProfile(u.id)})]}),['الاسم','انضم','النقاط','ألعاب','']));
+    $('uprev').disabled=U.off<=0;$('unext').disabled=U.off+30>=d.total;
+  }catch(e){$('ulist').textContent='مقدرتش أجيب القايمة'}
+}
+var KIND={login:'🔑',game:'🎮',report:'🚩',block:'🚫',room:'🚪',admin:'⛔'};
+async function openProfile(id,quiet){
+  U.open=id;var box=$('uprof');box.hidden=false;
+  try{
+    var p=await adminGet('user='+encodeURIComponent(id));
+    if(U.open!==id)return;
+    box.textContent='';
+    var h=el('h2',null,'👤 '+p.name);box.appendChild(h);
+    var line=el('p');line.appendChild(el('span',null,p.online?('🟢 أونلاين: '+(ST[p.online.state]||p.online.state)+(p.online.vs?' ضد '+p.online.vs:'')):'⚪ أوفلاين'+(p.lastSeen?' · آخر نشاط '+fmt(p.lastSeen):'')));box.appendChild(line);
+    if(p.online&&p.online.code){var a=el('a',null,' 👀 تفرّج');a.href='/?w='+p.online.code;a.target='_blank';line.appendChild(a)}
+    var S=p.stats||{};
+    var kv=el('div','kv');[['الإيميل',p.email||'—'],['طريقة الدخول',p.provider||'—'],['انضم',p.created?fmt(Date.parse(p.created)):'—'],['آخر دخول',p.lastSignIn?fmt(Date.parse(p.lastSignIn)):'—'],['النقاط',S.points],['ألعاب',S.games],['فوز',S.wins],['خسارة',S.losses],['بصرات',S.basras],['أفضل سلسلة',S.best_streak],['مخفي من الترتيب',p.hidden?'أيوه':'لا']].forEach(function(x){var d=el('div');d.appendChild(el('b',null,x[1]==null?'—':String(x[1])));d.appendChild(el('small',null,x[0]));kv.appendChild(d)});box.appendChild(kv);
+    var ac=el('p');
+    if(p.banned)ac.appendChild(btn('فك الحظر','mini',function(){act({act:'unban',uid:id},null).then(function(){U.banned[id]=0;openProfile(id)})}).node);
+    else ac.appendChild(btn('حظر','mini danger',function(){act({act:'ban',uid:id,name:p.name},'تحظر '+p.name+' من اللعبة؟').then(function(){U.banned[id]=1;openProfile(id)})}).node);
+    if(p.online)ac.appendChild(btn('طرد','mini',function(){act({act:'kick',uid:id},'تطرده دلوقتي؟')}).node);
+    ac.appendChild(btn('إغلاق','mini',function(){U.open=null;box.hidden=true}).node);box.appendChild(ac);
+    box.appendChild(el('h3',null,'سجل النشاط (آخر 40)'));
+    var tl=el('div','tl');if(!p.activity.length)tl.appendChild(el('small',null,'مفيش نشاط متسجّل لسه (بيبدأ من آخر تحديث)'));
+    p.activity.forEach(function(e){var r=el('div');r.appendChild(el('small',null,fmt(e.at)));r.appendChild(el('span',null,(KIND[e.k]||'•')+' '+e.x));tl.appendChild(r)});box.appendChild(tl);
+    if(!quiet)box.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){box.textContent='مقدرتش أجيب البروفايل'}
+}
+function openProfileQuiet(id){var y=window.scrollY;openProfile(id,true).then(function(){window.scrollTo(0,y)})}
+$('ugo').onclick=function(){U.q=$('uq').value.trim();U.off=0;loadUsers()};
+$('uq').onkeydown=function(e){if(e.key==='Enter')$('ugo').onclick()};
+$('uprev').onclick=function(){U.off=Math.max(0,U.off-30);loadUsers()};
+$('unext').onclick=function(){U.off+=30;loadUsers()};
 async function load(){
   try{
     var t=await window.BasraAccount.token();if(!t){show(true);return}
     var r=await fetch('/api/admin',{cache:'no-store',headers:{authorization:'Bearer '+t}});
     if(r.status===403){show(true,'الحساب ده مش مسموح له يشوف اللوحة.');return}
-    if(!r.ok)throw 0;show(false);var dd=await r.json();render(dd);renderAdmin(dd);
+    if(!r.ok)throw 0;show(false);var dd=await r.json();(dd.bans||[]).forEach(function(b){U.banned[b.uid]=1});render(dd);renderAdmin(dd);if(!U.loaded){U.loaded=1;loadUsers()}if(U.open&&!document.hidden)openProfileQuiet(U.open);
   }catch(e){$('note').textContent='مقدرتش أجيب الأرقام، هحاول تاني'}
 }
 $('gbtn').onclick=function(){window.BasraAccount.signInGoogle()};

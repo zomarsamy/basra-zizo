@@ -15,7 +15,7 @@ main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:4px 0 14px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;overflow-x:auto}
 .row{display:grid;grid-template-columns:76px 1fr 90px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
 .bar{height:10px;border-radius:99px;background:var(--b);min-width:2px}.num{color:var(--mut);text-align:left;direction:ltr}
-small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+small{color:var(--mut)}input[type=search]{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.tl{display:flex;flex-direction:column;gap:4px;font-size:13px}.tl div{display:flex;gap:8px}.tl small{min-width:96px}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}.kv div{background:var(--bg);border-radius:10px;padding:8px}.kv b{display:block;font-size:18px}button{font:inherit;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf71;margin-inline-end:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.25}}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bg)}.tag.playing,.tag.tour{background:#1d6b4a;color:#fff}.tag.waiting,.tag.queue{background:#e2a42b;color:#222}.mini{font:inherit;font-size:12px;padding:2px 8px;margin-inline-start:6px}.danger{background:#c6283b;color:#fff;border-color:#c6283b}.gate{text-align:center;padding:30px 10px}h2{font-size:15px;margin:0 0 8px}</style>
 </head>
 <body>
@@ -31,6 +31,8 @@ small{color:var(--mut)}button{font:inherit;padding:6px 12px;border-radius:10px;b
 <div class="panel"><h2>🚫 سجل الحظر بين اللاعبين <button class="mini" data-clear="blocks">مسح</button></h2><div id="blocks"></div></div>
 <div class="panel"><h2>⛔ المحظورين من اللعبة</h2><div id="bans"></div></div>
 <div class="panel"><h2>⚠️ أخطاء السيرفر <button class="mini" data-clear="errors">مسح</button></h2><div id="errors"></div></div>
+<div class="panel" id="uprof" hidden></div>
+<div class="panel"><h2>👥 كل المستخدمين <small id="utotal"></small></h2><p><input type="search" id="uq" placeholder="ابحث بالاسم" maxlength="24"> <button id="ugo">بحث</button></p><div id="ulist"></div><p><button id="uprev" class="mini">السابق</button> <button id="unext" class="mini">التالي</button></p></div>
 <h2>اللاعبين (قاعدة البيانات)</h2>
 <div class="cards" id="db"></div>
 <div class="panel"><h2>أعلى 5 بالنقاط</h2><div id="top"></div></div>

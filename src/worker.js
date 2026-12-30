@@ -25,6 +25,7 @@ export class Hub extends DurableObject {
       isBanned: (uid) => !!this.bans[uid],
       allow: (ws, kind, limit, windowMs) => this.ipAllow((ws && ws.ip) || 'local', kind, limit, windowMs),
       logEvent: (kind, rec) => this.logEvent(kind, rec),
+      track: (uid, name, kind, text) => this.trackAct(uid, name, kind, text),
       season: (uid, name, avatar, delta, hide) => this.seasonAdd(uid, name, avatar, delta, hide),
       board: (per) => this.seasonTop(per),
       champ: (per) => this.seasonChamp(per),
@@ -40,6 +41,25 @@ export class Hub extends DurableObject {
     (u[d] = u[d] || {})[k] = (u[d][k] || 0) + 1;
     const keys = Object.keys(u).sort(); while (keys.length > 30) delete u[keys.shift()];
     clearTimeout(this.saveT); this.saveT = setTimeout(() => this.ctx.storage.put('usage', this.usage), 5000);
+  }
+  /* سجل نشاط كل لاعب (آخر 40 حدث)، بيتشاف من بروفايل اللاعب في اللوحة */
+  async trackAct(uid, name, kind, text) {
+    try {
+      const key = 'act:' + uid, a = (await this.ctx.storage.get(key)) || { name: '', ev: [] }, now = Date.now();
+      const last = a.ev[0];
+      if (kind === 'login' && last && last.k === 'login' && now - last.at < 1800000) { a.last = now; await this.ctx.storage.put(key, a); return; }
+      a.name = String(name || a.name || '').slice(0, 24); a.last = now;
+      a.ev.unshift({ at: now, k: kind, x: String(text).slice(0, 120) }); if (a.ev.length > 40) a.ev.length = 40;
+      await this.ctx.storage.put(key, a);
+    } catch (e) { /* تجاهل */ }
+  }
+  async adminUsers(q, off) { return this.acc.adminUsers(q, off); }
+  async adminUser(uid) {
+    const p = await this.acc.adminUser(uid); if (!p) return null;
+    const a = (await this.ctx.storage.get('act:' + uid)) || { ev: [] };
+    const live = (this.hub.snapshot().people || []).find((x) => x.uid === uid) || null;
+    p.activity = a.ev; p.lastSeen = a.last || 0; p.online = live ? { state: live.state, vs: live.vs || '', code: live.code || '' } : null; p.banned = !!this.bans[uid];
+    return p;
   }
   /* ترتيب شهري وسنوي: النقاط بتتجمّع هنا في الـDO (من غير جداول جديدة) */
   seasonKeys() { const d = new Date().toISOString(); return { month: 'm:' + d.slice(0, 7), year: 'y:' + d.slice(0, 4) }; }
@@ -77,6 +97,7 @@ export class Hub extends DurableObject {
   async adminView() { return { usage: this.usage, live: this.hub.snapshot(), db: await this.acc.adminStats(), reports: this.logs.reports || [], blocks: this.logs.blocks || [], errors: this.logs.errors || [], bans: Object.entries(this.bans).map(([uid, b]) => Object.assign({ uid }, b)), at: Date.now() }; }
   /* أفعال الأدمن: حظر/فك حظر حساب، طرد فوري، مسح البلاغات */
   async adminAct(a) {
+    if ((a.act === 'ban' || a.act === 'unban') && typeof a.uid === 'string' && a.uid.length < 64) this.trackAct(a.uid, a.name, 'admin', a.act === 'ban' ? 'اتحظر من الأدمن' : 'اتفك الحظر عنه');
     if (a.act === 'ban' && typeof a.uid === 'string' && a.uid.length < 64) { this.bans[a.uid] = { name: String(a.name || '').slice(0, 24), at: Date.now() }; await this.ctx.storage.put('bans', this.bans); this.hub.kick(a.uid); }
     else if (a.act === 'unban' && typeof a.uid === 'string') { delete this.bans[a.uid]; await this.ctx.storage.put('bans', this.bans); }
     else if (a.act === 'kick' && typeof a.uid === 'string') this.hub.kick(a.uid);
@@ -155,6 +176,9 @@ export default {
       try { const r = await fetch(cfg.url + '/auth/v1/user', { headers: { apikey: cfg.key, authorization: auth } }); if (r.ok) u = await r.json(); } catch (e) { /* تجاهل */ }
       if (!u || !u.email || u.email.toLowerCase() !== ADMIN_EMAIL || !u.email_confirmed_at) return new Response('forbidden', { status: 403 });
       const stub = env.HUB.get(env.HUB.idFromName('main'));
+      const sp = new URL(request.url).searchParams;
+      if (sp.get('users')) return Response.json((await stub.adminUsers(sp.get('q') || '', sp.get('off'))) || { total: 0, users: [] }, { headers: { 'cache-control': 'no-store' } });
+      if (sp.get('user')) { const pr = await stub.adminUser(sp.get('user')); return pr ? Response.json(pr, { headers: { 'cache-control': 'no-store' } }) : new Response('not found', { status: 404 }); }
       if (request.method === 'POST') { let body = {}; try { body = await request.json(); } catch (e) { /* تجاهل */ } return Response.json(await stub.adminAct(body)); }
       return Response.json(await stub.adminView(), { headers: { 'cache-control': 'no-store' } });
     }
