@@ -726,7 +726,7 @@ function gameHTML() {
   h += '</section>';
   return h + '</main>';
 }
-const REACTS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
+const REACTS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'];
 let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
 
 /* بيصغّر كروت الأرض لحد ما كلها تظهر من غير سكرول */
@@ -1180,7 +1180,7 @@ document.addEventListener('click', (e) => {
     case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
     case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
-    case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
+    case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
     case 'copy': copyText(inviteLink()); break;
     case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;

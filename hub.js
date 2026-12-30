@@ -8,7 +8,14 @@ function createHub(Acc, opts) {
   const count = (opts && opts.count) || (() => {});
   const rooms = new Map(), conns = new Set();
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
+  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'];
+  /* فلتر شات بسيط: بيستبدل الشتايم الواضحة بـ *** (بعد توحيد الحروف وشيل التشكيل والتكرار) */
+  const normTok = (w) => w.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(.)\1{2,}/g, '$1').replace(/[^\p{L}\p{N}]/gu, '');
+  const BAD_STEM = ['شرموط', 'متناك', 'منيوك', 'كسمك', 'كسام', 'معرص', 'ديوث', 'قحبه', 'fuck', 'bitch', 'asshole', 'motherf', 'nigg', 'cunt'];
+  const BAD_EXACT = new Set(['خول', 'عرص', 'كس', 'زب', 'shit', 'dick', 'pussy', 'whore', 'slut']);
+  function maskBad(text) {
+    return text.split(/(\s+)/).map((w) => { const n = normTok(w); return n && (BAD_EXACT.has(n) || BAD_STEM.some((b) => n.indexOf(b) >= 0)) ? '***' : w; }).join('');
+  }
 
   const randInt = (n) => {
     const b = new Uint32Array(1), lim = 4294967296 - (4294967296 % n);
@@ -443,7 +450,7 @@ function createHub(Acc, opts) {
     if (m.t === 'chat') {
       const text = String(m.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
       if (!text) return;
-      const msg = { t: 'chat', from: seat, text, ts: now };
+      const msg = { t: 'chat', from: seat, text: maskBad(text), ts: now };
       room.seats.forEach((s, i) => { if (s && s.ws && (i === seat || !blockedBy(s.ws, room.seats[seat]))) send(s.ws, msg); });
     }
   }

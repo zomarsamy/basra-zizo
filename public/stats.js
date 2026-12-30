@@ -32,6 +32,8 @@ async function act(o,msg){
 function fmt(ms){return new Date(ms).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
 function ban(uid,name){return btn('حظر','mini danger',function(){act({act:'ban',uid:uid,name:name},'تحظر '+name+' من اللعبة؟')})}
 function renderAdmin(d){
+  var since=Date.now()-86400000,ne=(d.errors||[]).filter(function(x){return x.at>since}).length,nr=(d.reports||[]).filter(function(x){return x.at>since}).length,al=$('alert');
+  al.hidden=!(ne||nr);al.textContent=(ne?'⚠️ '+ne+' خطأ سيرفر آخر 24 ساعة  ':'')+(nr?'🚩 '+nr+' بلاغ جديد آخر 24 ساعة':'');document.title=((ne||nr)?'('+(ne+nr)+') ':'')+'لوحة المتابعة · بصرة زيزو';
   var L=d.live,bans=d.bans||[],banned={};bans.forEach(function(b){banned[b.uid]=1});
   var box=$('people');box.textContent='';
   if(!L.people.length)box.appendChild(el('small',null,'مفيش لاعبين مسجّلين أونلاين دلوقتي'));
