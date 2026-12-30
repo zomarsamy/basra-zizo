@@ -421,3 +421,4 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 @media (max-height:600px){.app.game:not(.playing) .tbl{min-height:0;padding:0;border:0}.app.game:not(.playing) .banner{padding:4px 10px}}
 .lobbylist{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto}.lrow{display:flex;align-items:center;gap:10px;border:1px solid var(--panel-line);border-radius:12px;padding:8px 10px}.lnm{flex:1;display:flex;flex-direction:column;min-width:0}.lnm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnm small{color:var(--muted)}.pubsw{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px;font-size:.9rem}
 .btabs{display:flex;gap:6px}.btabs .btn{flex:1;padding:8px 6px}.btabs .btn.on{background:var(--accent,#2f7d6b);color:#fff}
+.champ{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,gold 22%,transparent);font-size:.85rem;margin-bottom:6px}

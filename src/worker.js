@@ -27,6 +27,7 @@ export class Hub extends DurableObject {
       logEvent: (kind, rec) => this.logEvent(kind, rec),
       season: (uid, name, avatar, delta, hide) => this.seasonAdd(uid, name, avatar, delta, hide),
       board: (per) => this.seasonTop(per),
+      champ: (per) => this.seasonChamp(per),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
     });
@@ -54,6 +55,14 @@ export class Hub extends DurableObject {
     while (ms.length > 3) delete this.season[ms.shift()];
     while (ys.length > 2) delete this.season[ys.shift()];
     clearTimeout(this.seasonT); this.seasonT = setTimeout(() => this.ctx.storage.put('season', this.season), 3000);
+  }
+  seasonChamp(per) {
+    const d = new Date(); let key;
+    if (per === 'year') key = 'y:' + (d.getUTCFullYear() - 1);
+    else { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7); key = 'm:' + m; }
+    const b = this.season[key] || {};
+    const top = Object.keys(b).map((u) => b[u]).filter((e) => e.p > 0 && !e.h).sort((x, y) => y.p - x.p || (x.n < y.n ? -1 : 1))[0];
+    return top ? { username: top.n, avatar: top.a, points: top.p } : null;
   }
   seasonTop(per) {
     const b = this.season[this.seasonKeys()[per]] || {};

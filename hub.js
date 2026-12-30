@@ -362,7 +362,7 @@ function createHub(Acc, opts) {
     if (m.t === 'board') {
       if (!ws.user || !opts || !opts.board) return;
       const per = m.period === 'year' ? 'year' : 'month';
-      Promise.resolve(opts.board(per)).then((rows) => send(ws, { t: 'board', period: per, rows: rows || [] })).catch(() => {});
+      Promise.resolve(opts.board(per)).then((rows) => send(ws, { t: 'board', period: per, rows: rows || [], champ: (opts.champ && opts.champ(per)) || null })).catch(() => {});
       return;
     }
     if (m.t === 'lobby') {

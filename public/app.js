@@ -47,6 +47,8 @@ const I18N = {
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyDone: 'خلّصت التحدي', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
     shareRes: 'خلّصت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى العب معايا', shareResW: 'كسبت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى اتحداني',
+    inviteIn: '👋 صاحبك بيدعيك للعب في غرفة', inviteGo: 'ادخل دلوقتي',
+    champM: '🏆 بطل الشهر اللي فات', champY: '🏆 بطل السنة اللي فاتت',
     bMonth: 'الشهر ده', bYear: 'السنة دي', bAll: 'الكل',
     pubT: 'غرف مفتوحة', pubHost: 'خلّي الغرفة مفتوحة للكل', pubNone: 'مفيش غرف مفتوحة دلوقتي. اعمل غرفة وافتحها للكل وهتظهر هنا.', pubJoin: 'ادخل', pubTimerOff: 'من غير مؤقت', pubGoal: 'لحد {n}', pubOne: 'جولة واحدة',
     autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', timerOn: '30 ثانية', timerOff: 'بدون وقت', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
@@ -110,6 +112,8 @@ const I18N = {
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyDone: 'Completed', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
     shareRes: 'Finished a Basra game {a} - {b} on Basra Zizo 🃏 come play with me', shareResW: 'Won a Basra game {a} - {b} on Basra Zizo 🃏 come challenge me',
+    inviteIn: '👋 A friend invited you to room', inviteGo: 'Join now',
+    champM: '🏆 Last month\'s champion', champY: '🏆 Last year\'s champion',
     bMonth: 'This month', bYear: 'This year', bAll: 'All time',
     pubT: 'Open rooms', pubHost: 'Open this room to everyone', pubNone: 'No open rooms right now. Create one and open it to everyone.', pubJoin: 'Join', pubTimerOff: 'No timer', pubGoal: 'To {n}', pubOne: 'Single round',
     autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', timerOn: '30 seconds', timerOff: 'No timer', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
@@ -329,12 +333,13 @@ function netSend(m) {
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
-  if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab) e.innerHTML = m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'; return; }
+  if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab) e.innerHTML = (m.champ ? '<div class="champ">' + t(m.period === 'year' ? 'champY' : 'champM') + ': <b>' + esc(m.champ.username) + '</b> · ' + m.champ.points + ' ' + t('pts') + '</div>' : '') + (m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'); return; }
   if (m.t === 'lobby') { lobbyRender(m.rooms || []); return; }
   if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); onState(m); }
   else if (m.t === 'err') {
     pending = null;
     if (m.code === 'notfound') store.set('session', null);
+    if (inviteCode) { inviteCode = ''; pendingCode = ''; try { history.replaceState(null, '', location.pathname); } catch (e) { /* تجاهل */ } }
     if (!S) { mode = null; homeErr = t(m.code === 'full' ? 'full' : m.code === 'busy' ? 'busy' : 'notfound'); render(); }
     else toast(t(m.code === 'full' ? 'full' : 'notfound'));
     if (S && m.code === 'notfound') { S = null; mode = null; render(); }
@@ -464,6 +469,7 @@ function trackRound(ns) {
 }
 function onState(ns) {
   const prev = S; S = ns; trackRound(ns);
+  if (inviteCode) { inviteCode = ''; try { history.replaceState(null, '', location.pathname); } catch (e) { /* تجاهل */ } }
   if (inviteAfter && ns.status === 'waiting') { netSend({ t: 'invite', to: inviteAfter, code: ns.code }); toast(t('invSent')); inviteAfter = null; }
   const same = prev && prev.code === ns.code && prev.gameNo === ns.gameNo;
   deadlineAt = ns.remain ? Date.now() + ns.remain : 0;
@@ -594,7 +600,7 @@ function homeHTML() {
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + (lang === 'ar' ? 'English' : 'العربية') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel">' + resumeCard() + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
+    '<section class="panel">' + (inviteCode ? '<div class="resume invite"><span>' + t('inviteIn') + ' <b>' + esc(inviteCode) + '</b></span><button class="btn primary" data-act="join">' + t('inviteGo') + '</button></div>' : resumeCard()) + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
     '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
     '<p class="sub timernote">' + t('timerNote') + '</p>' +
@@ -608,8 +614,8 @@ function homeHTML() {
     '<button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="tour">' + t('tourBtn') + '</button></nav>' +
     '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · <a class="lnk" href="/terms.html">' + (lang === 'ar' ? 'الشروط' : 'Terms') + '</a> · ' + t('free') + ' · © 2026' + '</p></footer></main>';
 }
-let pendingCode = '';
-try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }
+let pendingCode = '', inviteCode = '';
+try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('r') && /^[A-Za-z0-9]{4}$/.test(qs.get('r'))) inviteCode = pendingCode; if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }
 
 function lastHTML(s) {
   const who = s.last ? (s.last.by === s.you ? t('you') : nameOf(s.last.by)) : '';
