@@ -229,7 +229,7 @@ const buzz = (p) => { if (settings.vibrate && navigator.vibrate) { try { navigat
 const SUITS = ['h', 'd', 's', 'c'];
 const ZIZO = { ar: 'محمد حمدي (زيزو)', en: 'Mohamed Hamdy (Zizo)' };
 const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
-const RL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+const RL = { 1: 'A', 11: 'J', 12: '5', 13: 'K' };
 const L = 34, C = 50, R = 66, L2 = 34, R2 = 66, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
 const LAYOUT = {
   2: [[C, T], [C, B]], 3: [[C, T], [C, M], [C, B]], 4: [[L, T], [R, T], [L, B], [R, B]],
@@ -259,10 +259,10 @@ function faceSVG(id) {
     const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
     // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
     if (fig === 'j' || fig === 'q') {
-      // الأسد واللبوة: رسمة واحدة كاملة على الكارت كله، ومكتوب اسمها فوق
+      // الأسد والعروسة: رسمة واحدة كاملة على الكارت كله، ومكتوب اسمها فوق
       inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
         '<g transform="translate(20 15)"><use href="#fig-' + fig + '"/></g>' +
-        '<text class="lbl" x="50" y="19.4" text-anchor="middle">' + (fig === 'j' ? 'أسد' : 'لبوة') + '</text>' +
+        '<text class="lbl" x="50" y="19.4" text-anchor="middle">' + (fig === 'j' ? 'أسد' : 'عروسة') + '</text>' +
         '<use href="#su-' + sym + '" x="22.5" y="14.5" width="11" height="11"/>';
     } else {
       const half = '<g transform="translate(20 12)"><use href="#fig-' + fig + '"/><use href="#su-' + sym + '" x="2.5" y="2.5" width="13" height="13"/></g>';
