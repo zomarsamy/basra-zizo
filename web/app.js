@@ -18,7 +18,7 @@ const I18N = {
     notfound: 'الغرفة مش موجودة. ممكن السيرفر كان نايم، ابدأ غرفة جديدة.', full: 'الغرفة مليانة.',
     busy: 'السيرفر مشغول دلوقتي، جرّب بعد شوية.', connecting: 'بنتصل…', connected: 'متصل', reconnecting: 'الاتصال انقطع، بنحاول نرجع…',
     you: 'إنت', opp: 'الخصم', cpu: 'الكمبيوتر', player: 'اللاعب {n}', yourTurn: 'دورك',     play: 'انزّل الكارت', clear: 'إلغاء الاختيار', best: 'اختار أكبر أكلة', hint: 'تلميح',
-    cardsW: 'كروت', basrasW: 'بصرات', deckLeft: 'باقي في الكوتشينة', floorEmpty: 'الأرض فاضية',
+    cardsW: 'كروت', sumW: 'مجموع', basrasW: 'بصرات', deckLeft: 'باقي في الكوتشينة', floorEmpty: 'الأرض فاضية',
     waitStart: 'الأرض فاضية لحد ما اللعبة تبدأ', waiting: 'في انتظار اللاعب التاني',     copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
     inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
     roundEnd: 'الجولة خلصت', roundNext: 'الجولة الجاية حالًا والورق اللي على الأرض زي ما هو · الهدف {n}',
@@ -27,10 +27,10 @@ const I18N = {
     newGame: 'لعبة جديدة', newMatch: 'ماتش جديد', leave: 'اخرج من الغرفة', noHand: 'إيدك فاضية',
     selSum: 'مجموع المحدد', cardVal: 'قيمة الكارت', noCap: 'مفيش أكل متاح دلوقتي',
     startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
-    lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +10 نقط',         win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
+    lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +5 نقط',         win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
     fairShort: '✅ خلط موثّق', fairBad: '⚠️ فشل التحقق من الخلط', replayB: '🔁 شوف الجولة تاني', replayT: 'إعادة الجولة', rpMove: 'النقلة', rpStart: 'التوزيعة الأولى', rpFloor: 'الأرض', rpPlay: 'تشغيل', rpPause: 'إيقاف', rpTook: 'أخد', rpDrop: 'نزّل', rpBasra: 'بصرة!', fairHow: 'بصمة الخلط اتبعتت قبل ما الجولة تبدأ، والبذرة اتكشفت في الآخر. المتصفح بيعيد الخلط ويقارنه بكروتك.',
-    rCards: 'الكروت', rCardPts: 'نقط الكروت', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
-    tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 10 نقط.', goalTxt: 'الهدف {n} نقطة',
+    rCards: 'الكروت', rCardPts: 'نقط الكروت (15)', rSum: 'مجموع الكروت', rSumPts: 'نقط المجموع (10)', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
+    tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 7 نقط.', tieSumNote: 'المجموع اتعادل ({n} لكل واحد)، فكل لاعب خد 5 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
     table: 'ثيم الطاولة', tOnyx: 'أسود ملكي', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
     hintOn: 'تفعيل زرار التلميح', celebrate: 'احتفال البصرة', language: 'اللغة', resetStats: 'مسح الإحصائيات', close: 'إغلاق',
@@ -77,7 +77,7 @@ const I18N = {
     notfound: 'Room not found. The server may have been asleep, create a new room.', full: 'The room is full.',
     busy: 'The server is busy, try again soon.', connecting: 'Connecting…', connected: 'Online', reconnecting: 'Connection lost, retrying…',
     you: 'You', opp: 'Opponent', cpu: 'Computer', player: 'Player {n}', yourTurn: 'Your turn',     play: 'Play card', clear: 'Clear selection', best: 'Pick best capture', hint: 'Hint',
-    cardsW: 'cards', basrasW: 'basras', deckLeft: 'left in deck', floorEmpty: 'Floor is empty',
+    cardsW: 'cards', sumW: 'total', basrasW: 'basras', deckLeft: 'left in deck', floorEmpty: 'Floor is empty',
     waitStart: 'The floor is empty until the game starts', waiting: 'Waiting for the other player',     copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
     inviteMsg: "Let's play Basra Zizo! Room code {code}",
     roundEnd: 'Round over', roundNext: 'Next round starting, floor cards stay · goal {n}',
@@ -88,8 +88,8 @@ const I18N = {
     startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
     lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +10 points',         win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
     fairShort: '✅ Verified shuffle', fairBad: '⚠️ Shuffle verification failed', replayB: '🔁 Replay the round', replayT: 'Round replay', rpMove: 'Move', rpStart: 'Initial deal', rpFloor: 'Floor', rpPlay: 'Play', rpPause: 'Pause', rpTook: 'took', rpDrop: 'dropped', rpBasra: 'Basra!', fairHow: 'The shuffle fingerprint was sent before the round started and the seed is revealed at the end. Your browser redoes the shuffle and compares it with your cards.',
-    rCards: 'Cards', rCardPts: 'Card points', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
-    tieNote: 'Cards tied ({n} each), so each player gets 10 points.', goalTxt: 'Goal {n} points',
+    rCards: 'Cards', rCardPts: 'Card points (15)', rSum: 'Cards total', rSumPts: 'Total points (10)', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
+    tieNote: 'Cards tied ({n} each), so each player gets 7 points.', tieSumNote: 'Totals tied ({n} each), so each player gets 5 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
     table: 'Table theme', tOnyx: 'Royal black', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
     hintOn: 'Enable hint button', celebrate: 'Basra celebration', language: 'Language', resetStats: 'Reset stats', close: 'Close',
@@ -134,8 +134,8 @@ const RULES = {
     'الدور: اللاعب ينزل كارت من إيده. لو على الأرض مجموعة من كارتين أو أكتر مجموعهم يساوي قيمة الكارت، بتتاخد المجموعة دي لصالحه، ومعاها أي كارت على الأرض بنفس قيمة الكارت.',
     'لو مفيش مجموعة بالمجموع ده، الكارت يفضل على الأرض ومفيش رسالة خطأ. كارت واحد بنفس القيمة لوحده مش كفاية.',
     'تقدر تاخد أكتر من مجموعة في نفس الدور: كل مجموعة مجموعها يساوي قيمة كارتك (مثال: بكارت 7 تاخد 3+4 و2+5 مع أي 7 على الأرض). اللعبة بتلوّن كل مجموعة بلون، وبتنفذ بس لو كل المختار متقسّم صح.',
-    'البصرة: لو الكش فضّى الأرض كلها، دي بصرة = 10 نقط.',
-    'الحساب: اللي كسب كروت أكتر ياخد 20 نقطة، + 10 نقط عن كل بصرة. لو الكروت اتعادلت كل لاعب ياخد 10. الكروت نفسها ملهاش نقط.',
+    'البصرة: لو الكش فضّى الأرض كلها، دي بصرة = 5 نقط.',
+    'الحساب: اللي كسب كروت أكتر ياخد 15 نقطة. واللي مجموع قيم كروته أكبر ياخد 10 نقط (الآس 1، ومن 2 لـ10 بقيمتهم، والبنت 5، والشايب 10، والولد 20، والجوكر 0). ومع كل بصرة 5 نقط. لو اتعادلتوا في الكروت كل واحد ياخد 7، ولو اتعادلتوا في المجموع كل واحد ياخد 5.',
     'النهاية: الجولة تخلص لما الكوتشينة تخلص، والكروت اللي فاضلة على الأرض محدش بياخدها. لو حددت هدف (مثلًا 100) ومحدش وصله، الجولة الجاية بتبدأ لوحدها: ورق الأرض زي ما هو والباقي يتخلط ويتوزع (آخر توزيعة ممكن تبقى أقصر)، والنقط بتتجمع لحد ما حد يوصل الهدف.'
   ],
   en: [
@@ -144,8 +144,8 @@ const RULES = {
     'Turn: play a card from your hand. If the floor has a group of two or more cards adding up to the value of your card, that group is yours, plus any floor card with the same value as your card.',
     'If no group matches, the card stays on the floor with no error message. A single floor card of the same value is not enough on its own.',
     'You can capture several groups in one turn: each group must add up to your card’s value (e.g. with a 7: 3+4 and 2+5, plus any 7 on the floor). Each group gets its own colour, and the move only counts if everything you picked splits correctly.',
-    'Basra: if your capture clears the whole floor, that is a basra = 10 points.',
-    'Scoring: whoever captured more cards gets 20 points, plus 10 per basra. If cards tie, each player gets 10. The cards themselves are worth no points.',
+    'Basra: if your capture clears the whole floor, that is a basra = 5 points.',
+    'Scoring: whoever captured more cards gets 15 points, and whoever has the higher total card value gets 10 (Ace 1, 2–10 face value, Queen 5, King 10, Jack 20, Joker 0). Each basra is 5 points. If cards tie each player gets 7; if totals tie each gets 5.',
     'End: a round ends when the deck runs out; cards left on the floor go to nobody. If you set a goal (say 100) and nobody reached it, the next round starts automatically: floor cards stay, the rest are reshuffled and dealt (the last deal may be shorter), and scores add up until someone hits the goal.'
   ]
 };
@@ -390,7 +390,7 @@ const Local = {
     const v = {
       t: 'state', code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
       status: g.status, gameNo: this.gameNo, rev: g.rev, turn: g.turn, floor: g.floor, hand: g.hands[0], oppCount: g.hands[1].length,
-      deck: g.deck.length, capt: g.capt, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''], autos: [!!this.auto, false],
+      deck: g.deck.length, capt: g.capt, sum: g.sum, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''], autos: [!!this.auto, false],
       auto: g.status === 'done' && this.target > 0 && !this.matchOver
     };
     if (g.status === 'done') { v.scores = G.scoresOf(g); if (this.proof) { v.proof = this.proof; v.moves = this.moves || []; } }
@@ -452,7 +452,7 @@ function verifyRound(ns, key) {
   if (!st) return 'bad';
   const init = st[0], end = st[st.length - 1], j = JSON.stringify;
   if (rec.floor && (j(init.floor) !== j(rec.floor) || (!ns.spec && j(init.hands[ns.you]) !== j(rec.hand)))) return 'bad';
-  if (end.capt.join() !== ns.capt.join() || end.basra.join() !== ns.basra.join()) return 'bad';
+  if (end.capt.join() !== ns.capt.join() || end.sum.join() !== ns.sum.join() || end.basra.join() !== ns.basra.join()) return 'bad';
   return 'ok';
 }
 function trackRound(ns) {
@@ -635,14 +635,15 @@ function resultHTML(s) {
   let title;
   if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
-  const cardPts = (i) => tie ? 10 : (s.capt[i] > s.capt[1 - i] ? 20 : 0);
-  return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (navigator.share && !s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
+    return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (navigator.share && !s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
-    '<tr><td>' + t('rCardPts') + '</td><td>' + cardPts(v) + '</td><td>' + cardPts(o) + '</td></tr>' +
-    '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 10</td><td>' + s.basra[o] + ' × 10</td></tr>' +
+    '<tr><td>' + t('rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
+    '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
+    '<tr><td>' + t('rSumPts') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>' +
+    '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 5</td><td>' + s.basra[o] + ' × 5</td></tr>' +
     '<tr class="total"><td>' + t('rScore') + '</td><td>' + sc[v] + '</td><td>' + sc[o] + '</td></tr>' +
     '<tr><td>' + t('rTotal') + '</td><td>' + s.total[v] + '</td><td>' + s.total[o] + '</td></tr></tbody></table>' +
-    (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') +
+    (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') + (s.scores.tieSum ? '<p class="note">' + t('tieSumNote', { n: s.sum[0] }) + '</p>' : '') +
     '<div class="actions">' + (s.tour ? '<button class="btn primary" data-act="tourview">' + t('tourBack') + '</button>' : '<button class="btn primary" data-act="newgame"' + (mode === 'online' && s.rematch && s.rematch[v] ? ' disabled' : '') + '>' + (mode === 'online' && s.rematch && s.rematch[v] ? t('rematchWait') : mode === 'online' && s.rematch && s.rematch[o] ? t('rematchAccept', { who: esc(nameOf(o)) }) : s.matchOver ? t('newMatch') : t('newGame')) + '</button>') + '</div></div>';
 }
 function inviteLink() { return location.origin + '/?r=' + S.code; }
@@ -663,7 +664,7 @@ function gameHTML() {
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
   const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1">' + (playing && s.turn === i ? (isMe ? '<span class="tb me">🔔 ' + (lang === 'ar' ? 'دورك' : 'Your turn') + '</span>' : '<span class="tb">' + (lang === 'ar' ? 'بيلعب…' : 'Playing…') + '</span>') : '') + '<span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
-    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
+    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
   h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
@@ -725,7 +726,7 @@ function gameHTML() {
   h += '</section>';
   return h + '</main>';
 }
-const REACTS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'];
+const REACTS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
 let prevFloor = new Set(), freshBanner = false, lastRevShown = -1;
 
 /* بيصغّر كروت الأرض لحد ما كلها تظهر من غير سكرول */
@@ -1182,7 +1183,7 @@ document.addEventListener('click', (e) => {
     case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
     case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
-    case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
+    case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
     case 'copy': copyText(inviteLink()); break;
     case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;
@@ -1240,7 +1241,12 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); defe
 
 /* ---------- تشغيل ---------- */
 applySettings();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  /* لما نسخة جديدة تتفعّل، نعمل تحديث تلقائي (بس لو مش في نص لعبة) عشان محدّش يفضل على ملفات قديمة مخلوطة */
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded && !(S && S.status === 'playing')) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 const sess = store.get('session', null);
 if (sess && sess.code) { mode = 'online'; }
 render();

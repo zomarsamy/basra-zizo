@@ -13,6 +13,8 @@
   // الآس 1، من 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20
   var VAL = function (id) { if (id === JOKER) return 1000; var r = rankOf(id); return r === 11 ? 20 : r === 12 ? 5 : r === 13 ? 10 : r; };
 
+  /* قيمة الكارت في المجموع: آس 1، من 2 لـ10 بقيمتهم، بنت 5، شايب 10، ولد (أسد) 20، الجوكر 0 */
+  var PTS = function (id) { return id === JOKER ? 0 : VAL(id); };
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   // بيقسّم الكروت المحددة لمجموعات، كل واحدة مجموعها بالظبط t (كل كارت في مجموعة واحدة). null لو مش ممكن.
@@ -167,7 +169,7 @@
     var hs0 = dealHands(d, starter), h0 = hs0[0], h1 = hs0[1];
     return {
       rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: fl, hands: [h0, h1],
-      capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
+      capt: [0, 0], sum: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
       total: total ? total.slice() : [0, 0]
     };
   }
@@ -190,7 +192,7 @@
     var h0 = hs[0], h1 = hs[1];
     return {
       rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: floor, hands: [h0, h1],
-      capt: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
+      capt: [0, 0], sum: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
       total: total ? total.slice() : [0, 0]
     };
   }
@@ -249,11 +251,11 @@
   }
 
   function scoresOf(g) {
-    var sc = [g.basra[0] * 10, g.basra[1] * 10], tie = false;
-    if (g.capt[0] > g.capt[1]) sc[0] += 20;
-    else if (g.capt[1] > g.capt[0]) sc[1] += 20;
-    else { sc[0] += 10; sc[1] += 10; tie = true; }
-    return { sc: sc, tie: tie };
+    /* كروت أكتر = 15، مجموع قيم الكروت أكتر = 10، كل بصرة = 5. التعادل بيتقسم (7 و5) */
+    var cp = [0, 0], sp = [0, 0], tie = false, tieSum = false;
+    if (g.capt[0] > g.capt[1]) cp[0] = 15; else if (g.capt[1] > g.capt[0]) cp[1] = 15; else { cp = [7, 7]; tie = true; }
+    if (g.sum[0] > g.sum[1]) sp[0] = 10; else if (g.sum[1] > g.sum[0]) sp[1] = 10; else { sp = [5, 5]; tieSum = true; }
+    return { sc: [cp[0] + sp[0] + g.basra[0] * 5, cp[1] + sp[1] + g.basra[1] * 5], cp: cp, sp: sp, tie: tie, tieSum: tieSum };
   }
 
   function applyPlay(s, seat, card, sel) {
@@ -265,6 +267,7 @@
     if (took.length) {
       n.floor = n.floor.filter(function (c) { return took.indexOf(c) < 0; });
       n.capt[seat] += took.length + 1;
+      n.sum[seat] += PTS(card) + took.reduce(function (a, c) { return a + PTS(c); }, 0);
       if (!n.floor.length && card !== JOKER) { n.basra[seat]++; basra = true; }
     } else { n.floor.push(card); }
     n.last = { by: seat, card: card, took: took, basra: basra };
@@ -281,7 +284,7 @@
   }
 
   return {
-    JOKER: JOKER, rankOf: rankOf, suitOf: suitOf, VAL: VAL, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
+    JOKER: JOKER, rankOf: rankOf, suitOf: suitOf, VAL: VAL, PTS: PTS, partition: partition, groupSelection: groupSelection, captureOf: captureOf, nextGame: nextGame,
     bestCapture: bestCapture, hintFor: hintFor, botFor: botFor, freshGame: freshGame, scoresOf: scoresOf, applyPlay: applyPlay,
     sha256hex: sha256hex, seededRand: seededRand, dealFromProof: dealFromProof, replayStates: replayStates
   };

@@ -8,7 +8,7 @@ function createHub(Acc, opts) {
   const count = (opts && opts.count) || (() => {});
   const rooms = new Map(), conns = new Set();
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦'];
+  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'];
   /* فلتر شات بسيط: بيستبدل الشتايم الواضحة بـ *** (بعد توحيد الحروف وشيل التشكيل والتكرار) */
   const normTok = (w) => w.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/(.)\1{2,}/g, '$1').replace(/[^\p{L}\p{N}]/gu, '');
   const BAD_STEM = ['شرموط', 'متناك', 'منيوك', 'كسمك', 'كسام', 'معرص', 'ديوث', 'قحبه', 'fuck', 'bitch', 'asshole', 'motherf', 'nigg', 'cunt'];
@@ -47,7 +47,7 @@ function createHub(Acc, opts) {
       status: g ? g.status : 'waiting', gameNo: room.gameNo, rev: g ? g.rev : 0,
       turn: g ? g.turn : 0, floor: g ? g.floor : [], hand: g ? g.hands[seat] : [],
       oppCount: g ? g.hands[o].length : 0, deck: g ? g.deck.length : 0,
-      capt: g ? g.capt : [0, 0], basra: g ? g.basra : [0, 0], total: g ? g.total : [0, 0],
+      capt: g ? g.capt : [0, 0], sum: g ? g.sum : [0, 0], basra: g ? g.basra : [0, 0], total: g ? g.total : [0, 0],
       last: g ? g.last : null, starter: g ? g.starter : 0, matchOver: !!room.matchOver, tour: !!room.tour, rematch: room.rematch || [false, false],
       auto: !!(g && g.status === 'done' && room.target > 0 && !room.matchOver),
       autos: room.seats.map((s) => !!(s && s.auto)), watchers: room.watchers ? room.watchers.size : 0
