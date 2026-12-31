@@ -4,11 +4,15 @@
   "private": true,
   "description": "بصرة زيزو: لعبة بصرة أونلاين لاتنين",
   "scripts": {
+    "build": "node build.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "start": "node server.js"
   },
   "devDependencies": {
+    "@fontsource-variable/readex-pro": "^6.0.2",
+    "@fontsource/playfair-display": "^6.0.2",
+    "esbuild": "^0.28.2",
     "wrangler": "^4.0.0",
     "ws": "8.18.0"
   },

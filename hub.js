@@ -2,7 +2,7 @@
 'use strict';
 /* قلب اللعبة: الغرف والأدوار والطابور والدعوات. مستقل عن مكان التشغيل (Cloudflare أو Node)،
    بياخد أي socket فيه send() و close() و readyState، والـ adapter هو اللي بيربط الأحداث. */
-const G = require('./public/game.js');
+const G = require('./web/game.js');
 
 function createHub(Acc, opts) {
   const count = (opts && opts.count) || (() => {});
