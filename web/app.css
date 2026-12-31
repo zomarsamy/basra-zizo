@@ -497,3 +497,19 @@ input:focus,select:focus{border-color:var(--gold2)}
 .c.ok .face{box-shadow:0 0 0 3px #3dff8a,0 0 12px 2px rgba(61,255,138,.7)!important}
 .f.tmr{font-size:.85rem}
 .c.hint .face{box-shadow:0 0 0 3px #fff,0 0 10px rgba(255,255,255,.7)!important}
+
+/* ===== مستوى اللاعب ===== */
+.lvl{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;text-align:center}
+.lvl b{color:var(--gold2)}
+.lvl .bar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.lvl .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.lvl small{color:var(--muted)}
+.lvtag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(212,175,55,.15);color:var(--gold2);white-space:nowrap}
+
+/* ===== مستوى اللاعب ===== */
+.lvl{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;text-align:center}
+.lvl b{color:var(--gold2)}
+.lvl .bar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.lvl .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.lvl small{color:var(--muted)}
+.lvtag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(212,175,55,.15);color:var(--gold2);white-space:nowrap}

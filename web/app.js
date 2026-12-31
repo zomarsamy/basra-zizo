@@ -9,7 +9,7 @@ const $ = (s) => document.querySelector(s);
 /* ---------- النصوص (عربي / English) ---------- */
 const I18N = {
   ar: {
-    name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'لعبة كوتشينة بصرة لاتنين أونلاين',
+    name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'كوتشينة بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون',     backT: 'رجوع', leaveQ: 'ترجع للرئيسية؟', goHome: 'ارجع للرئيسية', leaveQP: 'اللعبة الحالية هتتقفل، والخصم هيعرف إنك مشيت.', stay: 'كمّل لعب', playFriend: 'العب معاه', invSent: 'اتبعتله دعوة', invFriends: 'ادعُ صاحب',
@@ -40,6 +40,8 @@ const I18N = {
     installDesk: 'الكمبيوتر (Chrome أو Edge): اضغط أيقونة التثبيت في شريط العنوان.',
     sGames: 'ألعاب', sWins: 'فوز', sLosses: 'خسارة', sTies: 'تعادل', sBasras: 'بصرات', sStreak: 'أطول سلسلة فوز',
     achTitle: 'الإنجازات', a1: 'أول بصرة', a1d: 'اعمل بصرة لأول مرة', a2: 'تلات بصرات', a2d: 'تلات بصرات في لعبة واحدة',
+    a9: 'خمسين انتصار', a9d: 'اكسب خمسين لعبة', a10: 'صائد البصرات', a10d: 'اعمل 50 بصرة', a11: 'سلسلة نار', a11d: 'اكسب 10 لعبات ورا بعض', a12: 'مئة لعبة', a12d: 'العب 100 لعبة',
+    waBtn: 'واتساب', shareCard: 'شارك بطاقتك', cardSaved: 'الصورة اتحمّلت، ابعتها لأي حد', lvlT: 'مستواك', lvlNext: 'باقي {n} انتصار للمستوى الجاي', lvlMax: 'وصلت لأعلى مستوى', l0: 'مبتدئ', l1: 'لاعب', l2: 'محترف', l3: 'أستاذ', l4: 'أسطورة', cardWon: 'كسبت اللعبة', cardLost: 'خلّصت اللعبة', cardPlayer: 'بطاقة لاعب', cardCta: 'تعالى اتحداني',
     a5: 'عشر انتصارات', a5d: 'اكسب عشر لعبات', a6: 'لاعب مثابر', a6d: 'العب 25 لعبة', a7: 'صاحب البصرات', a7d: 'اعمل 10 بصرات إجمالًا', a8: 'غلبت صاحبك', a8d: 'اكسب لعبة أونلاين ضد لاعب حقيقي', dailyT: 'تحدي النهارده', dailyBonus: 'مكافأة', d0: 'اكسب لعبة', d1: 'اعمل بصرة', d2: 'العب 3 لعبات', dailyOk: 'تحدي النهارده اتحقق! 🎉',
     shareRes: 'خلّصت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى العب معايا', shareResW: 'كسبت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى اتحداني',
     inviteIn: '👋 صاحبك بيدعيك للعب في غرفة', inviteGo: 'ادخل دلوقتي',
@@ -68,7 +70,7 @@ const I18N = {
     e_nouser: 'مفيش لاعب بالاسم ده', e_self: 'ده اسمك إنت', e_dupe: 'الطلب ده موجود بالفعل', requestSent: 'اتبعت طلب الصداقة', loading: 'بنحمّل…', noInvite: 'ادخل غرفة الأول وبعدين ادعُ صاحبك'
   },
   en: {
-    name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online two-player Basra card game',
+    name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online Basra · provably fair shuffle, no cheating',
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
     stats: 'Stats & achievements', timer: 'Turn timer', none: 'Off',     backT: 'Back', leaveQ: 'Go back to the home screen?', goHome: 'Go home', leaveQP: 'The current game will end and your opponent will see you left.', stay: 'Keep playing', playFriend: 'Play now', invSent: 'Invite sent', invFriends: 'Invite a friend',
@@ -99,6 +101,8 @@ const I18N = {
     installDesk: 'Desktop (Chrome or Edge): click the install icon in the address bar.',
     sGames: 'Games', sWins: 'Wins', sLosses: 'Losses', sTies: 'Ties', sBasras: 'Basras', sStreak: 'Best win streak',
     achTitle: 'Achievements', a1: 'First Basra', a1d: 'Make your first basra', a2: 'Triple Basra', a2d: 'Three basras in one game',
+    a9: 'Fifty wins', a9d: 'Win fifty games', a10: 'Basra hunter', a10d: 'Make 50 basras', a11: 'On fire', a11d: 'Win 10 games in a row', a12: 'Hundred games', a12d: 'Play 100 games',
+    waBtn: 'WhatsApp', shareCard: 'Share your card', cardSaved: 'Image saved, send it to anyone', lvlT: 'Your level', lvlNext: '{n} more wins to next level', lvlMax: 'Top level reached', l0: 'Rookie', l1: 'Player', l2: 'Pro', l3: 'Master', l4: 'Legend', cardWon: 'I won the game', cardLost: 'Game finished', cardPlayer: 'Player card', cardCta: 'Come challenge me',
     a5: 'Ten wins', a5d: 'Win ten games', a6: 'Dedicated', a6d: 'Play 25 games', a7: 'Basra master', a7d: 'Make 10 basras in total', a8: 'Beat a friend', a8d: 'Win an online game against a real player', dailyT: 'Daily challenge', dailyBonus: 'Bonus', d0: 'Win a game', d1: 'Make a basra', d2: 'Play 3 games', dailyOk: 'Daily challenge complete! 🎉',
     shareRes: 'Finished a Basra game {a} - {b} on Basra Zizo 🃏 come play with me', shareResW: 'Won a Basra game {a} - {b} on Basra Zizo 🃏 come challenge me',
     inviteIn: '👋 A friend invited you to room', inviteGo: 'Join now',
@@ -357,7 +361,7 @@ function onServer(m) {
   else if (m.t === 'queued') { searching = true; openModal('queue', '<h2>' + t('searching') + '</h2><button class="btn" data-act="unqueue">' + t('cancel') + '</button>'); }
   else if (m.t === 'presence') { onlineIds = new Set(m.online); if ($('#modal').dataset.kind === 'friends') renderFriends(); }
   else if (m.t === 'invite') openModal('invite', '<h2>' + t('invitedYou', { n: esc(m.from) }) + '</h2><div class="actions"><button class="btn primary" data-act="acceptinvite" data-code="' + esc(m.code) + '">' + t('joinNow') + '</button><button class="btn" data-act="close">' + t('decline') + '</button></div>');
-  else if (m.t === 'react') floatEmoji(m.e, false);
+  else if (m.t === 'react') { floatEmoji(m.e, false); sfx('msg'); }
   else if (m.t === 'chat') { sfx('msg');
     chat.push(m); if (chat.length > 30) chat.shift();
     floatChat(m);
@@ -559,6 +563,7 @@ function finishGame(ns) {
   const grant = (id, cond) => { if (cond && !stats.ach[id]) { stats.ach[id] = Date.now(); un.push(id); } };
   grant('a1', stats.basras >= 1); grant('a2', ns.basra[me] >= 3); grant('a3', stats.streak >= 5); grant('a4', won && mode === 'local');
   grant('a5', stats.wins >= 10); grant('a6', stats.games >= 25); grant('a7', stats.basras >= 10); grant('a8', won && mode !== 'local');
+  grant('a9', stats.wins >= 50); grant('a10', stats.basras >= 50); grant('a11', stats.streak >= 10); grant('a12', stats.games >= 100);
   dailyProgress(won, ns.basra[me]);
   store.set('stats', stats);
   un.forEach((id, i) => setTimeout(() => toast('🏆 ' + t('unlocked', { n: t(id) })), 900 + i * 2500));
@@ -585,7 +590,7 @@ function acctCard() {
   const u = AU();
   if (!u) return '<div class="acct"><p>' + t('accountHint') + '</p><div class="actions"><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div></div>';
   const pts = u.pointsOn ? '<span class="ptsline">⭐ ' + u.points + ' ' + t('pts') + '</span>' : '';
-  return '<div class="acct"><button class="avbtn" data-act="avatars" aria-label="' + t('chooseAv') + '">' + (avatarHTML(u.avatar, 'big') || '<span class="av big" style="--h:150">🙂</span>') + '</button><p><b>' + t('hello', { n: esc(u.username) }) + '</b>' + pts + '</p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
+  return '<div class="acct"><button class="avbtn" data-act="avatars" aria-label="' + t('chooseAv') + '">' + (avatarHTML(u.avatar, 'big') || '<span class="av big" style="--h:150">🙂</span>') + '</button><p><b>' + t('hello', { n: esc(u.username) }) + '</b> <span class="lvtag">' + levelInfo().icon + ' ' + levelInfo().name + '</span>' + pts + '</p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
 }
 function resumeCard() {
   const cs = store.get('cpuSave', null);
@@ -635,7 +640,7 @@ function resultHTML(s) {
   let title;
   if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
-    return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (navigator.share && !s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
+    return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (!s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
     '<tr><td>' + t('rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
     '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
@@ -701,7 +706,7 @@ function gameHTML() {
         (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
         '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
         '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
-        (navigator.share ? '<button class="btn" data-act="share">' + t('share') + '</button>' : '') + '</div>' +
+        '<button class="btn" data-act="share">' + t('share') + '</button><button class="btn" data-act="wa">💬 ' + t('waBtn') + '</button>' + '</div>' +
         (mode === 'online' && !s.bot ? '<label class="pubsw"><input type="checkbox" data-act="setpub"' + (s.pub ? ' checked' : '') + '> ' + t('pubHost') + '</label>' : '') + '</div>';
     } else h += s.spec ? '<p class="msg">' + t('specDone') + '</p>' : (s.auto ? roundHTML(s) : resultHTML(s));
     h += '</section>';
@@ -947,14 +952,52 @@ function boardModal() {
   openModal('board', '<h2>' + t('boardT') + '</h2><div class="btabs"><button class="btn" data-act="btab" data-tab="month">' + t('bMonth') + '</button><button class="btn" data-act="btab" data-tab="year">' + t('bYear') + '</button><button class="btn" data-act="btab" data-tab="all">' + t('bAll') + '</button></div><div id="brd" class="board"><p class="sub">…</p></div>' + closeBtn());
   boardLoad();
 }
+/* مستوى اللاعب حسب عدد انتصاراته */
+const LEVELS = [[0, '🌱'], [5, '🃏'], [15, '⭐'], [40, '🎖️'], [100, '👑']];
+function levelInfo() {
+  let i = 0; LEVELS.forEach((l, k) => { if (stats.wins >= l[0]) i = k; });
+  const nx = LEVELS[i + 1];
+  return { i: i, icon: LEVELS[i][1], name: t('l' + i), left: nx ? nx[0] - stats.wins : 0, pct: nx ? Math.round((stats.wins - LEVELS[i][0]) / (nx[0] - LEVELS[i][0]) * 100) : 100 };
+}
+/* صورة قابلة للمشاركة (نتيجة لعبة أو بطاقة لاعب) بتترسم على canvas، من غير سيرفر */
+async function makeCard(o) {
+  try { await document.fonts.load('700 60px "Readex Pro"'); } catch (e) { /* تجاهل */ }
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const x = c.getContext('2d');
+  const F = '"Readex Pro", system-ui, sans-serif';
+  const bg = x.createRadialGradient(540, 400, 60, 540, 540, 820); bg.addColorStop(0, '#2c2518'); bg.addColorStop(1, '#09090b');
+  x.fillStyle = bg; x.fillRect(0, 0, 1080, 1080);
+  const gold = x.createLinearGradient(0, 0, 1080, 300); gold.addColorStop(0, '#f6e27a'); gold.addColorStop(.5, '#d4af37'); gold.addColorStop(1, '#a8801f');
+  x.strokeStyle = '#d4af37'; x.lineWidth = 8; x.beginPath(); x.roundRect(40, 40, 1000, 1000, 56); x.stroke();
+  x.strokeStyle = 'rgba(212,175,55,.4)'; x.lineWidth = 2; x.beginPath(); x.roundRect(62, 62, 956, 956, 40); x.stroke();
+  x.direction = lang === 'ar' ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = gold; x.font = '700 96px ' + F; x.fillText(t('name'), 540, 170);
+  x.fillStyle = '#e8dcb8'; x.font = '600 52px ' + F; x.fillText(o.head, 540, 290);
+  x.fillStyle = gold; x.font = '700 ' + (o.bigSize || 190) + 'px ' + F; x.fillText(o.big, 540, 460);
+  x.fillStyle = '#f4ecd2'; x.font = '400 46px ' + F;
+  o.lines.forEach((l, i) => x.fillText(l, 540, 620 + i * 78));
+  x.fillStyle = '#d4af37'; x.font = '600 42px ' + F; x.fillText(o.cta, 540, 925);
+  x.fillStyle = '#9a8c62'; x.font = '400 34px ' + F; x.direction = 'ltr'; x.fillText(location.host, 540, 985);
+  return c;
+}
+async function shareCard(c, text, name) {
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], name + '.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: text + ' ' + location.origin + '/' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('cardSaved'));
+}
 function statsModal() {
-  const ach = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].map((k) => [k, k + 'd']).map((a) =>
+  const ach = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12'].map((k) => [k, k + 'd']).map((a) =>
     '<div class="' + (stats.ach[a[0]] ? '' : 'locked') + '"><span>' + (stats.ach[a[0]] ? '🏆' : '🔒') + '</span><div><b>' + t(a[0]) + '</b><br><span class="sub">' + t(a[1]) + '</span></div></div>').join('');
   const dl = dailyState(), dneed = dl.id === 2 ? 3 : 1;
   const daily = '<div class="daily' + (dl.done ? ' ok' : '') + '"><b>🎯 ' + t('dailyT') + '</b><span>' + t('d' + dl.id) + ' (' + Math.min(dl.p, dneed) + '/' + dneed + ')' + (dl.done ? ' ✅' : ' · ' + t('dailyBonus') + ' ⭐10') + '</span></div>';
-  openModal('stats', daily + '<h2>' + t('stats') + '</h2><div class="stats">' +
+  const lv = levelInfo();
+  openModal('stats', daily + '<h2>' + t('stats') + '</h2><div class="lvl"><b>' + lv.icon + ' ' + t('lvlT') + ': ' + lv.name + '</b><span class="bar"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.left ? t('lvlNext', { n: lv.left }) : t('lvlMax')) + '</small></div><div class="stats">' +
     [['sGames', stats.games], ['sWins', stats.wins], ['sLosses', stats.losses], ['sTies', stats.ties], ['sBasras', stats.basras], ['sStreak', stats.best]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') +
-    '</div><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
+    '</div><button class="btn block" data-act="sharecard">🪪 ' + t('shareCard') + '</button><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
   if (AU()) window.BasraAccount.stats().then((o) => {
     const e = $('#ostats'); if (!e || !o) return;
     e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
@@ -1186,7 +1229,10 @@ document.addEventListener('click', (e) => {
     case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
     case 'copy': copyText(inviteLink()); break;
-    case 'share': navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); break;
+    case 'share': if (navigator.share) navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
+    case 'wa': window.open('https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
+    case 'sharecard': { const lv = levelInfo(); const nm = AU() ? AU().username : (store.get('name', '') || '');
+      makeCard({ head: t('cardPlayer') + (nm ? ' · ' + nm : ''), big: lv.icon + ' ' + lv.name, bigSize: 150, lines: [t('sWins') + ': ' + stats.wins + '   ·   ' + t('sGames') + ': ' + stats.games, t('sBasras') + ': ' + stats.basras + '   ·   ' + t('sStreak') + ': ' + stats.best], cta: t('cardCta') }).then((c) => shareCard(c, t('cardCta'), 'basra-zizo-card')); break; }
     case 'mute': settings.sound = !settings.sound; store.set('settings', settings); render(); break;
     case 'chat': chatModal(); break;
     case 'menu': menuModal(); break;
@@ -1203,7 +1249,9 @@ document.addEventListener('click', (e) => {
     case 'leave': leaveGame(); break;
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
-    case 'shareres': { const v = S.you, sc = S.scores.sc, w = sc[v] > sc[1 - v]; navigator.share({ title: t('name'), text: t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[1 - v] }), url: location.origin + '/' }).catch(() => {}); break; }
+    case 'shareres': { const v = S.you, o = 1 - v, sc = S.scores.sc, w = sc[v] > sc[o];
+      makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o], t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
+        .then((c) => shareCard(c, t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[o] }), 'basra-zizo-result')); break; }
     case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;
     case 'joinpub': { lobbyStop(); closeModal(); const ci = $('#cd'); if (ci) { ci.value = el.dataset.code; const jb = document.querySelector('[data-act="join"]'); if (jb) jb.click(); } break; }

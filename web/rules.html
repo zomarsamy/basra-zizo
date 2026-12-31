@@ -28,7 +28,8 @@ b.h{color:var(--hi)}
 .share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .share a,.share button{font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 14px 28px}footer a{color:var(--acc)}
-</style>
+.faq details{background:#16161a;border:1px solid rgba(212,175,55,.3);border-radius:12px;padding:10px 14px;margin:8px 0}.faq summary{cursor:pointer;font-weight:700;color:#e8c860}.faq p{margin:8px 0 2px;line-height:1.7}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "إزاي ألعب بصرة أونلاين مع صاحبي؟", "acceptedAnswer": {"@type": "Answer", "text": "افتح الموقع واضغط «افتح غرفة»، وابعت لصاحبك الكود أو اللينك. أول ما يدخل اللعب يبدأ، من غير تسجيل ولا تحميل."}}, {"@type": "Question", "name": "هل بصرة زيزو مجانية؟", "acceptedAnswer": {"@type": "Answer", "text": "أيوه، مجانية بالكامل، من غير إعلانات ولا تحميل. تقدر تلعبها من المتصفح على الموبايل أو الكمبيوتر."}}, {"@type": "Question", "name": "إزاي بتتحسب النقط؟", "acceptedAnswer": {"@type": "Answer", "text": "اللي كسب كروت أكتر ياخد 15 نقطة، واللي مجموع قيم كروته أكبر ياخد 10 نقط، ومع كل بصرة 5 نقط. لو اتعادلتوا في الكروت كل واحد ياخد 7، وفي المجموع كل واحد ياخد 5."}}, {"@type": "Question", "name": "يعني إيه خلط موثّق؟", "acceptedAnswer": {"@type": "Answer", "text": "اللعبة بتعلن بصمة (SHA-256) للخلط في أول الجولة، وبتكشف البذرة في آخرها. تقدر تتأكد بنفسك إن الورق ماتغيّرش، وتعيد مشاهدة الجولة حركة بحركة."}}, {"@type": "Question", "name": "أقدر ألعب ضد الكمبيوتر؟", "acceptedAnswer": {"@type": "Answer", "text": "أيوه، فيه مستويات للكمبيوتر، وتقدر تلعب من غير ما تدخل بأي حساب."}}, {"@type": "Question", "name": "إزاي أثبّت اللعبة على الموبايل؟", "acceptedAnswer": {"@type": "Answer", "text": "من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»، وهتلاقيها بأيقونتها زي أي تطبيق."}}]}</script>
 </head>
 <body>
 <header>
@@ -89,10 +90,18 @@ footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 14px 28px
 
 <section>
   <h2><span>9</span>المؤقت والنقاط</h2>
-  <p>في اللعب أونلاين الدور <b>30 ثانية</b>. لو خلص بيتلعب أصغر كارت لوحده.</p>
+  <p>في اللعب أونلاين الوقت بتحدده إنت: من <b>15 لـ 120 ثانية</b> أو بلا وقت. ولو الوقت خلص، الكمبيوتر بيلعب مكانك حسب اللي تختاره في الإعدادات (حركة ذكية، أو يكمّل مكانك، أو أصغر ورقة).</p>
   <p>لو عملت حساب بتكسب <b>نقاط في الترتيب</b>: +5 لو كسبت الكمبيوتر، +50 لو كسبت صاحبك، -20 لو خسرت قدامه. النقاط دي افتراضية ومالهاش قيمة نقدية.</p>
 </section>
 
+<section class="faq"><h2>أسئلة شائعة</h2>
+<details><summary>إزاي ألعب بصرة أونلاين مع صاحبي؟</summary><p>افتح الموقع واضغط «افتح غرفة»، وابعت لصاحبك الكود أو اللينك. أول ما يدخل اللعب يبدأ، من غير تسجيل ولا تحميل.</p></details>
+<details><summary>هل بصرة زيزو مجانية؟</summary><p>أيوه، مجانية بالكامل، من غير إعلانات ولا تحميل. تقدر تلعبها من المتصفح على الموبايل أو الكمبيوتر.</p></details>
+<details><summary>إزاي بتتحسب النقط؟</summary><p>اللي كسب كروت أكتر ياخد 15 نقطة، واللي مجموع قيم كروته أكبر ياخد 10 نقط، ومع كل بصرة 5 نقط. لو اتعادلتوا في الكروت كل واحد ياخد 7، وفي المجموع كل واحد ياخد 5.</p></details>
+<details><summary>يعني إيه خلط موثّق؟</summary><p>اللعبة بتعلن بصمة (SHA-256) للخلط في أول الجولة، وبتكشف البذرة في آخرها. تقدر تتأكد بنفسك إن الورق ماتغيّرش، وتعيد مشاهدة الجولة حركة بحركة.</p></details>
+<details><summary>أقدر ألعب ضد الكمبيوتر؟</summary><p>أيوه، فيه مستويات للكمبيوتر، وتقدر تلعب من غير ما تدخل بأي حساب.</p></details>
+<details><summary>إزاي أثبّت اللعبة على الموبايل؟</summary><p>من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»، وهتلاقيها بأيقونتها زي أي تطبيق.</p></details>
+</section>
 <section>
   <h2>جاهز؟</h2>
   <p style="text-align:center"><a class="cta" style="background:var(--acc);color:#fff" href="/">ابدأ اللعب</a></p>
