@@ -299,7 +299,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--
 /* بانر الرجوع للعبة */
 .resume{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid var(--accent);font-weight:600}
 /* الرئيسية في شاشة واحدة بدون سكرول */
-.app.home{height:100dvh;min-height:0;overflow:hidden;gap:8px;padding-block:6px 8px;justify-content:space-between}
+.app.home{height:auto;min-height:100dvh;overflow:visible;gap:8px;padding-block:6px 8px;justify-content:space-between}
 .app.home .fan{height:84px;width:150px;margin-top:0;flex:none}
 .app.home .fan .c{width:54px;--w:54px!important}
 .app.home .brand h1{font-size:1.9rem;margin:0;line-height:1.1}
@@ -513,3 +513,30 @@ input:focus,select:focus{border-color:var(--gold2)}
 .lvl .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .lvl small{color:var(--muted)}
 .lvtag{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(212,175,55,.15);color:var(--gold2);white-space:nowrap}
+
+/* ===== الصفحة الرئيسية: تتظبط على أي طول شاشة (لو المحتوى أطول من الشاشة بتسكرول بدل ما تتقص) ===== */
+.app.home .tools{position:absolute;top:6px;inset-inline-end:8px;z-index:3;margin:0}
+.app.home{position:relative;padding-top:6px;overflow-x:hidden}
+.app.home .brand{padding-inline:44px}
+.app.home .brand p{font-size:.78rem;line-height:1.3;margin:2px 0 0}
+.app.home .brand .by{display:none}
+.app.home .panel{gap:6px;padding:10px}
+.app.home .btn{min-height:38px}
+.app.home .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.app.home .row2 label.f{min-width:0}
+.app.home .row2 label.f select{font-size:.8rem;padding-inline:6px}
+.app.home .sep{height:12px;line-height:12px;font-size:.75rem}
+.app.home .acct{flex-wrap:wrap;padding:6px 8px;gap:6px}
+.app.home .acct p{font-size:.78rem;line-height:1.3;display:block!important;flex:1 1 100%}
+.app.home .acct .actions{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.app.home .acct .actions .btn{flex:1 1 auto;min-height:34px;padding-inline:8px;white-space:nowrap}
+.app.home .links .btn{min-height:32px}
+@media (max-height:780px){.app.home .acct p{display:none!important}.app.home .acct{padding:4px 6px}}
+@media (max-height:680px){.app.home .by,.app.home .foot{display:none}}
+
+/* ===== شاشة النتيجة والانتظار: مفيش قص، ولو المحتوى أطول من الشاشة بتسكرول ===== */
+.app.game:not(.playing){overflow-y:auto;overflow-x:hidden}
+.app.game:not(.playing):has(.result) .tbl{display:none}
+.sc .r2{gap:6px;font-size:.7rem;justify-content:space-between;min-width:0}
+@media (max-width:400px){.sc{padding-inline:6px}.sc .r2{gap:4px;font-size:.64rem}}
+@media (max-width:340px){.sc .r2{font-size:.58rem;gap:3px}.sc{padding-inline:4px}}

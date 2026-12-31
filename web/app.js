@@ -9,7 +9,7 @@ const $ = (s) => document.querySelector(s);
 /* ---------- النصوص (عربي / English) ---------- */
 const I18N = {
   ar: {
-    name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'كوتشينة بصرة أونلاين · خلط موثّق ومفيش غش',
+    name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
     stats: 'إحصائياتك وإنجازاتك', timer: 'مؤقت الدور', none: 'بدون',     backT: 'رجوع', leaveQ: 'ترجع للرئيسية؟', goHome: 'ارجع للرئيسية', leaveQP: 'اللعبة الحالية هتتقفل، والخصم هيعرف إنك مشيت.', stay: 'كمّل لعب', playFriend: 'العب معاه', invSent: 'اتبعتله دعوة', invFriends: 'ادعُ صاحب',
@@ -605,9 +605,9 @@ function homeHTML() {
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
     '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
     '<section class="panel">' + (inviteCode ? '<div class="resume invite"><span>' + t('inviteIn') + ' <b>' + esc(inviteCode) + '</b></span><button class="btn primary" data-act="join">' + t('inviteGo') + '</button></div>' : resumeCard()) + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
-    '<label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
+    '<div class="row2"><label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
+    '<label class="f tmr" title="' + esc(t('noTimerT')) + '">⏱<select data-set="timerMode" aria-label="' + esc(t('noTimerT')) + '">' + TIMER_OPTS().map((o) => '<option value="' + o[0] + '"' + (String(settings.timerMode) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
-    '<label class="f tmr">⏱ ' + t('noTimerT') + '<select data-set="timerMode">' + TIMER_OPTS().map((o) => '<option value="' + o[0] + '"' + (String(settings.timerMode) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
     '<div class="sep">' + t('or') + '</div>' +
     '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button><button class="btn" data-act="lobby" title="' + t('pubT') + '">🌐</button></div>' +
