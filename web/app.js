@@ -772,7 +772,7 @@ function gameHTML() {
       cardHTML(id, { act: myTurn ? 'hand' : null, armed: armed === id, ok: validSet.has(id), hint: !!(hs && hs.card === id) })).join('') : '<p class="msg" style="padding:8px">' + t('noHand') + '</p>') + '</div>';
     if (myTurn) {
       h += '<div class="actions"><button class="btn primary" data-act="play"' + (armed == null ? ' disabled' : '') + '>' + t('play') + '</button>' +
-        (settings.hint ? '<button class="btn" data-act="hint">' + t('hint') + '</button>' : '') +
+        ((settings.hint || mode === 'local') ? '<button class="btn" data-act="hint">' + t('hint') + '</button>' : '') +
         '<button class="btn" data-act="clear"' + ((armed == null && !sel.size) ? ' disabled' : '') + '>' + t('clear') + '</button></div>';
     }
   }
