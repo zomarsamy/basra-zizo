@@ -78,12 +78,12 @@
     return d;
   }
   function deck(n) { var d = []; for (var i = 0; i < n; i++) d.push(i); return d; }
-  function baseState(variant, gameNo, d, floor, starter, total) {
+  function baseState(variant, gameNo, d, floor, starter, total, carry) {
     var hs = dealHands(d, starter);
     return {
       v: variant, rev: 1, gameNo: gameNo, status: 'playing', deck: d, floor: floor, hands: hs,
       capt: [0, 0], sum: [0, 0], basra: [0, 0], turn: starter, starter: starter, last: null,
-      total: total ? total.slice() : [0, 0]
+      total: total ? total.slice() : [0, 0], carry: carry || 0
     };
   }
 
@@ -173,6 +173,7 @@
             n.floor = [];
           }
           var r = scoresOf(n);
+          if (r.carry) n.nextCarry = r.carry;
           n.total = [n.total[0] + r.sc[0], n.total[1] + r.sc[1]];
         }
       }
@@ -281,10 +282,10 @@
       return true;
     },
     scores: function (g) {
-      /* الكروت الأكتر = 30 (التعادل 15 و15)، وبعدها نقط الكروت (ولد 1، آس 1، 2♣ = 2، 10♦ = 3)، وكل بصرة 10 */
-      var cp = [0, 0], tie = false;
-      if (g.capt[0] > g.capt[1]) cp[0] = 30; else if (g.capt[1] > g.capt[0]) cp[1] = 30; else { cp = [15, 15]; tie = true; }
-      return { sc: [cp[0] + g.sum[0] + g.basra[0] * 10, cp[1] + g.sum[1] + g.basra[1] * 10], cp: cp, sp: g.sum.slice(), tie: tie, tieSum: false };
+      /* الكروت الأكتر = 30 (لو اتعادلتوا 26 و26 الـ30 بتتأجل للجولة الجاية)، وبعدها نقط الكروت (ولد 1، آس 1، 2♣ = 2، 10♦ = 3)، وكل بصرة 10 */
+      var pot = 30 + (g.carry || 0), cp = [0, 0], tie = false;
+      if (g.capt[0] > g.capt[1]) cp[0] = pot; else if (g.capt[1] > g.capt[0]) cp[1] = pot; else tie = true; /* 26 و26: الـ30 بتتأجل للجولة الجاية */
+      return { sc: [cp[0] + g.sum[0] + g.basra[0] * 10, cp[1] + g.sum[1] + g.basra[1] * 10], cp: cp, sp: g.sum.slice(), tie: tie, tieSum: false, carry: tie ? pot : 0, pot: pot };
     },
     label: function (id) { var r = id % 13 + 1; return id === SEVEN_D || isJack(id) ? '★' : r > 10 ? '' : String(r); },
     extend: function (R) {
@@ -329,7 +330,7 @@
         return h;
       };
       /* 4 على الأرض (الولد وسبعة الديناري مابينزلوش أول اللعبة) و4 لكل لاعب، والباقي بيتوزع 4 4 */
-      R.freshGame = function (starter, gameNo, total, randInt) {
+      R.freshGame = function (starter, gameNo, total, randInt, carry) {
         var d = shuffle(deck(52), randInt), fl = d.splice(0, 4);
         for (var i = 0; i < fl.length; i++) {
           if (isJack(fl[i]) || fl[i] === SEVEN_D) {
@@ -338,10 +339,10 @@
             fl[i] = d[k]; d[k] = bad;
           }
         }
-        return baseState('classic', gameNo, d, fl, starter, total);
+        return baseState('classic', gameNo, d, fl, starter, total, carry);
       };
       /* الأرض مبتتورّثش بين الجولات، فكل جولة توزيعة جديدة */
-      R.nextGame = function (prevFloor, starter, gameNo, total, randInt) { return R.freshGame(starter, gameNo, total, randInt); };
+      R.nextGame = function (prevFloor, starter, gameNo, total, randInt, carry) { return R.freshGame(starter, gameNo, total, randInt, carry); };
     }
   });
 
@@ -389,7 +390,7 @@
   }
   function dealFromProof(p) {
     var r = seededRand(p.seed), R = rules(p.variant);
-    return p.kind === 'next' ? R.nextGame(p.prevFloor, p.starter, p.gameNo, p.total, r) : R.freshGame(p.starter, p.gameNo, p.total, r);
+    return p.kind === 'next' ? R.nextGame(p.prevFloor, p.starter, p.gameNo, p.total, r, p.carry) : R.freshGame(p.starter, p.gameNo, p.total, r, p.carry);
   }
   /* بيرجّع كل حالات الجولة من أولها: التوزيعة الأولى ثم كل نقلة */
   function replayStates(p, moves) {

@@ -42,7 +42,7 @@ function createHub(Acc, opts) {
   function viewFor(room, seat) {
     const g = room.g, o = 1 - seat;
     const v = {
-      t: 'state', code: room.code, you: seat, variant: room.variant || 'zizo',
+      t: 'state', code: room.code, you: seat, variant: room.variant || 'zizo', carry: room.g ? room.g.carry || 0 : 0,
       names: room.seats.map((s) => (s ? s.name : null)), avatars: room.seats.map((s) => (s && s.avatar) || ''),
       online: room.seats.map((s) => !!(s && (s.bot || s.ws))),
       bot: !!room.bot, pub: !!room.public, timer: room.timer, target: room.target, remain: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
@@ -98,7 +98,7 @@ function createHub(Acc, opts) {
     /* خلط عادل: البذرة بتتولّد عشوائي، وبصمتها (commit) بتتبعت أول الجولة، والبذرة نفسها بتتكشف آخر الجولة */
     const sb = new Uint8Array(16); crypto.getRandomValues(sb);
     const seed = Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join('');
-    room.proof = { variant: room.variant || 'zizo', seed, kind: keep ? 'next' : 'fresh', prevFloor: keep ? room.g.floor.slice() : [], starter: room.starter, gameNo: room.gameNo, total: total.slice() };
+    room.proof = { variant: room.variant || 'zizo', seed, kind: keep ? 'next' : 'fresh', prevFloor: keep ? room.g.floor.slice() : [], carry: keep && room.target > 0 ? (room.g.nextCarry || 0) : 0, starter: room.starter, gameNo: room.gameNo, total: total.slice() };
     room.commit = G.sha256hex(seed); room.moves = [];
     room.g = G.dealFromProof(room.proof);
     afterMove(room);
