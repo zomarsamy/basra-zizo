@@ -705,7 +705,7 @@ function gameHTML() {
   const s = S, me = s.you, opp = 1 - me, playing = s.status === 'playing' || !!s.auto, myTurn = playing && s.turn === me && !s.spec;
   let pills = connState === 'connected' || mode === 'local' ? '' : connPill();
   if (mode === 'online' && !playing) pills += '<span class="pill code" data-act="copy">' + s.code + '</span>';
-  if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">🃏 <b>' + s.deck + '</b></span>';
+  if (s.status !== 'waiting') pills += '<span class="pill" title="' + t('deckLeft') + '">' + (s.variant === 'classic' ? '♠' : '🃏') + ' <b>' + s.deck + '</b></span>';
   if (s.target) pills += '<span class="pill">' + t('goalTxt', { n: s.target }) + '</span>';
   const tbar = s.timer && playing ? '<div class="tbar" id="tbar"><i id="tbi"></i></div>' : '';
   let h = '<main class="app game' + (playing ? ' playing' : '') + (playing && s.turn === me ? ' myturn' : '') + '"><header class="top"><button class="icon-btn backb" data-act="back" aria-label="' + t('backT') + '">' + (lang === 'ar' ? '→' : '←') + '</button><div class="tools">' + pills +
