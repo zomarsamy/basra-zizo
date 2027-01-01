@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s);
 const I18N = {
   ar: {
     gZizo: 'بصرة زيزو', gZizoD: 'جوكر وقيم خاصة', gClassic: 'بصرة كوتشينة', gClassicD: 'القواعد المنتشرة', tagC: 'بصرة كوتشينة أونلاين · خلط موثّق ومفيش غش',
-    rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: اخترتلك أحسن أكلة، اضغط انزّل تاني أو عدّل اختيارك', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', ptsW: 'نقط خاصة', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فنقط الكروت ({p}) اتأجلت للجولة الجاية.', tieNoteC1: 'الكروت اتعادلت ({n} لكل واحد) ومحدش أخد نقط الكروت.', carryT: 'نقط كروت مؤجلة من الجولة اللي فاتت',
+    rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: اخترتلك أحسن أكلة، اضغط انزّل تاني أو عدّل اختيارك', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', basraTagD: 'بصرة مزدوجة! +20 نقطة', ptsW: 'نقط خاصة', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فنقط الكروت ({p}) اتأجلت للجولة الجاية.', tieNoteC1: 'الكروت اتعادلت ({n} لكل واحد) ومحدش أخد نقط الكروت.', carryT: 'نقط كروت مؤجلة من الجولة اللي فاتت',
     name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
@@ -31,7 +31,7 @@ const I18N = {
     startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
     lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +5 نقط',         win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
     fairShort: '✅ خلط موثّق', fairBad: '⚠️ فشل التحقق من الخلط', replayB: '🔁 شوف الجولة تاني', replayT: 'إعادة الجولة', rpMove: 'النقلة', rpStart: 'التوزيعة الأولى', rpFloor: 'الأرض', rpPlay: 'تشغيل', rpPause: 'إيقاف', rpTook: 'أخد', rpDrop: 'نزّل', rpBasra: 'بصرة!', fairHow: 'بصمة الخلط اتبعتت قبل ما الجولة تبدأ، والبذرة اتكشفت في الآخر. المتصفح بيعيد الخلط ويقارنه بكروتك.',
-    rCards: 'الكروت', rCardPts: 'نقط الكروت (15)', rCardPtsC: 'نقط الكروت', rSum: 'مجموع الكروت', rSumPts: 'نقط المجموع (10)', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
+    rCards: 'الكروت', rCardPts: 'نقط الكروت (15)', rCardPtsC: 'نقط الكروت (30)', rSum: 'مجموع الكروت', rSumPts: 'نقط المجموع (10)', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
     tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 7 نقط.', tieSumNote: 'المجموع اتعادل ({n} لكل واحد)، فكل لاعب خد 5 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
     table: 'ثيم الطاولة', tOnyx: 'أسود ملكي', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
@@ -73,7 +73,7 @@ const I18N = {
   },
   en: {
     gZizo: 'Basra Zizo', gZizoD: 'Joker and special values', gClassic: 'Classic Basra', gClassicD: 'The common rules', tagC: 'Online Classic Basra · provably fair shuffle, no cheating',
-    rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: I picked the best capture, tap Play again or change it', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so the card points ({p}) carry over to the next round.', tieNoteC1: 'Cards tied ({n} each), so nobody gets the card points.', carryT: 'Card points carried over from the last round',
+    rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: I picked the best capture, tap Play again or change it', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', basraTagD: 'Double basra! +20 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so the card points ({p}) carry over to the next round.', tieNoteC1: 'Cards tied ({n} each), so nobody gets the card points.', carryT: 'Card points carried over from the last round',
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online Basra · provably fair shuffle, no cheating',
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
@@ -94,7 +94,7 @@ const I18N = {
     startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
     lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +5 points',         win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
     fairShort: '✅ Verified shuffle', fairBad: '⚠️ Shuffle verification failed', replayB: '🔁 Replay the round', replayT: 'Round replay', rpMove: 'Move', rpStart: 'Initial deal', rpFloor: 'Floor', rpPlay: 'Play', rpPause: 'Pause', rpTook: 'took', rpDrop: 'dropped', rpBasra: 'Basra!', fairHow: 'The shuffle fingerprint was sent before the round started and the seed is revealed at the end. Your browser redoes the shuffle and compares it with your cards.',
-    rCards: 'Cards', rCardPts: 'Card points (15)', rCardPtsC: 'Card points', rSum: 'Cards total', rSumPts: 'Total points (10)', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
+    rCards: 'Cards', rCardPts: 'Card points (15)', rCardPtsC: 'Card points (30)', rSum: 'Cards total', rSumPts: 'Total points (10)', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
     tieNote: 'Cards tied ({n} each), so each player gets 7 points.', tieSumNote: 'Totals tied ({n} each), so each player gets 5 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
     table: 'Table theme', tOnyx: 'Royal black', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
@@ -143,9 +143,9 @@ const RULESC = {
     'البنت ياخد البنات بس، والشايب ياخد الشيّاب بس.',
     'الولد ياخد الأرض كلها من غير ما تحدد حاجة (ومش بصرة). وسبعة الديناري ياخد الأرض كلها كمان. لو الأرض فاضية الاتنين بيفضلوا على الأرض.',
     'الأكل إجباري: لو الكارت اللي نزّلته ينفع ياكل لازم ياكل، ومينفعش تنزّله على الأرض.',
-    'البصرة: لو أخدت الأرض كلها بأي كارت غير الولد تبقى بصرة = 10 نقط. سبعة الديناري بيعمل بصرة بس لو الأرض كانت كروت أرقام مجموعها 10 أو أقل. الولد عمره ما بيعمل بصرة.',
-    'الحساب آخر الجولة: كل واحد ياخد نقطة عن كل كارت كسبه، وكل بصرة = 10 نقط.',
-    'النهاية: الكروت اللي فاضلة على الأرض آخر الجولة بتروح لآخر واحد أكل (من غير بصرة). الهدف أول واحد يوصل 101 (أو 51 أو 121 أو أي رقم تحدده). ومن غير هدف تبقى جولة واحدة.'
+    'البصرة: لو أخدت الأرض كلها بأي كارت غير الولد تبقى بصرة = 10 نقط. سبعة الديناري بيعمل بصرة بس لو الأرض كانت كروت أرقام مجموعها 10 أو أقل. الولد مابيعملش بصرة، إلا لو أخد ولد واحد لوحده على الأرض: بصرة مزدوجة = 20 نقطة.',
+    'الحساب آخر الجولة: اللي معاه كروت أكتر ياخد 30 نقطة (لو اتعادلتوا 26 و26 الـ30 بتتأجل وتتضاف للي يكسب الكروت في الجولة الجاية). وكل بصرة = 10 نقط. مفيش نقط للولد ولا الآس ولا 2♣ ولا 10♦.',
+    'النهاية: الكروت اللي فاضلة على الأرض آخر الجولة بتروح لآخر واحد أكل (من غير بصرة). الهدف أول واحد يوصل 121 (أو 51 أو 101 أو أي رقم تحدده). ومن غير هدف تبقى جولة واحدة.'
   ],
   en: [
     'Cards: 52 cards, no joker. Ace is 1, 2 to 10 are face value. Jack, Queen and King are special.',
@@ -154,9 +154,9 @@ const RULESC = {
     'A Queen takes only Queens, and a King takes only Kings.',
     'A Jack takes the whole floor without picking anything (not a basra). The 7♦ also takes the whole floor. On an empty floor they just stay there.',
     'Capturing is compulsory: a card that can capture must capture, you cannot drop it on the floor.',
-    'Basra: taking the whole floor with any card except a Jack is a basra = 10 points. The 7♦ makes a basra only if the floor held numbered cards adding up to 10 or less. A Jack never makes a basra.',
-    'Scoring at the end of a round: each player scores one point per card won, plus 10 points per basra.',
-    'Ending: cards left on the floor go to the last player who captured (no basra). The goal is first to 101 (or 51, 121 or your own number). With no goal, it is a single round.'
+    'Basra: taking the whole floor with any card except a Jack is a basra = 10 points. The 7♦ makes a basra only if the floor held numbered cards adding up to 10 or less. A Jack makes no basra, except a Jack taking a single lone Jack: a double basra = 20 points.',
+    'Scoring at the end of a round: most cards gets 30 points (26-26 tie: the 30 carries over to the next round’s majority), plus 10 points per basra. No points for Jacks, Aces, 2♣ or 10♦.',
+    'Ending: cards left on the floor go to the last player who captured (no basra). The goal is first to 121 (or 51, 101 or your own number). With no goal, it is a single round.'
   ]
 };
 const RULES = {
@@ -262,7 +262,7 @@ const RL = { 1: 'A', 11: 'J', 12: '5', 13: 'K' }, RLC = { 1: 'A', 11: 'J', 12: '
 let S = null;
 const curV = () => (S ? (S.variant || 'zizo') : (settings.game === 'classic' ? 'classic' : 'zizo'));
 const VR = () => G.rules(curV());
-const GOALS = { zizo: [50, 100, 150, 200], classic: [51, 101, 121] }, DEFGOAL = { zizo: 0, classic: 101 };
+const GOALS = { zizo: [50, 100, 150, 200], classic: [51, 101, 121] }, DEFGOAL = { zizo: 0, classic: 121 };
 const savedGoal = () => store.get('goal.' + curV(), curV() === 'zizo' ? store.get('goal', 0) : DEFGOAL.classic);
 const L = 34, C = 50, R = 66, L2 = 34, R2 = 66, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
 const LAYOUT = {
@@ -675,7 +675,7 @@ function lastHTML(s) {
   const mw = Math.max(26, Math.min(innerWidth > 560 ? 62 : 48, Math.floor(avail / nC) - 4));
   const minis = '<span class="minis" style="--mw:' + mw + 'px"><span class="mini played">' + faceSVG(s.last.card) + '</span>' +
     (s.last.took.length ? '<span class="arrow">→</span>' + s.last.took.map((id) => '<span class="mini">' + faceSVG(id) + '</span>').join('') : '') + '</span>';
-  const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t(s.variant === 'classic' ? 'basraTagC' : 'basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
+  const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t(s.variant === 'classic' ? (s.last.card % 13 === 10 ? 'basraTagD' : 'basraTagC') : 'basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
   return minis + '<p>' + txt + '</p>';
 }
 function roundHTML(s) {
@@ -689,7 +689,7 @@ function resultHTML(s) {
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
     return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (!s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
-    (CL ? '' : '<tr><td>' + t('rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>') +
+    '<tr><td>' + t(CL ? 'rCardPtsC' : 'rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
     (CL ? '' :
       '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
       '<tr><td>' + t('rSumPts') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>') +

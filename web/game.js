@@ -155,7 +155,8 @@
         n.floor = n.floor.filter(function (c) { return took.indexOf(c) < 0; });
         n.capt[seat] += took.length + 1;
         n.sum[seat] += cfg.pts(card) + took.reduce(function (a, c) { return a + cfg.pts(c); }, 0);
-        if (!n.floor.length && cfg.basra(before, card)) { n.basra[seat]++; basra = true; }
+        var bv = !n.floor.length ? cfg.basra(before, card) : 0;
+        if (bv) { n.basra[seat] += bv === true ? 1 : bv; basra = true; }
         if (cfg.sweepEnd) n.lastCap = seat;
       } else { n.floor.push(card); }
       n.last = { by: seat, card: card, took: took, basra: basra };
@@ -277,18 +278,20 @@
       return null;
     },
     basra: function (before, card) {
-      if (isJack(card)) return false;
+      /* الولد اللي ياخد ولد لوحده على الأرض = بصرة مزدوجة (20 نقطة) */
+      if (isJack(card)) return before.length === 1 && isJack(before[0]) ? 2 : false;
       if (card === SEVEN_D) { var s = 0; for (var i = 0; i < before.length; i++) { if (CVAL(before[i]) >= BIG) return false; s += CVAL(before[i]); } return s <= 10; }
       return true;
     },
     scores: function (g) {
-      /* كل واحد بعدد كروته (نقطة لكل كارت) + كل بصرة 10 */
-      var cp = [g.capt[0], g.capt[1]];
-      return { sc: [cp[0] + g.basra[0] * 10, cp[1] + g.basra[1] * 10], cp: cp, sp: [0, 0], tie: false, tieSum: false, carry: 0 };
+      /* الكروت الأكتر = 30 (لو اتعادلتوا 26 و26 الـ30 بتتأجل للجولة الجاية) + كل بصرة 10 (والبصرة المزدوجة 20). مفيش نقط للكروت الخاصة */
+      var pot = 30 + (g.carry || 0), cp = [0, 0], tie = false;
+      if (g.capt[0] > g.capt[1]) cp[0] = pot; else if (g.capt[1] > g.capt[0]) cp[1] = pot; else tie = true; /* 26 و26: الـ30 بتتأجل للجولة الجاية */
+      return { sc: [cp[0] + g.basra[0] * 10, cp[1] + g.basra[1] * 10], cp: cp, sp: [0, 0], tie: tie, tieSum: false, carry: tie ? pot : 0 };
     },
     label: function (id) { var r = id % 13 + 1; return id === SEVEN_D || isJack(id) ? '★' : r > 10 ? '' : String(r); },
     extend: function (R) {
-      R.JOKER = -1; R.goals = [0, 51, 101, 121]; R.defGoal = 101;
+      R.JOKER = -1; R.goals = [0, 51, 101, 121]; R.defGoal = 121;
       var worth = function (ids) { return ids.reduce(function (a, c) { return a + CPTS(c); }, 0); };
       R.hintFor = function (floor, hand) {
         var best = null;
