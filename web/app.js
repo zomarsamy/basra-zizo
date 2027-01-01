@@ -9,6 +9,8 @@ const $ = (s) => document.querySelector(s);
 /* ---------- النصوص (عربي / English) ---------- */
 const I18N = {
   ar: {
+    gZizo: 'بصرة زيزو', gZizoD: 'جوكر وقيم خاصة', gClassic: 'بصرة كوتشينة', gClassicD: 'القواعد المنتشرة', tagC: 'بصرة كوتشينة أونلاين · خلط موثّق ومفيش غش',
+    rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: الكارت ده ينفع ياكل، حدّد الكروت اللي هتاخدها (أو اضغط تلميح)', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', ptsW: 'نقط', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 15 نقطة.',
     name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
@@ -29,7 +31,7 @@ const I18N = {
     startedTurn: 'اللعبة بدأت. الدور على {who}.', lastDrop: '{who} نزّل الكارت على الأرض',
     lastTake: '{who} نزّل الكارت وخد {n} كروت', basraTag: 'بصرة! +5 نقط',         win: 'كسبت اللعبة', lose: '{who} كسب اللعبة', tieG: 'اللعبة خلصت بتعادل', matchWin: 'كسبت الماتش!', matchLose: '{who} كسب الماتش',
     fairShort: '✅ خلط موثّق', fairBad: '⚠️ فشل التحقق من الخلط', replayB: '🔁 شوف الجولة تاني', replayT: 'إعادة الجولة', rpMove: 'النقلة', rpStart: 'التوزيعة الأولى', rpFloor: 'الأرض', rpPlay: 'تشغيل', rpPause: 'إيقاف', rpTook: 'أخد', rpDrop: 'نزّل', rpBasra: 'بصرة!', fairHow: 'بصمة الخلط اتبعتت قبل ما الجولة تبدأ، والبذرة اتكشفت في الآخر. المتصفح بيعيد الخلط ويقارنه بكروتك.',
-    rCards: 'الكروت', rCardPts: 'نقط الكروت (15)', rSum: 'مجموع الكروت', rSumPts: 'نقط المجموع (10)', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
+    rCards: 'الكروت', rCardPts: 'نقط الكروت (15)', rCardPtsC: 'نقط الكروت (30)', rSum: 'مجموع الكروت', rSumPts: 'نقط المجموع (10)', rBasras: 'البصرات', rScore: 'نقاط اللعبة', rTotal: 'المجموع الكلي',
     tieNote: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 7 نقط.', tieSumNote: 'المجموع اتعادل ({n} لكل واحد)، فكل لاعب خد 5 نقط.', goalTxt: 'الهدف {n} نقطة',
     sound: 'الصوت', vibrate: 'الاهتزاز', theme: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن',
     table: 'ثيم الطاولة', tOnyx: 'أسود ملكي', tGreen: 'أخضر', tBlue: 'أزرق', tWood: 'خشب', tRoyal: 'ملكي', tRose: 'وردي', tNight: 'ليلي', cardSize: 'حجم الكروت', csNormal: 'عادي', csBig: 'كبير',
@@ -70,6 +72,8 @@ const I18N = {
     e_nouser: 'مفيش لاعب بالاسم ده', e_self: 'ده اسمك إنت', e_dupe: 'الطلب ده موجود بالفعل', requestSent: 'اتبعت طلب الصداقة', loading: 'بنحمّل…', noInvite: 'ادخل غرفة الأول وبعدين ادعُ صاحبك'
   },
   en: {
+    gZizo: 'Basra Zizo', gZizoD: 'Joker and special values', gClassic: 'Classic Basra', gClassicD: 'The common rules', tagC: 'Online Classic Basra · provably fair shuffle, no cheating',
+    rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: this card can capture, pick the cards to take (or tap Hint)', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so each player gets 15 points.',
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online Basra · provably fair shuffle, no cheating',
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
@@ -88,9 +92,9 @@ const I18N = {
     newGame: 'New game', newMatch: 'New match', leave: 'Leave room', noHand: 'Your hand is empty',
     selSum: 'Selected total', cardVal: 'Card value', noCap: 'No capture available now',
     startedTurn: "Game started. It's {who}'s turn.", lastDrop: '{who} dropped the card on the floor',
-    lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +10 points',         win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
+    lastTake: '{who} played and took {n} cards', basraTag: 'Basra! +5 points',         win: 'You won the game', lose: '{who} won the game', tieG: 'The game ended in a tie', matchWin: 'You won the match!', matchLose: '{who} won the match',
     fairShort: '✅ Verified shuffle', fairBad: '⚠️ Shuffle verification failed', replayB: '🔁 Replay the round', replayT: 'Round replay', rpMove: 'Move', rpStart: 'Initial deal', rpFloor: 'Floor', rpPlay: 'Play', rpPause: 'Pause', rpTook: 'took', rpDrop: 'dropped', rpBasra: 'Basra!', fairHow: 'The shuffle fingerprint was sent before the round started and the seed is revealed at the end. Your browser redoes the shuffle and compares it with your cards.',
-    rCards: 'Cards', rCardPts: 'Card points (15)', rSum: 'Cards total', rSumPts: 'Total points (10)', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
+    rCards: 'Cards', rCardPts: 'Card points (15)', rCardPtsC: 'Card points (30)', rSum: 'Cards total', rSumPts: 'Total points (10)', rBasras: 'Basras', rScore: 'Game points', rTotal: 'Total',
     tieNote: 'Cards tied ({n} each), so each player gets 7 points.', tieSumNote: 'Totals tied ({n} each), so each player gets 5 points.', goalTxt: 'Goal {n} points',
     sound: 'Sound', vibrate: 'Vibration', theme: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
     table: 'Table theme', tOnyx: 'Royal black', tGreen: 'Green', tBlue: 'Blue', tWood: 'Wood', tRoyal: 'Royal', tRose: 'Rose', tNight: 'Night', cardSize: 'Card size', csNormal: 'Normal', csBig: 'Large',
@@ -131,6 +135,30 @@ const I18N = {
     e_nouser: 'No player with that name', e_self: 'That is your own name', e_dupe: 'This request already exists', requestSent: 'Friend request sent', loading: 'Loading…', noInvite: 'Join a room first, then invite your friend'
   }
 };
+const RULESC = {
+  ar: [
+    'الكروت: 52 كارت من غير جوكر. الآس 1، ومن 2 لـ10 بقيمتهم. الولد والبنت والشايب كروت خاصة.',
+    'التوزيع: 4 كروت لكل لاعب و4 مكشوفة على الأرض (الولد وسبعة الديناري مابينزلوش على الأرض أول الجولة). لما الإيدين تخلص بيتوزع 4 4 لحد ما الكوتشينة تخلص، والأرض مابتتملاش تاني. اللاعب اللي بيبدأ بيتبدّل كل جولة.',
+    'الكارت الرقم (من الآس لـ10) ياخد كل الكروت اللي بنفس رقمه على الأرض، وكمان أي مجموعة كروت أرقام مجموعها يساوي رقم كارتك. تقدر تاخد أكتر من مجموعة في نفس الدور: حددهم من الأرض وهيتلوّنوا.',
+    'البنت ياخد البنات بس، والشايب ياخد الشيّاب بس.',
+    'الولد ياخد الأرض كلها من غير ما تحدد حاجة (ومش بصرة). وسبعة الديناري ياخد الأرض كلها كمان. لو الأرض فاضية الاتنين بيفضلوا على الأرض.',
+    'الأكل إجباري: لو الكارت اللي نزّلته ينفع ياكل لازم ياكل، ومينفعش تنزّله على الأرض.',
+    'البصرة: لو أخدت الأرض كلها بأي كارت غير الولد تبقى بصرة = 10 نقط. سبعة الديناري بيعمل بصرة بس لو الأرض كانت كروت أرقام مجموعها 10 أو أقل. الولد عمره ما بيعمل بصرة.',
+    'الحساب آخر الجولة: اللي معاه كروت أكتر ياخد 30 نقطة (لو اتعادلتوا 26 و26 كل واحد ياخد 15). كل ولد = 1، وكل آس = 1، و2♣ = 2، و10♦ = 3. وكل بصرة = 10 نقط.',
+    'النهاية: الكروت اللي فاضلة على الأرض آخر الجولة بتروح لآخر واحد أكل (من غير بصرة). الهدف أول واحد يوصل 101 (أو 51 أو 121 أو أي رقم تحدده). ومن غير هدف تبقى جولة واحدة.'
+  ],
+  en: [
+    'Cards: 52 cards, no joker. Ace is 1, 2 to 10 are face value. Jack, Queen and King are special.',
+    'Deal: 4 cards each and 4 face-up on the floor (a Jack or the 7♦ never starts on the floor). When hands run out, 4 more each until the deck is gone; the floor is never refilled. The starting player alternates every round.',
+    'A numbered card (Ace to 10) takes every floor card of the same number, plus any group of numbered cards adding up to its number. You may take several groups in one turn: pick them on the floor and they get coloured.',
+    'A Queen takes only Queens, and a King takes only Kings.',
+    'A Jack takes the whole floor without picking anything (not a basra). The 7♦ also takes the whole floor. On an empty floor they just stay there.',
+    'Capturing is compulsory: a card that can capture must capture, you cannot drop it on the floor.',
+    'Basra: taking the whole floor with any card except a Jack is a basra = 10 points. The 7♦ makes a basra only if the floor held numbered cards adding up to 10 or less. A Jack never makes a basra.',
+    'Scoring at the end of a round: most cards gets 30 points (26-26 tie: 15 each). Each Jack = 1, each Ace = 1, 2♣ = 2, 10♦ = 3. Each basra = 10 points.',
+    'Ending: cards left on the floor go to the last player who captured (no basra). The goal is first to 101 (or 51, 121 or your own number). With no goal, it is a single round.'
+  ]
+};
 const RULES = {
   ar: [
     'الكروت: 52 كارت + جوكر واحد. الجوكر بيقش الأرض كلها لما تنزله (من غير ما تختار حاجة، ومش بصرة)، وما بيطلعش على الأرض أول اللعبة. الآس 1، ومن 2 لـ10 بقيمهم، البنت 5، الشايب 10، الولد 20.',
@@ -161,7 +189,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('bz.' + k, JSON.stringify(v)); } catch (e) { /* تجاهل */ } }
 };
 let settings = Object.assign(
-  { sound: true, vol: 'mid', vibrate: true, theme: 'dark', table: 'onyx', cards: 'normal', lvl: 'normal', timerMode: '30', toMode: 'smart', hint: false, celebrate: true, lang: null },
+  { sound: true, vol: 'mid', vibrate: true, theme: 'dark', table: 'onyx', cards: 'normal', lvl: 'normal', game: 'zizo', timerMode: '30', toMode: 'smart', hint: false, celebrate: true, lang: null },
   store.get('settings', {})
 );
 // التصميم الفخم (أسود وذهبي): مرة واحدة بس بنحوّل الإعدادات القديمة، وبعدها اللاعب يختار اللي يعجبه
@@ -229,7 +257,13 @@ const buzz = (p) => { if (settings.vibrate && navigator.vibrate) { try { navigat
 const SUITS = ['h', 'd', 's', 'c'];
 const ZIZO = { ar: 'محمد حمدي (زيزو)', en: 'Mohamed Hamdy (Zizo)' };
 const SUIT_AR = ['كوبة', 'ديناري', 'سباتي', 'هاس'], SUIT_EN = ['Hearts', 'Diamonds', 'Spades', 'Clubs'];
-const RL = { 1: 'A', 11: 'J', 12: '5', 13: 'K' };
+const RL = { 1: 'A', 11: 'J', 12: '5', 13: 'K' }, RLC = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+/* اللعبة الحالية: جوه الماتش من الحالة، وعلى الرئيسية من اختيار اللاعب. كل لعبة ليها قواعدها لوحدها */
+let S = null;
+const curV = () => (S ? (S.variant || 'zizo') : (settings.game === 'classic' ? 'classic' : 'zizo'));
+const VR = () => G.rules(curV());
+const GOALS = { zizo: [50, 100, 150, 200], classic: [51, 101, 121] }, DEFGOAL = { zizo: 0, classic: 101 };
+const savedGoal = () => store.get('goal.' + curV(), curV() === 'zizo' ? store.get('goal', 0) : DEFGOAL.classic);
 const L = 34, C = 50, R = 66, L2 = 34, R2 = 66, T = 32, M = 70, B = 108, R4 = [32, 57.33, 82.67, 108];
 const LAYOUT = {
   2: [[C, T], [C, B]], 3: [[C, T], [C, M], [C, B]], 4: [[L, T], [R, T], [L, B], [R, B]],
@@ -241,7 +275,8 @@ const LAYOUT = {
 };
 const faceCache = {};
 function faceSVG(id) {
-  if (faceCache[id]) return faceCache[id];
+  const CL = curV() === 'classic', fk = (CL ? 'c' : 'z') + id;
+  if (faceCache[fk]) return faceCache[fk];
   if (id === G.JOKER) {
     const star = (cx, cy, R, r, fill) => { let pts = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; pts += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' '; } return '<polygon points="' + pts + '" fill="' + fill + '"/>'; };
     const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + (lang === 'ar' ? 'جوكر' : 'Joker') + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/><rect class="gf" x="2.2" y="2.2" width="95.6" height="135.6" rx="6.3"/>' +
@@ -249,16 +284,16 @@ function faceSVG(id) {
       star(50, 58, 30, 13, '#15120c') + star(50, 58, 17, 7, '#e8b92f') +
       '<circle cx="30" cy="100" r="6" fill="#b8923a"/><circle cx="50" cy="106" r="6" fill="#e8b92f"/><circle cx="70" cy="100" r="6" fill="#8a6d1d"/>' +
       '<g class="cr">' + star(10.5, 20, 7, 3, '#15120c') + '</g><g transform="rotate(180 50 70)">' + star(10.5, 20, 7, 3, '#15120c') + '</g></svg>';
-    faceCache[id] = out; return out;
+    faceCache[fk] = out; return out;
   }
-  const s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
-  const corner = '<text x="10.5" y="23" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RL[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="26" width="15" height="15"/>';
+  const RLx = CL ? RLC : RL, s = G.suitOf(id), r = G.rankOf(id), cls = s < 2 ? 'cr' : 'cb', sym = SUITS[s];
+  const corner = '<text x="10.5" y="23" text-anchor="middle" class="rk' + (r === 10 ? ' r10' : '') + '">' + (RLx[r] || r) + '</text><use href="#su-' + sym + '" x="3" y="26" width="15" height="15"/>';
   let inner;
   if (r === 1) inner = '<use href="#su-' + sym + '" x="21" y="41" width="58" height="58"/>';
   else if (r > 10) {
-    const fig = r === 13 ? 'k' : r === 12 ? 'q' : 'j';
+    const fig = r === 13 ? 'k' : r === 12 ? (CL ? 'cq' : 'q') : (CL ? 'cj' : 'j');
     // نص الكارت العلوي: الشخصية + رمز النوع، والنص السفلي نسخة مقلوبة منه
-    if (fig === 'j' || fig === 'q') {
+    if (!CL && (fig === 'j' || fig === 'q')) {
       // الأسد والعروسة: رسمة واحدة كاملة على الكارت كله، ومكتوب اسمها فوق
       inner = '<rect x="20" y="12" width="60" height="116" rx="2" fill="#f7f0dc" stroke="currentColor" stroke-width="1"/>' +
         '<g transform="translate(20 15)"><use href="#fig-' + fig + '"/></g>' +
@@ -276,10 +311,10 @@ function faceSVG(id) {
     inner = LAYOUT[r].map((p) => '<use href="#su-' + sym + '" x="' + (p[0] - hp) + '" y="' + (p[1] - hp) + '" width="' + ps + '" height="' + ps + '"' +
       (p[1] > 70 ? ' transform="rotate(180 ' + p[0] + ' ' + p[1] + ')"' : '') + '/>').join('');
   }
-  const label = (RL[r] || r) + ' ' + (lang === 'ar' ? SUIT_AR[s] : SUIT_EN[s]);
+  const label = (RLx[r] || r) + ' ' + (lang === 'ar' ? SUIT_AR[s] : SUIT_EN[s]);
   const out = '<svg class="card" viewBox="0 0 100 140" role="img" aria-label="' + label + '"><rect class="cf" x=".5" y=".5" width="99" height="139" rx="8"/><rect class="gf" x="2.2" y="2.2" width="95.6" height="135.6" rx="6.3"/>' +
     '<g class="' + cls + '">' + corner + '</g><g class="' + cls + '" transform="rotate(180 50 70)">' + corner + '</g><g class="' + cls + '">' + inner + '</g></svg>';
-  faceCache[id] = out; return out;
+  faceCache[fk] = out; return out;
 }
 // ضهر الكارت: إطار مزدوج وشبكة معينات، من غير أي كتابة
 const BACK = '<svg class="card" viewBox="0 0 100 140" aria-hidden="true"><rect class="bkface" x=".5" y=".5" width="99" height="139" rx="8"/>' +
@@ -289,12 +324,12 @@ function cardHTML(id, o) {
   o = o || {};
   const cls = 'c' + (o.act ? ' act' : '') + (o.sel ? ' sel' : '') + (o.armed ? ' armed' : '') + (o.ok ? ' ok' : '') + (o.hint ? ' hint' : '') + (o.pop ? ' pop' : '') + (o.g ? ' g' + o.g : '');
   const a = o.act ? ' role="button" tabindex="0" data-act="' + o.act + '" data-id="' + id + '"' : '';
-  return '<div class="' + cls + '" data-cid="' + id + '"' + (o.g ? ' data-g="' + o.g + '"' : '') + a + '><div class="face">' + faceSVG(id) + '</div><span class="val">' + (id === G.JOKER ? '★' : G.VAL(id)) + '</span></div>';
+  return '<div class="' + cls + '" data-cid="' + id + '"' + (o.g ? ' data-g="' + o.g + '"' : '') + a + '><div class="face">' + faceSVG(id) + '</div>' + (VR().label(id) ? '<span class="val">' + VR().label(id) + '</span>' : '') + '</div>';
 }
 const backs = (n) => n ? Array.from({ length: n }, () => '<span class="bk">' + BACK + '</span>').join('') : '<span class="none">—</span>';
 
 /* ---------- الحالة ---------- */
-let S = null;               // آخر حالة وصلت (من السيرفر أو من اللعب المحلي)
+
 let mode = null;            // 'online' | 'local' | null
 let sel = new Set(), armed = null, hintShow = null, note = '', busy = false;
 let ws = null, wsOpen = false, wsQueue = [], connState = 'connecting', retry = 0;
@@ -373,7 +408,8 @@ function onServer(m) {
 const CPU_CHAT = { ar: ['ماشي 😄', 'لعبة حلوة', 'ركز بقى 😅', 'هههه', 'دورك يا بطل', 'مش هسيبك تكسب بسهولة'], en: ['Okay 😄', 'Nice game', 'Focus now 😅', 'Haha', 'Your move', 'I won\'t make it easy'] };
 const Local = {
   g: null, gameNo: 0, starter: 0, target: 0, names: ['', ''], matchOver: false, timer: null, auto: false,
-  start(name, target) {
+  start(name, target, variant) {
+    this.variant = variant === 'classic' ? 'classic' : 'zizo'; this.R = G.rules(this.variant);
     this.names = [name, t('cpu')]; this.target = target; this.gameNo = 0; this.starter = 0; this.matchOver = false; this.g = null; this.auto = false;
     this.newGame();
   },
@@ -384,7 +420,7 @@ const Local = {
     clearTimeout(this.autoT);
     this.gameNo++; this.matchOver = false;
     const sb = new Uint8Array(16); crypto.getRandomValues(sb);
-    this.proof = { seed: Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join(''), kind: keep ? 'next' : 'fresh', prevFloor: keep ? this.g.floor.slice() : [], starter: this.starter, gameNo: this.gameNo, total: total.slice() };
+    this.proof = { variant: this.variant, seed: Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join(''), kind: keep ? 'next' : 'fresh', prevFloor: keep ? this.g.floor.slice() : [], starter: this.starter, gameNo: this.gameNo, total: total.slice() };
     this.moves = [];
     this.g = G.dealFromProof(this.proof);
     this.emit(); this.schedule();
@@ -392,12 +428,12 @@ const Local = {
   view() {
     const g = this.g;
     const v = {
-      t: 'state', code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
+      t: 'state', variant: this.variant, code: 'LOCAL', you: 0, names: this.names, online: [true, true], bot: true, timer: 0, target: this.target, remain: 0,
       status: g.status, gameNo: this.gameNo, rev: g.rev, turn: g.turn, floor: g.floor, hand: g.hands[0], oppCount: g.hands[1].length,
       deck: g.deck.length, capt: g.capt, sum: g.sum, basra: g.basra, total: g.total, last: g.last, starter: g.starter, matchOver: this.matchOver, avatars: [(AU() && AU().avatar) || '', ''], autos: [!!this.auto, false],
       auto: g.status === 'done' && this.target > 0 && !this.matchOver
     };
-    if (g.status === 'done') { v.scores = G.scoresOf(g); if (this.proof) { v.proof = this.proof; v.moves = this.moves || []; } }
+    if (g.status === 'done') { v.scores = this.R.scoresOf(g); v.endTake = g.endTake || null; if (this.proof) { v.proof = this.proof; v.moves = this.moves || []; } }
     return JSON.parse(JSON.stringify(v));
   },
   emit() { onState(this.view()); this.persist(); },
@@ -405,16 +441,17 @@ const Local = {
   persist() {
     const g = this.g;
     if (!g || (g.status === 'done' && (this.target === 0 || this.matchOver))) { store.set('cpuSave', null); return; }
-    store.set('cpuSave', { g: g, proof: this.proof || null, moves: this.moves || [], gameNo: this.gameNo, starter: this.starter, target: this.target, names: this.names, ts: Date.now() });
+    store.set('cpuSave', { variant: this.variant, g: g, proof: this.proof || null, moves: this.moves || [], gameNo: this.gameNo, starter: this.starter, target: this.target, names: this.names, ts: Date.now() });
   },
   restore(sv) {
+    this.variant = sv.variant === 'classic' ? 'classic' : 'zizo'; this.R = G.rules(this.variant);
     this.g = sv.g; this.proof = sv.proof || null; this.moves = sv.moves || []; this.gameNo = sv.gameNo; this.starter = sv.starter; this.target = sv.target; this.names = sv.names; this.matchOver = false;
     this.emit(); this.schedule();
     if (this.g.status === 'done' && this.target > 0) { const g0 = this.g; this.autoT = setTimeout(() => { if (this.g === g0) this.newGame(); }, 2000); }
   },
   play(seat, card, selArr) {
     const g = this.g; if (!g || g.status !== 'playing' || g.turn !== seat || g.hands[seat].indexOf(card) < 0) return;
-    const next = G.applyPlay(g, seat, card, selArr || []); if (!next) return;
+    const next = this.R.applyPlay(g, seat, card, selArr || []); if (!next) return;
     this.g = next; if (this.moves) this.moves.push([seat, card, (selArr || []).slice()]);
     if (next.status === 'done' && this.target > 0) { const tt = next.total; this.matchOver = Math.max(tt[0], tt[1]) >= this.target && tt[0] !== tt[1]; }
     this.emit(); this.schedule();
@@ -427,7 +464,7 @@ const Local = {
     clearTimeout(this.timer);
     if (this.g && this.g.status === 'playing' && (this.g.turn === 1 || this.auto)) {
       this.timer = setTimeout(() => {
-        const sd = this.g.turn; const h = G.botFor(this.g.floor, this.g.hands[sd], sd === 1 ? settings.lvl : 'normal'); this.play(sd, h.card, h.take);
+        const sd = this.g.turn; const h = this.R.botFor(this.g.floor, this.g.hands[sd], sd === 1 ? settings.lvl : 'normal'); this.play(sd, h.card, h.take);
       }, 1000 + rnd(700));
     }
   },
@@ -586,11 +623,18 @@ function avatarHTML(id, cls) {
   return '<span class="av ' + (cls || '') + '" style="--h:' + (i * 30) + '">' + AVATARS[i] + '</span>';
 }
 const AU = () => (window.BasraAccount && window.BasraAccount.user) || null;
-function acctCard() {
+function acctBar() {
   const u = AU();
-  if (!u) return '<div class="acct"><p>' + t('accountHint') + '</p><div class="actions"><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div></div>';
-  const pts = u.pointsOn ? '<span class="ptsline">⭐ ' + u.points + ' ' + t('pts') + '</span>' : '';
-  return '<div class="acct"><button class="avbtn" data-act="avatars" aria-label="' + t('chooseAv') + '">' + (avatarHTML(u.avatar, 'big') || '<span class="av big" style="--h:150">🙂</span>') + '</button><p><b>' + t('hello', { n: esc(u.username) }) + '</b> <span class="lvtag">' + levelInfo().icon + ' ' + levelInfo().name + '</span>' + pts + '</p><div class="actions"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div></div>';
+  if (!u) return '<div class="acctbar guest"><span>' + t('guestHint') + '</span><button class="btn primary" data-act="authopen">' + t('login') + ' / ' + t('signup') + '</button></div>';
+  const li = levelInfo(), pts = u.pointsOn ? ' · ⭐ ' + u.points + ' ' + t('pts') : '';
+  return '<button class="acctbar" data-act="acct" aria-label="' + t('acctT') + '">' + (avatarHTML(u.avatar) || '<span class="av" style="--h:150">🙂</span>') +
+    '<span class="ab-t"><b>' + t('hello', { n: esc(u.username) }) + '</b><small>' + li.icon + ' ' + li.name + pts + '</small></span><span class="ab-go" aria-hidden="true">' + (lang === 'ar' ? '‹' : '›') + '</span></button>';
+}
+function acctModal() {
+  const u = AU(); if (!u) return;
+  const li = levelInfo(), pts = u.pointsOn ? '<p class="ptsline">⭐ ' + u.points + ' ' + t('pts') + '</p>' : '';
+  openModal('acct', '<h2>' + t('acctT') + '</h2><div class="acct"><button class="avbtn" data-act="avatars" aria-label="' + t('chooseAv') + '">' + (avatarHTML(u.avatar, 'big') || '<span class="av big" style="--h:150">🙂</span>') + '</button><p><b>' + t('hello', { n: esc(u.username) }) + '</b> <span class="lvtag">' + li.icon + ' ' + li.name + '</span></p>' + pts +
+    '</div><div class="stack"><button class="btn" data-act="friends">' + t('friends') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="renameopen">' + t('rename') + '</button><button class="btn" data-act="logout">' + t('logout') + '</button></div>' + closeBtn());
 }
 function resumeCard() {
   const cs = store.get('cpuSave', null);
@@ -600,23 +644,26 @@ function resumeCard() {
   return '<div class="resume"><span>' + t('resumeT') + '</span><button class="btn primary" data-act="resume" data-code="' + esc(r.code) + '">' + t('resumeB') + '</button></div>';
 }
 function homeHTML() {
-  const fan = [38, 12, 51].map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
+  const CL = curV() === 'classic', gv = curV();
+  const fan = (CL ? [0, 19, 22] : [38, 12, 51]).map((id) => '<div class="c" style="--w:74px"><div class="face">' + faceSVG(id) + '</div></div>').join('');
+  const gbtn = (v, k) => '<button role="tab" aria-selected="' + (gv === v) + '" class="' + (gv === v ? 'on' : '') + '" data-act="game" data-v="' + v + '"><b>' + t(k) + '</b><small>' + t(k + 'D') + '</small></button>';
   return '<main class="app home"><div class="tools"><button class="icon-btn" data-act="lang" aria-label="' + (lang === 'ar' ? 'English' : 'العربية') + '">' + (lang === 'ar' ? 'EN' : 'ع') + '</button></div>' +
     '<div class="fan" aria-hidden="true">' + fan + '</div>' +
-    '<div class="brand"><h1>' + t('name') + '</h1><p>' + t('tag') + '</p><span class="by">' + t('by') + '</span></div>' +
-    '<section class="panel">' + (inviteCode ? '<div class="resume invite"><span>' + t('inviteIn') + ' <b>' + esc(inviteCode) + '</b></span><button class="btn primary" data-act="join">' + t('inviteGo') + '</button></div>' : resumeCard()) + acctCard() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
-    '<div class="row2"><label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + [50, 100, 150, 200].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
+    '<div class="brand"><h1>' + t('name') + '</h1><p>' + t(CL ? 'tagC' : 'tag') + '</p></div>' +
+    '<div class="gsw" role="tablist">' + gbtn('zizo', 'gZizo') + gbtn('classic', 'gClassic') + '</div>' +
+    '<section class="panel">' + (inviteCode ? '<div class="resume invite"><span>' + t('inviteIn') + ' <b>' + esc(inviteCode) + '</b></span><button class="btn primary" data-act="join">' + t('inviteGo') + '</button></div>' : resumeCard()) + acctBar() + (AU() ? '' : '<label class="f">' + t('yourName') + '<input type="text" id="nm" maxlength="24" autocomplete="nickname" placeholder="' + esc(guestName()) + '" value="' + esc(playerName) + '"></label>') +
+    '<div class="row2"><label class="f">' + t('goal') + '<select id="gl"><option value="0">' + t('g1') + '</option>' + GOALS[gv].map((n) => '<option value="' + n + '">' + t('gPts', { n: n }) + '</option>').join('') + '<option value="c">' + t('gCustom') + '</option></select></label>' +
     '<label class="f tmr" title="' + esc(t('noTimerT')) + '">⏱<select data-set="timerMode" aria-label="' + esc(t('noTimerT')) + '">' + TIMER_OPTS().map((o) => '<option value="' + o[0] + '"' + (String(settings.timerMode) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
     '<input type="number" id="glc" min="10" max="500" inputmode="numeric" placeholder="' + t('goalPh') + '" hidden>' +
     '<button class="btn primary block" data-act="create">' + t('create') + '</button>' +
+    '<div class="row2"><button class="btn" data-act="random">' + t('random') + '</button><button class="btn" data-act="cpu">' + t('vsCpu') + '</button></div>' +
     '<div class="sep">' + t('or') + '</div>' +
-    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '">👀</button><button class="btn" data-act="lobby" title="' + t('pubT') + '">🌐</button></div>' +
-    '<button class="btn block" data-act="random">' + t('random') + '</button>' +
-    '<button class="btn block" data-act="cpu">' + t('vsCpu') + '</button>' +
+    '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '" aria-label="' + t('watchT') + '">👀</button></div>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
-    '<nav class="links"><button class="btn" data-act="rules">' + t('rules') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button>' +
-    '<button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button><button class="btn" data-act="tour">' + t('tourBtn') + '</button></nav>' +
-    '<footer class="foot"><p>' + t('credit', { z: ZIZO[lang] }) + '</p><p><button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button> · <a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · <a class="lnk" href="/terms.html">' + (lang === 'ar' ? 'الشروط' : 'Terms') + '</a> · ' + t('free') + ' · © 2026' + '</p></footer></main>';
+    '<nav class="links"><button class="btn" data-act="lobby">' + t('lobbyB') + '</button><button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button>' +
+    (CL ? '' : '<button class="btn" data-act="tour">' + t('tourBtn') + '</button>') + '<button class="btn" data-act="settings">' + t('settings') + '</button></nav>' +
+    '<footer class="foot"><p><button class="lnk" data-act="rules">' + t('rulesOfG', { g: t(CL ? 'gClassic' : 'gZizo') }) + '</button> · <button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button></p>' +
+    '<p>' + (CL ? '' : t('credit', { z: ZIZO[lang] }) + ' · ') + '<a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · <a class="lnk" href="/terms.html">' + (lang === 'ar' ? 'الشروط' : 'Terms') + '</a> · ' + t('free') + ' · © 2026</p></footer></main>';
 }
 let pendingCode = '', inviteCode = '';
 try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('r') && /^[A-Za-z0-9]{4}$/.test(qs.get('r'))) inviteCode = pendingCode; if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }
@@ -628,7 +675,7 @@ function lastHTML(s) {
   const mw = Math.max(26, Math.min(innerWidth > 560 ? 62 : 48, Math.floor(avail / nC) - 4));
   const minis = '<span class="minis" style="--mw:' + mw + 'px"><span class="mini played">' + faceSVG(s.last.card) + '</span>' +
     (s.last.took.length ? '<span class="arrow">→</span>' + s.last.took.map((id) => '<span class="mini">' + faceSVG(id) + '</span>').join('') : '') + '</span>';
-  const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t('basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
+  const txt = s.last.took.length ? t('lastTake', { who: esc(who), n: s.last.took.length + 1 }) + (s.last.basra ? ' <span class="good">' + t(s.variant === 'classic' ? 'basraTagC' : 'basraTag') + '</span>' : '') : t('lastDrop', { who: esc(who) });
   return minis + '<p>' + txt + '</p>';
 }
 function roundHTML(s) {
@@ -636,19 +683,20 @@ function roundHTML(s) {
   return '<div class="round"><b>' + t('roundEnd') + '</b><span>' + esc(nameOf(v)) + ' +' + sc[v] + ' · ' + esc(nameOf(o)) + ' +' + sc[o] + '</span><span>' + t('roundNext', { n: s.target }) + '</span></div>';
 }
 function resultHTML(s) {
-  const v = s.you, o = 1 - v, sc = s.scores.sc, tie = s.scores.tie;
+  const v = s.you, o = 1 - v, sc = s.scores.sc, tie = s.scores.tie, CL = s.variant === 'classic';
   let title;
   if (s.matchOver) title = s.total[v] > s.total[o] ? t('matchWin') : t('matchLose', { who: esc(nameOf(o)) });
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
     return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (!s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
-    '<tr><td>' + t('rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
-    '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
-    '<tr><td>' + t('rSumPts') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>' +
-    '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × 5</td><td>' + s.basra[o] + ' × 5</td></tr>' +
+    '<tr><td>' + t(CL ? 'rCardPtsC' : 'rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
+    (CL ? '<tr><td>' + t('rPtsC') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>' :
+      '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
+      '<tr><td>' + t('rSumPts') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>') +
+    '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × ' + (CL ? 10 : 5) + '</td><td>' + s.basra[o] + ' × ' + (CL ? 10 : 5) + '</td></tr>' +
     '<tr class="total"><td>' + t('rScore') + '</td><td>' + sc[v] + '</td><td>' + sc[o] + '</td></tr>' +
     '<tr><td>' + t('rTotal') + '</td><td>' + s.total[v] + '</td><td>' + s.total[o] + '</td></tr></tbody></table>' +
-    (tie ? '<p class="note">' + t('tieNote', { n: s.capt[0] }) + '</p>' : '') + (s.scores.tieSum ? '<p class="note">' + t('tieSumNote', { n: s.sum[0] }) + '</p>' : '') +
+    (tie ? '<p class="note">' + t(CL ? 'tieNoteC' : 'tieNote', { n: s.capt[0] }) + '</p>' : '') + (s.scores.tieSum ? '<p class="note">' + t('tieSumNote', { n: s.sum[0] }) + '</p>' : '') +
     '<div class="actions">' + (s.tour ? '<button class="btn primary" data-act="tourview">' + t('tourBack') + '</button>' : '<button class="btn primary" data-act="newgame"' + (mode === 'online' && s.rematch && s.rematch[v] ? ' disabled' : '') + '>' + (mode === 'online' && s.rematch && s.rematch[v] ? t('rematchWait') : mode === 'online' && s.rematch && s.rematch[o] ? t('rematchAccept', { who: esc(nameOf(o)) }) : s.matchOver ? t('newMatch') : t('newGame')) + '</button>') + '</div></div>';
 }
 function inviteLink() { return location.origin + '/?r=' + S.code; }
@@ -669,7 +717,7 @@ function gameHTML() {
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
   const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1">' + (playing && s.turn === i ? (isMe ? '<span class="tb me">🔔 ' + (lang === 'ar' ? 'دورك' : 'Your turn') + '</span>' : '<span class="tb">' + (lang === 'ar' ? 'بيلعب…' : 'Playing…') + '</span>') : '') + '<span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
-    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t('sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
+    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t(s.variant === 'classic' ? 'ptsW' : 'sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
   h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
@@ -679,22 +727,23 @@ function gameHTML() {
   // ألوان المجموعات: كل مجموعة مجموعها = قيمة الكارت بلون، والكروت المساوية ليها ألوان بعدها
   const hs = hintShow, gmap = {};
   let pendingSum = 0, nGroups = 0;
-  if (myTurn && armed === G.JOKER) s.floor.forEach((c) => { gmap[c] = 8; });
-  else if (myTurn && sel.size) {
+  const R = VR(), spArm = myTurn && armed != null ? R.special(s.floor, armed) : null;
+  if (spArm) spArm.forEach((c) => { gmap[c] = 8; });
+  else if (myTurn && (sel.size || (R.eqAlone && armed != null))) {
     const selArr = Array.from(sel);
     if (armed != null) {
-      const gs = G.groupSelection(s.floor, selArr, G.VAL(armed));
+      const gs = R.groupSelection(s.floor, selArr, R.VAL(armed));
       gs.groups.forEach((grp, i) => grp.forEach((c) => { gmap[c] = i + 1; }));
       nGroups = gs.groups.length;
-      if (nGroups) s.floor.filter((c) => G.VAL(c) === G.VAL(armed)).forEach((c, k) => { gmap[c] = 8 - k; });
-      pendingSum = gs.rest.reduce((x, c) => x + G.VAL(c), 0);
-    } else pendingSum = selArr.reduce((x, c) => x + G.VAL(c), 0);
+      if (nGroups || R.eqAlone) s.floor.filter((c) => R.VAL(c) === R.VAL(armed)).forEach((c, k) => { gmap[c] = 8 - k; });
+      pendingSum = gs.rest.reduce((x, c) => x + R.VAL(c), 0);
+    } else pendingSum = selArr.reduce((x, c) => x + (R.VAL(c) < 99 ? R.VAL(c) : 0), 0);
   }
   const floorHTML = s.status === 'waiting' ? '<p class="empty">' + t('waitStart') + '</p>' : !s.floor.length ? '<p class="empty">' + t('floorEmpty') + '</p>' :
     s.floor.map((id) => cardHTML(id, { act: myTurn ? 'floor' : null, sel: sel.has(id) && !gmap[id], g: Math.min(gmap[id] || 0, 8), hint: !!(hs && hs.take.indexOf(id) >= 0), pop: prevFloor.size > 0 && !prevFloor.has(id) })).join('');
   let chips = '';
-  if (myTurn && pendingSum) chips += '<span class="chip">' + t('selSum') + ': <b>' + pendingSum + '</b>' + (armed != null && armed !== G.JOKER ? ' / ' + G.VAL(armed) : '') + '</span>';
-  if (myTurn && armed != null && !sel.size) chips += '<span class="chip">' + (armed === G.JOKER ? t('jokerHint') : t('cardVal') + ': <b>' + G.VAL(armed) + '</b>') + '</span>';
+  if (myTurn && pendingSum) chips += '<span class="chip">' + t('selSum') + ': <b>' + pendingSum + '</b>' + (armed != null && !spArm ? ' / ' + R.VAL(armed) : '') + '</span>';
+  if (myTurn && armed != null && !sel.size) chips += '<span class="chip">' + (spArm ? (R.name === 'classic' && armed % 13 > 10 && armed !== G.SEVEN_D && armed % 13 !== 10 ? t('specQK', { r: armed % 13 === 11 ? 'Q' : 'K' }) : t('specAll')) : t('cardVal') + ': <b>' + R.VAL(armed) + '</b>') + '</span>';
   h += '<section class="tbl"><div class="floor">' + floorHTML + '</div><div class="chips">' + chips + '</div></section>';
   prevFloor = new Set(s.floor);
 
@@ -714,7 +763,7 @@ function gameHTML() {
   freshBanner = false;
 
   const validSet = new Set();
-  if (myTurn && sel.size) s.hand.forEach((c) => { if (G.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
+  if (myTurn && sel.size) s.hand.forEach((c) => { if (R.captureOf(s.floor, c, Array.from(sel)).length) validSet.add(c); });
   h += '<section class="side me">';
   if (s.spec) h += '<div class="specnote">👀 ' + t('specNote', { n: s.watchers || 1 }) + '<br><small>' + esc(s.names[0] || '') + ': ' + (s.myCount || 0) + ' · ' + esc(s.names[1] || '') + ': ' + (s.oppCount || 0) + ' ' + t('cardsW') + '</small></div>';
   else if (s.status !== 'waiting') {
@@ -766,7 +815,7 @@ function coach() {
 function myTurnNow() { return !!(S && S.turn === S.you && !S.spec); }
 function render() {
   const app = $('#app');
-  if (!S) { const ce = $('#coach'); if (ce) ce.remove(); app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(store.get('goal', 0)); stopTick(); return; }
+  if (!S) { const ce = $('#coach'); if (ce) ce.remove(); app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(savedGoal()); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
   app.innerHTML = gameHTML(); guardBack(); fitFloor(); coach();
@@ -801,7 +850,7 @@ function lobbyModal() {
 }
 function lobbyRender(rooms) {
   const el = $('#lobbylist'); if (!el) return;
-  el.innerHTML = rooms.length ? rooms.map((r) => '<div class="lrow">' + (avatarHTML(r.avatar) || '<span class="av" style="--h:150">🙂</span>') + '<span class="lnm"><b>' + esc(r.name) + '</b><small>' + (r.target ? t('pubGoal', { n: r.target }) : t('pubOne')) + (r.notimer ? ' · ' + t('pubTimerOff') : (r.secs && r.secs !== 30 ? ' · ⏱ ' + r.secs + (lang === 'ar' ? ' ث' : 's') : '')) + '</small></span><button class="btn primary" data-act="joinpub" data-code="' + esc(r.code) + '">' + t('pubJoin') + '</button></div>').join('') : '<p class="sub">' + t('pubNone') + '</p>';
+  el.innerHTML = rooms.length ? rooms.map((r) => '<div class="lrow">' + (avatarHTML(r.avatar) || '<span class="av" style="--h:150">🙂</span>') + '<span class="lnm"><b>' + esc(r.name) + '</b><small>' + (r.variant === 'classic' ? t('gClassic') + ' · ' : '') + (r.target ? t('pubGoal', { n: r.target }) : t('pubOne')) + (r.notimer ? ' · ' + t('pubTimerOff') : (r.secs && r.secs !== 30 ? ' · ⏱ ' + r.secs + (lang === 'ar' ? ' ث' : 's') : '')) + '</small></span><button class="btn primary" data-act="joinpub" data-code="' + esc(r.code) + '">' + t('pubJoin') + '</button></div>').join('') : '<p class="sub">' + t('pubNone') + '</p>';
 }
 function rpStop() { if (rp && rp.timer) clearInterval(rp.timer); if (rp) rp.timer = null; }
 function rpHTML() {
@@ -837,7 +886,7 @@ function rpGo(d) {
 }
 function rpRender() { const sh = document.querySelector('#modal[data-kind="replay"] .sheet'); if (sh && rp) sh.innerHTML = rpHTML(); }
 const closeBtn = () => '<button class="btn" data-act="close">' + t('close') + '</button>';
-function rulesModal() { openModal('rules', '<h2>' + t('rulesT') + '</h2><ul>' + RULES[lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + closeBtn()); }
+function rulesModal() { openModal('rules', '<h2>' + t('rulesT') + ' · ' + t(curV() === 'classic' ? 'gClassic' : 'gZizo') + '</h2><ul>' + (curV() === 'classic' ? RULESC : RULES)[lang].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' + closeBtn()); }
 function aboutModal() {
   openModal('about', '<h2>' + t('aboutT') + '</h2><p>' + t('aboutP1') + '</p><p>' + t('aboutP2', { z: '<b>' + ZIZO[lang] + '</b>' }) + '</p><p class="sub">' + t('privacy') + '</p>' + closeBtn());
 }
@@ -1114,7 +1163,8 @@ function readName() {
   playerName = guestName(); return playerName;
 }
 function doPlayCard(id) {
-  if (busy || !S) return; busy = true; setTimeout(() => { busy = false; }, 250);
+  if (busy || !S) return;
+  { const R = VR(); if (R.name === 'classic' && !R.captureOf(S.floor, id, Array.from(sel)).length && R.bestCapture(S.floor, id).length) { toast(t('mustCap')); sfx('pick'); return; } } busy = true; setTimeout(() => { busy = false; }, 250);
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
   if (mode === 'local' && !store.get('tuto', false) && ++coachPlays >= 4) { store.set('tuto', true); toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
   send({ t: 'play', card: id, sel: take });
@@ -1126,7 +1176,7 @@ function readGoal() {
 }
 function setGoalUI(n) {
   const g = $('#gl'), c = $('#glc'); if (!g) return;
-  if ([0, 50, 100, 150, 200].indexOf(n) >= 0) { g.value = String(n); c.hidden = true; } else { g.value = 'c'; c.value = n; c.hidden = false; }
+  if ([0].concat(GOALS[curV()]).indexOf(n) >= 0) { g.value = String(n); c.hidden = true; } else { g.value = 'c'; c.value = n; c.hidden = false; }
 }
 function backAction() {
   if (S && S.status === 'playing') {
@@ -1152,11 +1202,16 @@ document.addEventListener('click', (e) => {
   const myTurn = !!(S && S.status === 'playing' && S.turn === S.you && !S.spec);
   switch (act) {
     case 'lang': settings.lang = lang === 'ar' ? 'en' : 'ar'; settings.langChosen = true; applySettings(); Object.keys(faceCache).forEach((k) => delete faceCache[k]); render(); break;
+    case 'game': {
+      const nm = $('#nm'); if (nm) { playerName = nm.value.trim(); store.set('name', playerName); }
+      settings.game = el.dataset.v === 'classic' ? 'classic' : 'zizo'; applySettings(); render(); break;
+    }
+    case 'acct': acctModal(); break;
     case 'create': {
       const n = readName(); if (!n) break;
-      const goal = readGoal(); store.set('goal', goal);
+      const goal = readGoal(); store.set('goal.' + curV(), goal);
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: goal, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
+      netSend({ t: 'create', variant: curV(), token: token, name: n, target: goal, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'resume': {
       const n = readName(); if (!n) break;
@@ -1173,7 +1228,7 @@ document.addEventListener('click', (e) => {
     case 'random': {
       const n = readName(); if (!n) break;
       mode = 'online'; pending = 'queue'; homeErr = '';
-      netSend({ t: 'queue', token: token, name: n, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
+      netSend({ t: 'queue', variant: curV(), token: token, name: n, notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'unqueue': searching = false; netSend({ t: 'unqueue' }); mode = null; pending = null; closeModal(); break;
     case 'acceptinvite': { const c = el.dataset.code; closeModal(); if (S) leaveGame(); mode = 'online'; pending = 'join'; netSend({ t: 'join', code: c, token: token, name: playerName || (AU() && AU().username) || '' }); break; }
@@ -1195,14 +1250,14 @@ document.addEventListener('click', (e) => {
       const n = readName(); if (!n) break;
       closeModal(); inviteAfter = uid;
       mode = 'online'; pending = 'create'; homeErr = '';
-      netSend({ t: 'create', token: token, name: n, target: store.get('goal', 0), notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
+      netSend({ t: 'create', variant: curV(), token: token, name: n, target: savedGoal(), notimer: settings.timerMode === 'none', secs: settings.timerMode === 'none' ? 0 : +settings.timerMode || 30 }); break;
     }
     case 'back': backAction(); break;
     case 'stay': closeModal(); break;
     case 'cpuresume': { const sv = store.get('cpuSave', null); if (!sv) break; mode = 'local'; chat = []; Local.restore(sv); break; }
     case 'cpu': {
       const n = readName(); if (!n) break;
-      mode = 'local'; chat = []; Local.start(n, readGoal()); break;
+      mode = 'local'; chat = []; store.set('goal.' + curV(), readGoal()); Local.start(n, readGoal(), curV()); break;
     }
     case 'report': send({ t: 'report', reason: 'chat' }); break;
     case 'block': if (confirm(t('blockAsk'))) send({ t: 'block' }); break;
@@ -1224,7 +1279,7 @@ document.addEventListener('click', (e) => {
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; sfx('pick'); render(); } } break;
     case 'play': if (myTurn && armed != null) doPlayCard(armed); break;
     case 'clear': sel.clear(); armed = null; hintShow = null; render(); break;
-    case 'hint': if (myTurn) { hintShow = G.hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
+    case 'hint': if (myTurn) { hintShow = VR().hintFor(S.floor, S.hand); if (!hintShow.capture) toast(t('noCap')); render(); } break;
     case 'newgame': send({ t: 'newgame' }); break;
     case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
@@ -1250,7 +1305,7 @@ document.addEventListener('click', (e) => {
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
     case 'shareres': { const v = S.you, o = 1 - v, sc = S.scores.sc, w = sc[v] > sc[o];
-      makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o], t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
+      makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], (S.variant === 'classic' ? t('rPtsC') + ': ' + S.scores.sp[v] + ' - ' + S.scores.sp[o] : t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o]), t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
         .then((c) => shareCard(c, t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[o] }), 'basra-zizo-result')); break; }
     case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;

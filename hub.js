@@ -37,10 +37,12 @@ function createHub(Acc, opts) {
     }
   }
 
+  const rulesOf = (room) => G.rules(room.variant);
+  const pickVar = (m) => (m && m.variant === 'classic' ? 'classic' : 'zizo');
   function viewFor(room, seat) {
     const g = room.g, o = 1 - seat;
     const v = {
-      t: 'state', code: room.code, you: seat,
+      t: 'state', code: room.code, you: seat, variant: room.variant || 'zizo',
       names: room.seats.map((s) => (s ? s.name : null)), avatars: room.seats.map((s) => (s && s.avatar) || ''),
       online: room.seats.map((s) => !!(s && (s.bot || s.ws))),
       bot: !!room.bot, pub: !!room.public, timer: room.timer, target: room.target, remain: room.deadline ? Math.max(0, room.deadline - Date.now()) : 0,
@@ -53,7 +55,7 @@ function createHub(Acc, opts) {
       autos: room.seats.map((s) => !!(s && s.auto)), watchers: room.watchers ? room.watchers.size : 0
     };
     v.commit = room.commit || '';
-    if (g && g.status === 'done') { v.scores = G.scoresOf(g); if (room.proof) { v.proof = room.proof; v.moves = room.moves || []; } }
+    if (g && g.status === 'done') { v.scores = rulesOf(room).scoresOf(g); v.endTake = g.endTake || null; if (room.proof) { v.proof = room.proof; v.moves = room.moves || []; } }
     return v;
   }
   /* المتفرّج بيشوف الأرض والأسماء والنتيجة، من غير كروت أي لاعب */
@@ -96,7 +98,7 @@ function createHub(Acc, opts) {
     /* خلط عادل: البذرة بتتولّد عشوائي، وبصمتها (commit) بتتبعت أول الجولة، والبذرة نفسها بتتكشف آخر الجولة */
     const sb = new Uint8Array(16); crypto.getRandomValues(sb);
     const seed = Array.from(sb, (x) => ('0' + x.toString(16)).slice(-2)).join('');
-    room.proof = { seed, kind: keep ? 'next' : 'fresh', prevFloor: keep ? room.g.floor.slice() : [], starter: room.starter, gameNo: room.gameNo, total: total.slice() };
+    room.proof = { variant: room.variant || 'zizo', seed, kind: keep ? 'next' : 'fresh', prevFloor: keep ? room.g.floor.slice() : [], starter: room.starter, gameNo: room.gameNo, total: total.slice() };
     room.commit = G.sha256hex(seed); room.moves = [];
     room.g = G.dealFromProof(room.proof);
     afterMove(room);
@@ -106,7 +108,7 @@ function createHub(Acc, opts) {
     if (!g || g.status !== 'playing' || g.turn !== seat) return false;
     if (!Number.isInteger(card) || g.hands[seat].indexOf(card) < 0) return false;
     const clean = Array.isArray(sel) ? sel.filter((x) => Number.isInteger(x)).slice(0, 54) : [];
-    const next = G.applyPlay(g, seat, card, clean);
+    const next = rulesOf(room).applyPlay(g, seat, card, clean);
     if (!next) return false;
     room.g = next; if (room.moves) room.moves.push([seat, card, clean]);
     if (next.status === 'done' && room.target > 0) {
@@ -132,7 +134,7 @@ function createHub(Acc, opts) {
     room.pointsDone = true;
     const a = room.seats[0], b = room.seats[1];
     if (!a || !b || a.bot || b.bot || !a.uid || !b.uid || a.uid === b.uid) return;
-    const t = room.target > 0 ? g.total : G.scoresOf(g).sc;
+    const t = room.target > 0 ? g.total : rulesOf(room).scoresOf(g).sc;
     if (t[0] === t[1]) return;
     const key = [a.uid, b.uid].sort().join('|'), now = Date.now();
     const log = (pairLog.get(key) || []).filter((x) => now - x < 3600000);
@@ -167,7 +169,7 @@ function createHub(Acc, opts) {
   function tourRoom(T, a, b, key) {
     const mk = (i) => { const p = T.players[i]; return { token: p.token, name: p.name, uid: p.uid, avatar: p.avatar || '', ws: null }; };
     const r = {
-      code: newCode(), seats: [mk(a), mk(b)], g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS, target: TOUR_TARGET, bot: false, matchOver: false,
+      code: newCode(), seats: [mk(a), mk(b)], g: null, gameNo: 0, starter: 0, timer: TURN_SECONDS, target: TOUR_TARGET, variant: 'zizo', bot: false, matchOver: false,
       touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null, tour: { T, key, idx: [a, b] }
     };
     rooms.set(r.code, r);
@@ -238,7 +240,7 @@ function createHub(Acc, opts) {
     if (!a || !b || a.bot || b.bot || !a.uid || !b.uid || a.uid === b.uid) return;
     if (room.recorded === room.gameNo) return;
     room.recorded = room.gameNo;
-    const sc = G.scoresOf(g).sc;
+    const sc = rulesOf(room).scoresOf(g).sc;
     [0, 1].forEach((i) => {
       const me = sc[i], op = sc[1 - i];
       Acc.recordResult(room.seats[i].uid, { outcome: me > op ? 'win' : me < op ? 'loss' : 'tie', basras: g.basra[i] });
@@ -248,7 +250,7 @@ function createHub(Acc, opts) {
   function botMove(room) {
     const g = room.g; if (!g || g.status !== 'playing') return;
     const seat = g.turn; const sx = room.seats[seat]; if (!sx || !(sx.bot || sx.auto)) return;
-    const h = G.botFor(g.floor, g.hands[seat], 'normal');
+    const h = rulesOf(room).botFor(g.floor, g.hands[seat], 'normal');
     doPlay(room, seat, h.card, h.take);
   }
   function autoPlay(room, seat) {
@@ -256,10 +258,12 @@ function createHub(Acc, opts) {
     const sx = room.seats[seat];
     const mode = sx && !sx.bot ? (sx.to || 'smart') : 'min';
     if (sx && !sx.bot) { sx.missed = (sx.missed || 0) + 1; if (mode === 'auto' || sx.missed >= 2) sx.auto = true; } /* 'auto': الكمبيوتر يكمّل مكانه من أول مرة؛ غير كده بعد غياب دورين */
-    if (mode !== 'min') { const h = G.botFor(g.floor, g.hands[seat], 'normal'); doPlay(room, seat, h.card, h.take); return; }
+    const R = rulesOf(room);
+    if (mode !== 'min') { const h = R.botFor(g.floor, g.hands[seat], 'normal'); doPlay(room, seat, h.card, h.take); return; }
     let low = g.hands[seat][0];
-    g.hands[seat].forEach((c) => { if (G.VAL(c) < G.VAL(low)) low = c; });
-    doPlay(room, seat, low, []);
+    g.hands[seat].forEach((c) => { if (R.VAL(c) < R.VAL(low)) low = c; });
+    /* في الكوتشينة الأكل إجباري: لو أقل كارت لازم ياكل، بنلعب أحسن لعبة بدل ما الدور يتعلّق */
+    if (!doPlay(room, seat, low, [])) { const h = R.hintFor(g.floor, g.hands[seat]); doPlay(room, seat, h.card, h.take); }
   }
 
   function attach(ws, room, seat) {
@@ -342,13 +346,14 @@ function createHub(Acc, opts) {
       if (opts && opts.allow && !opts.allow(ws, 'room', 60, 60000)) { send(ws, { t: 'err', code: 'busy' }); return; }
       if (typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 64) return;
       dequeue(ws);
-      const i = queue.findIndex((q) => q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id) && !blockedBy(ws, { uid: q.ws.user && q.ws.user.id }) && !blockedBy(q.ws, { uid: ws.user && ws.user.id }));
-      if (i < 0) { queue.push({ ws, token: m.token, name: seatName(ws, m.name), secs: pickSecs(m) }); send(ws, { t: 'queued' }); return; }
+      const vr = pickVar(m);
+      const i = queue.findIndex((q) => q.variant === vr && q.ws.readyState === 1 && q.token !== m.token && !(ws.user && q.ws.user && ws.user.id === q.ws.user.id) && !blockedBy(ws, { uid: q.ws.user && q.ws.user.id }) && !blockedBy(q.ws, { uid: ws.user && ws.user.id }));
+      if (i < 0) { queue.push({ ws, token: m.token, name: seatName(ws, m.name), secs: pickSecs(m), variant: vr }); send(ws, { t: 'queued' }); return; }
       const o = queue.splice(i, 1)[0];
       const r = {
         code: newCode(), seats: [{ token: o.token, name: o.name, uid: o.ws.user ? o.ws.user.id : null, avatar: o.ws.user ? o.ws.user.avatar : '', ws: null },
           { token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null }],
-        g: null, gameNo: 0, starter: 0, timer: o.secs === pickSecs(m) ? o.secs : TURN_SECONDS, target: 0, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
+        g: null, gameNo: 0, starter: 0, timer: o.secs === pickSecs(m) ? o.secs : TURN_SECONDS, target: 0, variant: vr, bot: false, matchOver: false, touched: Date.now(), deadline: 0, turnTimer: null, botTimer: null
       };
       rooms.set(r.code, r); attach(o.ws, r, 0); attach(ws, r, 1); startGame(r);
       return;
@@ -386,7 +391,7 @@ function createHub(Acc, opts) {
         if (list.length >= 30 || !r.public || r.seats[1] || r.bot || r.tour || r.g) return;
         const s0 = r.seats[0]; if (!s0 || !s0.ws) return;
         if (blockedBy(ws, s0) || (ws.user && s0.ws.blocked && s0.ws.blocked.has(ws.user.id))) return;
-        list.push({ code: r.code, name: s0.name, avatar: s0.avatar || '', target: r.target, notimer: r.timer === 0, secs: r.timer });
+        list.push({ variant: r.variant || 'zizo', code: r.code, name: s0.name, avatar: s0.avatar || '', target: r.target, notimer: r.timer === 0, secs: r.timer });
       });
       send(ws, { t: 'lobby', rooms: list }); return;
     }
@@ -396,7 +401,7 @@ function createHub(Acc, opts) {
       if (rooms.size > 2000) { send(ws, { t: 'err', code: 'busy' }); return; }
       const r = {
         code: newCode(), seats: [{ token: m.token, name: seatName(ws, m.name), uid: ws.user ? ws.user.id : null, avatar: ws.user ? ws.user.avatar : '', ws: null }, null],
-        g: null, gameNo: 0, starter: 0, timer: pickSecs(m),
+        g: null, gameNo: 0, starter: 0, timer: pickSecs(m), variant: pickVar(m),
         target: Number.isInteger(m.target) && m.target >= 10 && m.target <= 500 ? m.target : 0, bot: !!m.bot, matchOver: false, touched: Date.now(),
         deadline: 0, turnTimer: null, botTimer: null
       };
