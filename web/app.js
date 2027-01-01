@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s);
 const I18N = {
   ar: {
     gZizo: 'بصرة زيزو', gZizoD: 'جوكر وقيم خاصة', gClassic: 'بصرة كوتشينة', gClassicD: 'القواعد المنتشرة', tagC: 'بصرة كوتشينة أونلاين · خلط موثّق ومفيش غش',
-    rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: الكارت ده ينفع ياكل، حدّد الكروت اللي هتاخدها (أو اضغط تلميح)', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', ptsW: 'نقط', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 15 نقطة.',
+    rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: اخترتلك أحسن أكلة، اضغط انزّل تاني أو عدّل اختيارك', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', ptsW: 'نقط', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فكل لاعب خد 15 نقطة.',
     name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
     vsCpu: 'العب ضد الكمبيوتر', rules: 'القواعد', settings: 'الإعدادات', install: 'ثبّت التطبيق',
@@ -73,7 +73,7 @@ const I18N = {
   },
   en: {
     gZizo: 'Basra Zizo', gZizoD: 'Joker and special values', gClassic: 'Classic Basra', gClassicD: 'The common rules', tagC: 'Online Classic Basra · provably fair shuffle, no cheating',
-    rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: this card can capture, pick the cards to take (or tap Hint)', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so each player gets 15 points.',
+    rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: I picked the best capture, tap Play again or change it', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so each player gets 15 points.',
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online Basra · provably fair shuffle, no cheating',
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
     vsCpu: 'Play vs computer', rules: 'Rules', settings: 'Settings', install: 'Install app',
@@ -1164,7 +1164,7 @@ function readName() {
 }
 function doPlayCard(id) {
   if (busy || !S) return;
-  { const R = VR(); if (R.name === 'classic' && !R.captureOf(S.floor, id, Array.from(sel)).length && R.bestCapture(S.floor, id).length) { toast(t('mustCap')); sfx('pick'); return; } } busy = true; setTimeout(() => { busy = false; }, 250);
+  { const R = VR(); if (R.name === 'classic' && !R.captureOf(S.floor, id, Array.from(sel)).length && R.bestCapture(S.floor, id).length) { sel.clear(); R.bestCapture(S.floor, id).forEach((c) => sel.add(c)); armed = id; hintShow = null; sfx('pick'); render(); toast(t('mustCap')); return; } } busy = true; setTimeout(() => { busy = false; }, 250);
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
   if (mode === 'local' && !store.get('tuto', false) && ++coachPlays >= 4) { store.set('tuto', true); toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
   send({ t: 'play', card: id, sel: take });

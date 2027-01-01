@@ -567,3 +567,4 @@ input:focus,select:focus{border-color:var(--gold2)}
 .foot .lnk{font:inherit}
 .app.home .foot{line-height:1.7}
 .stack{display:grid;gap:8px;margin:10px 0}
+#toast{bottom:auto;top:38%;font-size:.85rem;padding:8px 16px;border-radius:16px;max-width:80vw;pointer-events:none}
