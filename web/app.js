@@ -1165,7 +1165,15 @@ function readName() {
 }
 function doPlayCard(id) {
   if (busy || !S) return;
-  { const R = VR(); if (R.name === 'classic' && !R.captureOf(S.floor, id, Array.from(sel)).length && R.bestCapture(S.floor, id).length) { sel.clear(); R.bestCapture(S.floor, id).forEach((c) => sel.add(c)); armed = id; hintShow = null; sfx('pick'); render(); toast(t('mustCap')); return; } } busy = true; setTimeout(() => { busy = false; }, 250);
+  { const R = VR();
+    if (R.name === 'classic' && !R.captureOf(S.floor, id, Array.from(sel)).length) {
+      const bc = R.bestCapture(S.floor, id);
+      if (bc.length) {
+        /* الأكل إجباري: من غير اختيار بناخد أحسن أكلة على طول، ولو اختيارك غلط بنصلّحه ونستنى تأكيدك */
+        const had = sel.size; sel.clear(); bc.forEach((c) => sel.add(c));
+        if (had) { armed = id; hintShow = null; sfx('pick'); render(); toast(t('mustCap')); return; }
+      }
+    } } busy = true; setTimeout(() => { busy = false; }, 250);
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
   if (mode === 'local' && !store.get('tuto', false) && ++coachPlays >= 4) { store.set('tuto', true); toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
   send({ t: 'play', card: id, sel: take });
