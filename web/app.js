@@ -144,7 +144,7 @@ const RULESC = {
     'الولد ياخد الأرض كلها من غير ما تحدد حاجة (ومش بصرة). وسبعة الديناري ياخد الأرض كلها كمان. لو الأرض فاضية الاتنين بيفضلوا على الأرض.',
     'الأكل إجباري: لو الكارت اللي نزّلته ينفع ياكل لازم ياكل، ومينفعش تنزّله على الأرض.',
     'البصرة: لو أخدت الأرض كلها بأي كارت غير الولد تبقى بصرة = 10 نقط. سبعة الديناري بيعمل بصرة بس لو الأرض كانت كروت أرقام مجموعها 10 أو أقل. الولد عمره ما بيعمل بصرة.',
-    'الحساب آخر الجولة: اللي معاه كروت أكتر ياخد 30 نقطة (لو اتعادلتوا 26 و26 الـ30 نقطة بتتأجل وتتضاف للي يكسب الكروت في الجولة الجاية). كل ولد = 1، وكل آس = 1، و2♣ = 2، و10♦ = 3. وكل بصرة = 10 نقط.',
+    'الحساب آخر الجولة: كل واحد ياخد نقطة عن كل كارت كسبه، وكل بصرة = 10 نقط.',
     'النهاية: الكروت اللي فاضلة على الأرض آخر الجولة بتروح لآخر واحد أكل (من غير بصرة). الهدف أول واحد يوصل 101 (أو 51 أو 121 أو أي رقم تحدده). ومن غير هدف تبقى جولة واحدة.'
   ],
   en: [
@@ -155,7 +155,7 @@ const RULESC = {
     'A Jack takes the whole floor without picking anything (not a basra). The 7♦ also takes the whole floor. On an empty floor they just stay there.',
     'Capturing is compulsory: a card that can capture must capture, you cannot drop it on the floor.',
     'Basra: taking the whole floor with any card except a Jack is a basra = 10 points. The 7♦ makes a basra only if the floor held numbered cards adding up to 10 or less. A Jack never makes a basra.',
-    'Scoring at the end of a round: most cards gets 30 points (26-26 tie: the 30 carries over and is added to the next round’s majority). Each Jack = 1, each Ace = 1, 2♣ = 2, 10♦ = 3. Each basra = 10 points.',
+    'Scoring at the end of a round: each player scores one point per card won, plus 10 points per basra.',
     'Ending: cards left on the floor go to the last player who captured (no basra). The goal is first to 101 (or 51, 121 or your own number). With no goal, it is a single round.'
   ]
 };
@@ -689,8 +689,8 @@ function resultHTML(s) {
   else title = sc[v] > sc[o] ? t('win') : sc[v] < sc[o] ? t('lose', { who: esc(nameOf(o)) }) : t('tieG');
     return '<div class="result"><h2><span>' + title + '</span><span class="rtools">' + (s.vf ? '<span class="vf ' + s.vf + '" title="' + esc(t('fairHow')) + '">' + t(s.vf === 'ok' ? 'fairShort' : 'fairBad') + '</span>' : '') + (!s.spec ? '<button class="icon-btn" data-act="shareres" aria-label="' + t('share') + '">📤</button>' : '') + (s.proof ? '<button class="icon-btn" data-act="replay" aria-label="' + t('replayB') + '" title="' + t('replayB') + '">🔁</button>' : '') + '</span></h2><table><thead><tr><th></th><th>' + esc(nameOf(v)) + '</th><th>' + esc(nameOf(o)) + '</th></tr></thead><tbody>' +
     '<tr><td>' + t('rCards') + '</td><td>' + s.capt[v] + '</td><td>' + s.capt[o] + '</td></tr>' +
-    '<tr><td>' + t(CL ? 'rCardPtsC' : 'rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>' +
-    (CL ? '<tr><td>' + t('rPtsC') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>' :
+    (CL ? '' : '<tr><td>' + t('rCardPts') + '</td><td>' + s.scores.cp[v] + '</td><td>' + s.scores.cp[o] + '</td></tr>') +
+    (CL ? '' :
       '<tr><td>' + t('rSum') + '</td><td>' + (s.sum || [0, 0])[v] + '</td><td>' + (s.sum || [0, 0])[o] + '</td></tr>' +
       '<tr><td>' + t('rSumPts') + '</td><td>' + s.scores.sp[v] + '</td><td>' + s.scores.sp[o] + '</td></tr>') +
     '<tr><td>' + t('rBasras') + '</td><td>' + s.basra[v] + ' × ' + (CL ? 10 : 5) + '</td><td>' + s.basra[o] + ' × ' + (CL ? 10 : 5) + '</td></tr>' +
@@ -718,7 +718,7 @@ function gameHTML() {
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
   const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1">' + (playing && s.turn === i ? (isMe ? '<span class="tb me">🔔 ' + (lang === 'ar' ? 'دورك' : 'Your turn') + '</span>' : '<span class="tb">' + (lang === 'ar' ? 'بيلعب…' : 'Playing…') + '</span>') : '') + '<span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
-    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span><span>' + t(s.variant === 'classic' ? 'ptsW' : 'sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span><span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
+    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span>' + (s.variant === 'classic' ? '' : '<span>' + t('sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span>') + '<span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
   h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
@@ -1306,7 +1306,7 @@ document.addEventListener('click', (e) => {
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
     case 'shareres': { const v = S.you, o = 1 - v, sc = S.scores.sc, w = sc[v] > sc[o];
-      makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], (S.variant === 'classic' ? t('rPtsC') + ': ' + S.scores.sp[v] + ' - ' + S.scores.sp[o] : t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o]), t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
+      makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], (S.variant === 'classic' ? t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o] : t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o]), t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
         .then((c) => shareCard(c, t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[o] }), 'basra-zizo-result')); break; }
     case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;

@@ -269,7 +269,7 @@
   var isJack = function (id) { return id % 13 === 10; };
   var CPTS = function (id) { return isJack(id) || id % 13 === 0 ? 1 : id === TWO_C ? 2 : id === TEN_D ? 3 : 0; };
   var C = makeRules({
-    name: 'classic', val: CVAL, pts: CPTS, eqAlone: true, mandatory: true, sweepEnd: true,
+    name: 'classic', val: CVAL, pts: function () { return 0; }, eqAlone: true, mandatory: true, sweepEnd: true,
     special: function (floor, card) {
       if (isJack(card) || card === SEVEN_D) return floor.slice();
       var r = card % 13;
@@ -282,10 +282,9 @@
       return true;
     },
     scores: function (g) {
-      /* الكروت الأكتر = 30 (لو اتعادلتوا 26 و26 الـ30 بتتأجل للجولة الجاية)، وبعدها نقط الكروت (ولد 1، آس 1، 2♣ = 2، 10♦ = 3)، وكل بصرة 10 */
-      var pot = 30 + (g.carry || 0), cp = [0, 0], tie = false;
-      if (g.capt[0] > g.capt[1]) cp[0] = pot; else if (g.capt[1] > g.capt[0]) cp[1] = pot; else tie = true; /* 26 و26: الـ30 بتتأجل للجولة الجاية */
-      return { sc: [cp[0] + g.sum[0] + g.basra[0] * 10, cp[1] + g.sum[1] + g.basra[1] * 10], cp: cp, sp: g.sum.slice(), tie: tie, tieSum: false, carry: tie ? pot : 0, pot: pot };
+      /* كل واحد بعدد كروته (نقطة لكل كارت) + كل بصرة 10 */
+      var cp = [g.capt[0], g.capt[1]];
+      return { sc: [cp[0] + g.basra[0] * 10, cp[1] + g.basra[1] * 10], cp: cp, sp: [0, 0], tie: false, tieSum: false, carry: 0 };
     },
     label: function (id) { var r = id % 13 + 1; return id === SEVEN_D || isJack(id) ? '★' : r > 10 ? '' : String(r); },
     extend: function (R) {
