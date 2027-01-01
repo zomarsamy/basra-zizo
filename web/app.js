@@ -718,7 +718,7 @@ function gameHTML() {
   // لوحة النتيجة فوق: كروت وبصرات ومجموع كل لاعب
   const cell = (i, isMe) => '<div class="sc' + (isMe ? ' me' : '') + (playing && s.turn === i ? ' turn' : '') + '"><div class="r1">' + (playing && s.turn === i ? (isMe ? '<span class="tb me">🔔 ' + (lang === 'ar' ? 'دورك' : 'Your turn') + '</span>' : '<span class="tb">' + (lang === 'ar' ? 'بيلعب…' : 'Playing…') + '</span>') : '') + '<span class="dot' + (isMe || s.online[i] ? ' on' : '') + '"></span><b class="nm">' + (s.status === 'waiting' && !isMe ? '' : avatarHTML(s.avatars && s.avatars[i], 'sm')) + esc(s.status === 'waiting' && !isMe ? '—' : nameOf(i)) + (isMe && stats.streak >= 2 ? ' <span class="strk" title="' + t('sStreak') + '">🔥' + stats.streak + '</span>' : '') + '</b>' +
     (s.total[0] || s.total[1] ? '<span class="tot" title="' + t('rTotal') + '">Σ <b>' + s.total[i] + '</b></span>' : '') + '</div>' +
-    '<div class="r2"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span>' + (s.variant === 'classic' ? '' : '<span>' + t('sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span>') + '<span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
+    '<div class="r2' + (s.variant === 'classic' ? ' two' : '') + '"><span>' + t('cardsW') + ' <b>' + s.capt[i] + '</b></span>' + (s.variant === 'classic' ? '' : '<span>' + t('sumW') + ' <b>' + (s.sum ? s.sum[i] : 0) + '</b></span>') + '<span>' + t('basrasW') + ' <b>' + s.basra[i] + '</b></span></div></div>';
   h += '<section class="score">' + cell(me, true) + cell(opp, false) + '</section>';
 
   h += '<section class="side opp"><div class="backs">' + (s.status === 'waiting' ? '' : backs(s.oppCount)) + '</div>' +
