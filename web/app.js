@@ -9,7 +9,7 @@ const $ = (s) => document.querySelector(s);
 /* ---------- النصوص (عربي / English) ---------- */
 const I18N = {
   ar: {
-    gZizo: 'بصرة زيزو', gZizoD: 'جوكر وقيم خاصة', gClassic: 'بصرة كوتشينة', gClassicD: 'القواعد المنتشرة', tagC: 'بصرة كوتشينة أونلاين · خلط موثّق ومفيش غش',
+    badMove: 'النقلة دي مش مقبولة، اختار الكروت تاني', gZizo: 'بصرة زيزو', gZizoD: 'جوكر وقيم خاصة', gClassic: 'بصرة كوتشينة', gClassicD: 'القواعد المنتشرة', tagC: 'بصرة كوتشينة أونلاين · خلط موثّق ومفيش غش',
     rulesOfG: '📖 قواعد {g}', lobbyB: '🌐 غرف مفتوحة', mustCap: 'الأكل إجباري: اخترتلك أحسن أكلة، اضغط انزّل تاني أو عدّل اختيارك', specAll: '★ هياخد الأرض كلها', specQK: 'هياخد كل {r} على الأرض', rPtsC: 'نقط الولد والآس و2♣ و10♦', basraTagC: 'بصرة! +10 نقط', basraTagD: 'بصرة مزدوجة! +20 نقطة', ptsW: 'نقط خاصة', guestHint: 'سجّل دخول عشان نقطك وإحصائياتك تتحفظ', acctT: 'حسابي', tieNoteC: 'الكروت اتعادلت ({n} لكل واحد)، فنقط الكروت ({p}) اتأجلت للجولة الجاية.', tieNoteC1: 'الكروت اتعادلت ({n} لكل واحد) ومحدش أخد نقط الكروت.', carryT: 'نقط كروت مؤجلة من الجولة اللي فاتت',
     name: 'بصرة زيزو', by: 'من اختراع زيزو', tag: 'بصرة أونلاين · خلط موثّق ومفيش غش',
     yourName: 'اسمك (اختياري)', create: 'ابدأ غرفة', codePh: 'كود الغرفة', join: 'ادخل', or: 'أو',
@@ -72,7 +72,7 @@ const I18N = {
     e_nouser: 'مفيش لاعب بالاسم ده', e_self: 'ده اسمك إنت', e_dupe: 'الطلب ده موجود بالفعل', requestSent: 'اتبعت طلب الصداقة', loading: 'بنحمّل…', noInvite: 'ادخل غرفة الأول وبعدين ادعُ صاحبك'
   },
   en: {
-    gZizo: 'Basra Zizo', gZizoD: 'Joker and special values', gClassic: 'Classic Basra', gClassicD: 'The common rules', tagC: 'Online Classic Basra · provably fair shuffle, no cheating',
+    badMove: 'That move is not allowed, pick the cards again', gZizo: 'Basra Zizo', gZizoD: 'Joker and special values', gClassic: 'Classic Basra', gClassicD: 'The common rules', tagC: 'Online Classic Basra · provably fair shuffle, no cheating',
     rulesOfG: '📖 {g} rules', lobbyB: '🌐 Open rooms', mustCap: 'Capturing is compulsory: I picked the best capture, tap Play again or change it', specAll: '★ Takes the whole floor', specQK: 'Takes every {r} on the floor', rPtsC: 'Jacks, Aces, 2♣ and 10♦ points', basraTagC: 'Basra! +10 points', basraTagD: 'Double basra! +20 points', ptsW: 'pts', guestHint: 'Log in to keep your points and stats', acctT: 'My account', tieNoteC: 'Cards tied ({n} each), so the card points ({p}) carry over to the next round.', tieNoteC1: 'Cards tied ({n} each), so nobody gets the card points.', carryT: 'Card points carried over from the last round',
     name: 'Basra Zizo', by: 'Invented by Zizo', tag: 'Online Basra · provably fair shuffle, no cheating',
     yourName: 'Your name (optional)', create: 'Create a room', codePh: 'Room code', join: 'Join', or: 'or',
@@ -451,7 +451,7 @@ const Local = {
   },
   play(seat, card, selArr) {
     const g = this.g; if (!g || g.status !== 'playing' || g.turn !== seat || g.hands[seat].indexOf(card) < 0) return;
-    const next = this.R.applyPlay(g, seat, card, selArr || []); if (!next) return;
+    const next = this.R.applyPlay(g, seat, card, selArr || []); if (!next) { if (seat === 0) { toast(t('badMove')); this.emit(); } return; }
     this.g = next; if (this.moves) this.moves.push([seat, card, (selArr || []).slice()]);
     if (next.status === 'done' && this.target > 0) { const tt = next.total; this.matchOver = Math.max(tt[0], tt[1]) >= this.target && tt[0] !== tt[1]; }
     this.emit(); this.schedule();
