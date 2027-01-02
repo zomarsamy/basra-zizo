@@ -88,7 +88,8 @@ function createHub(Acc, opts) {
     broadcast(room);
   }
   const track = (uid, name, kind, text) => { try { if (uid && opts && opts.track) opts.track(uid, name, kind, text); } catch (e) { /* تجاهل */ } };
-  const seasonAdd = (uid, name, avatar, delta, hide) => { try { if (uid && opts && opts.season) opts.season(uid, name, avatar, delta, !!hide); } catch (e) { /* تجاهل */ } };
+  const vOf = (v) => (v === 'classic' ? 'classic' : 'zizo');
+  const seasonAdd = (uid, name, avatar, delta, hide, variant) => { try { if (uid && opts && opts.season) opts.season(uid, name, avatar, delta, !!hide, vOf(variant)); } catch (e) { /* تجاهل */ } };
   function startGame(room) {
     room.gameNo++; if (room.seats[0] && room.seats[1]) count('games');
     const total = room.g && !room.matchOver ? room.g.total : [0, 0];
@@ -103,6 +104,7 @@ function createHub(Acc, opts) {
     room.g = G.dealFromProof(room.proof);
     afterMove(room);
   }
+  const turnPushLog = new Map();
   function doPlay(room, seat, card, sel) {
     const g = room.g;
     if (!g || g.status !== 'playing' || g.turn !== seat) return false;
@@ -117,6 +119,14 @@ function createHub(Acc, opts) {
     }
     if (next.status === 'done') { recordGame(room, next); awardMatch(room, next); if (room.tour && room.matchOver) tourMatchEnd(room, next); }
     afterMove(room);
+    /* اللاعب اللي عليه الدور مقفل التطبيق (مفيش اتصال): نبعتله إشعار، مرة كل 45 ثانية بحد أقصى */
+    if (next.status === 'playing' && opts && opts.push) {
+      const ns = room.seats[next.turn], me = room.seats[1 - next.turn];
+      if (ns && !ns.bot && ns.uid && !ns.ws && me && !me.bot) {
+        const now = Date.now();
+        if (now - (turnPushLog.get(ns.uid) || 0) > 45000) { turnPushLog.set(ns.uid, now); try { opts.push(ns.uid, { title: 'بصرة زيزو', body: 'دورك في اللعب مع ' + me.name + ' 🃏', url: '/?r=' + room.code }); } catch (e) { /* تجاهل */ } }
+      }
+    }
     if (next.status === 'done' && room.target > 0 && !room.matchOver) {
       /* الهدف لسه ما اتحققش: الجولة الجاية تبدأ لوحدها، ورق الأرض زي ما هو */
       room.autoTimer = setTimeout(() => {
@@ -144,19 +154,19 @@ function createHub(Acc, opts) {
     [w, 1 - w].forEach((i) => {
       const delta = i === w ? WIN_PTS : -LOSE_PTS;
       Acc.addPoints(room.seats[i].uid, delta).then((total) => {
-        const s = room.seats[i]; if (total != null && s) seasonAdd(s.uid, s.name, s.avatar, delta, s.ws && s.ws.user && s.ws.user.hide);
+        const s = room.seats[i]; if (total != null && s) seasonAdd(s.uid, s.name, s.avatar, delta, s.ws && s.ws.user && s.ws.user.hide, room.variant);
         if (total != null && s && s.ws) send(s.ws, { t: 'points', delta: delta, total: total });
       });
     });
   }
   /* نقاط الفوز على الكمبيوتر: +5، بحد 10 مرات في اليوم وفاصل 20 ثانية */
-  function awardCpu(ws) {
+  function awardCpu(ws, variant) {
     if (!ws.user) return;
     const now = Date.now(), day = Math.floor(now / 86400000), e = cpuLog.get(ws.user.id) || { day: day, n: 0, last: 0 };
     if (e.day !== day) { e.day = day; e.n = 0; }
     if (e.n >= 10 || now - e.last < 20000) return;
     e.n++; e.last = now; cpuLog.set(ws.user.id, e);
-    Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 5, ws.user.hide); if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
+    Acc.addPoints(ws.user.id, 5).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 5, ws.user.hide, variant); if (total != null) send(ws, { t: 'points', delta: 5, total: total }); });
   }
   /* ---------- بطولة 4 لاعبين: نصف نهائي (1×2 و 3×4) ثم نهائي، كل ماتش لحد 50 نقطة ---------- */
   const tours = new Map(), TOUR_TARGET = 50;
@@ -227,12 +237,12 @@ function createHub(Acc, opts) {
   const blockedBy = (ws, seatObj) => !!(ws && ws.blocked && seatObj && seatObj.uid && ws.blocked.has(seatObj.uid));
   /* مكافأة تحدي اليوم: +10 مرة في اليوم */
   const dailyLog = new Map();
-  function awardDaily(ws) {
+  function awardDaily(ws, variant) {
     if (!ws.user) return;
     const day = Math.floor(Date.now() / 86400000);
     if (dailyLog.get(ws.user.id) === day) return;
     dailyLog.set(ws.user.id, day);
-    Acc.addPoints(ws.user.id, 10).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 10, ws.user.hide); if (total != null) send(ws, { t: 'points', delta: 10, total: total }); });
+    Acc.addPoints(ws.user.id, 10).then((total) => { if (total != null) seasonAdd(ws.user.id, ws.user.username, ws.user.avatar, 10, ws.user.hide, variant); if (total != null) send(ws, { t: 'points', delta: 10, total: total }); });
   }
   /* تسجيل نتيجة اللعبة لأصحاب الحسابات (مرة واحدة لكل لعبة، وبس لو اللاعبين اتنين بشر مختلفين) */
   function recordGame(room, g) {
@@ -243,7 +253,9 @@ function createHub(Acc, opts) {
     const sc = rulesOf(room).scoresOf(g).sc;
     [0, 1].forEach((i) => {
       const me = sc[i], op = sc[1 - i];
-      Acc.recordResult(room.seats[i].uid, { outcome: me > op ? 'win' : me < op ? 'loss' : 'tie', basras: g.basra[i] });
+      const outc = me > op ? 'win' : me < op ? 'loss' : 'tie';
+      Acc.recordResult(room.seats[i].uid, { outcome: outc, basras: g.basra[i] });
+      try { if (opts && opts.gameStat) opts.gameStat(room.seats[i].uid, vOf(room.variant), outc, g.basra[i]); } catch (e) { /* تجاهل */ }
       track(room.seats[i].uid, room.seats[i].name, 'game', (me > op ? 'كسب' : me < op ? 'خسر' : 'تعادل') + ' ضد ' + room.seats[1 - i].name + ' (' + me + '-' + op + ')');
     });
   }
@@ -286,8 +298,8 @@ function createHub(Acc, opts) {
 
     if (m.t === 'ping') return;
 
-    if (m.t === 'cpuwin') { awardCpu(ws); return; }
-    if (m.t === 'daily') { awardDaily(ws); return; }
+    if (m.t === 'cpuwin') { awardCpu(ws, m.v); return; }
+    if (m.t === 'daily') { awardDaily(ws, m.v); return; }
     if (m.t === 'auth') {
       Acc.verify(m.jwt).then((u) => {
         if (ws.user) online.delete(ws.user.id);
@@ -381,8 +393,13 @@ function createHub(Acc, opts) {
     }
     if (m.t === 'board') {
       if (!ws.user || !opts || !opts.board) return;
-      const per = m.period === 'year' ? 'year' : 'month';
-      Promise.resolve(opts.board(per)).then((rows) => send(ws, { t: 'board', period: per, rows: rows || [], champ: (opts.champ && opts.champ(per)) || null })).catch(() => {});
+      const per = m.period === 'year' ? 'year' : 'month', bv = vOf(m.v);
+      Promise.resolve(opts.board(per, bv)).then((rows) => send(ws, { t: 'board', period: per, v: bv, rows: rows || [], champ: (opts.champ && opts.champ(per, bv)) || null })).catch(() => {});
+      return;
+    }
+    if (m.t === 'mystats') {
+      if (!ws.user || !opts || !opts.myStats) return;
+      Promise.resolve(opts.myStats(ws.user.id)).then((o) => send(ws, { t: 'mystats', s: o || {} })).catch(() => {});
       return;
     }
     if (m.t === 'lobby') {

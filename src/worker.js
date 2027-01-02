@@ -26,9 +26,11 @@ export class Hub extends DurableObject {
       allow: (ws, kind, limit, windowMs) => this.ipAllow((ws && ws.ip) || 'local', kind, limit, windowMs),
       logEvent: (kind, rec) => this.logEvent(kind, rec),
       track: (uid, name, kind, text) => this.trackAct(uid, name, kind, text),
-      season: (uid, name, avatar, delta, hide) => this.seasonAdd(uid, name, avatar, delta, hide),
-      board: (per) => this.seasonTop(per),
-      champ: (per) => this.seasonChamp(per),
+      season: (uid, name, avatar, delta, hide, v) => this.seasonAdd(uid, name, avatar, delta, hide, v),
+      board: (per, v) => this.seasonTop(per, v),
+      champ: (per, v) => this.seasonChamp(per, v),
+      gameStat: (uid, v, outcome, basras) => this.gameStat(uid, v, outcome, basras),
+      myStats: (uid) => this.ctx.storage.get('gs:' + uid),
       savePush: (uid, sub) => this.ctx.storage.put('push:' + uid, sub),
       push: (uid, data) => this.pushTo(uid, data)
     });
@@ -62,31 +64,43 @@ export class Hub extends DurableObject {
     return p;
   }
   /* ترتيب شهري وسنوي: النقاط بتتجمّع هنا في الـDO (من غير جداول جديدة) */
-  seasonKeys() { const d = new Date().toISOString(); return { month: 'm:' + d.slice(0, 7), year: 'y:' + d.slice(0, 4) }; }
-  seasonAdd(uid, name, avatar, delta, hide) {
-    const k = this.seasonKeys();
+  /* مفاتيح الترتيب: لكل لعبة ترتيبها (زيزو من غير لاحقة، والكوتشينة بلاحقة :c عشان الشغل القديم يفضل شغّال) */
+  seasonKeys(v) { const d = new Date().toISOString(), x = v === 'classic' ? ':c' : ''; return { month: 'm:' + d.slice(0, 7) + x, year: 'y:' + d.slice(0, 4) + x }; }
+  seasonAdd(uid, name, avatar, delta, hide, v) {
+    const k = this.seasonKeys(v);
     [k.month, k.year].forEach((key) => {
       const b = this.season[key] = this.season[key] || {};
       const e = b[uid] || { n: '', a: '', p: 0 };
       e.n = String(name || '').slice(0, 24); e.a = avatar || ''; e.h = hide ? 1 : 0; e.p = Math.max(0, e.p + delta); b[uid] = e;
     });
-    const keep = Object.keys(this.season).sort();
-    const ms = keep.filter((x) => x[0] === 'm'), ys = keep.filter((x) => x[0] === 'y');
-    while (ms.length > 3) delete this.season[ms.shift()];
-    while (ys.length > 2) delete this.season[ys.shift()];
+    /* بنحتفظ بآخر 3 شهور وسنتين (للعبتين) */
+    const keep = Object.keys(this.season), per = (x) => x.split(':')[1];
+    const months = Array.from(new Set(keep.filter((x) => x[0] === 'm').map(per))).sort(), years = Array.from(new Set(keep.filter((x) => x[0] === 'y').map(per))).sort();
+    const oldM = new Set(months.slice(0, Math.max(0, months.length - 3))), oldY = new Set(years.slice(0, Math.max(0, years.length - 2)));
+    keep.forEach((x) => { if ((x[0] === 'm' && oldM.has(per(x))) || (x[0] === 'y' && oldY.has(per(x)))) delete this.season[x]; });
     clearTimeout(this.seasonT); this.seasonT = setTimeout(() => this.ctx.storage.put('season', this.season), 3000);
   }
-  seasonChamp(per) {
-    const d = new Date(); let key;
-    if (per === 'year') key = 'y:' + (d.getUTCFullYear() - 1);
-    else { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7); key = 'm:' + m; }
+  seasonChamp(per, v) {
+    const d = new Date(), x = v === 'classic' ? ':c' : ''; let key;
+    if (per === 'year') key = 'y:' + (d.getUTCFullYear() - 1) + x;
+    else { const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7); key = 'm:' + m + x; }
     const b = this.season[key] || {};
     const top = Object.keys(b).map((u) => b[u]).filter((e) => e.p > 0 && !e.h).sort((x, y) => y.p - x.p || (x.n < y.n ? -1 : 1))[0];
     return top ? { username: top.n, avatar: top.a, points: top.p } : null;
   }
-  seasonTop(per) {
-    const b = this.season[this.seasonKeys()[per]] || {};
+  seasonTop(per, v) {
+    const b = this.season[this.seasonKeys(v)[per]] || {};
     return Object.keys(b).map((u) => b[u]).filter((e) => e.p > 0 && !e.h).sort((x, y) => y.p - x.p || (x.n < y.n ? -1 : 1)).slice(0, 20).map((e) => ({ username: e.n, avatar: e.a, points: e.p }));
+  }
+  /* إحصائيات أونلاين لكل لعبة لوحدها (في الـDO، من غير تغيير في قاعدة Supabase) */
+  async gameStat(uid, v, outcome, basras) {
+    try {
+      const key = 'gs:' + uid, all = (await this.ctx.storage.get(key)) || {};
+      const s = all[v] = Object.assign({ games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0 }, all[v]);
+      s.games++; s.basras += basras || 0;
+      if (outcome === 'win') { s.wins++; s.streak++; s.best = Math.max(s.best, s.streak); } else if (outcome === 'loss') { s.losses++; s.streak = 0; } else s.ties++;
+      await this.ctx.storage.put(key, all);
+    } catch (e) { /* تجاهل */ }
   }
   getUsage() { return this.usage; }
   logEvent(kind, rec) {

@@ -22,7 +22,7 @@ const I18N = {
     you: 'إنت', opp: 'الخصم', cpu: 'الكمبيوتر', player: 'اللاعب {n}', yourTurn: 'دورك',     play: 'انزّل الكارت', clear: 'إلغاء الاختيار', best: 'اختار أكبر أكلة', hint: 'تلميح',
     cardsW: 'كروت', sumW: 'مجموع', basrasW: 'بصرات', deckLeft: 'باقي في الكوتشينة', floorEmpty: 'الأرض فاضية',
     waitStart: 'الأرض فاضية لحد ما اللعبة تبدأ', waiting: 'في انتظار اللاعب التاني',     copyLink: 'انسخ اللينك', copied: 'اتنسخ', invite: 'ادعُ بواتساب', share: 'مشاركة',
-    inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}',
+    inviteMsg: 'تعالى نلعب بصرة زيزو! كود الغرفة {code}', inviteMsgC: 'تعالى نلعب بصرة كوتشينة! كود الغرفة {code}', shareApp: 'شارك اللعبة', shareAppMsgZ: 'جرّب بصرة زيزو 🃏 لعبة بصرة أونلاين مجانًا من غير تحميل ولا تسجيل، وفيها جوكر وقواعد مختلفة. تعالى نلعب:', shareAppMsgC: 'جرّب بصرة كوتشينة 🃏 البصرة العادية اللي بنلعبها، أونلاين ومجانًا من غير تحميل ولا تسجيل. تعالى نلعب:',
     roundEnd: 'الجولة خلصت', roundNext: 'الجولة الجاية حالًا والورق اللي على الأرض زي ما هو · الهدف {n}',
     jokerHint: '★ الجوكر هياخد الأرض كلها',
     resumeT: 'عندك لعبة لسه شغالة', resumeB: 'كمّل اللعبة',
@@ -48,12 +48,12 @@ const I18N = {
     shareRes: 'خلّصت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى العب معايا', shareResW: 'كسبت لعبة بصرة {a} - {b} على بصرة زيزو 🃏 تعالى اتحداني',
     inviteIn: '👋 صاحبك بيدعيك للعب في غرفة', inviteGo: 'ادخل دلوقتي',
     champM: '🏆 بطل الشهر اللي فات', champY: '🏆 بطل السنة اللي فاتت',
-    bMonth: 'الشهر ده', bYear: 'السنة دي', bAll: 'الكل',
+    bMonth: 'الشهر ده', bYear: 'السنة دي', updReady: '🔄 فيه نسخة جديدة من اللعبة', updNow: 'حدّث دلوقتي', bAll: 'الإجمالي (اللعبتين)', onlineG: 'أونلاين في {g}', onlineTot: 'إجمالي أونلاين (اللعبتين)', onlineNote: 'الإحصائيات المنفصلة بتبدأ من تحديث النهارده', devG: 'على جهازك في {g}',
     pubT: 'غرف مفتوحة', pubHost: 'خلّي الغرفة مفتوحة للكل', pubNone: 'مفيش غرف مفتوحة دلوقتي. اعمل غرفة وافتحها للكل وهتظهر هنا.', pubJoin: 'ادخل', pubTimerOff: 'من غير مؤقت', pubGoal: 'لحد {n}', pubOne: 'جولة واحدة',
     autoT: 'خلّي الكمبيوتر يلعب مكانك', autoOn: 'الكمبيوتر بيلعب مكانك، دوس 🤖 عشان ترجع تلعب', noTimerT: 'وقت الدور (أونلاين)', blockedT: 'اللاعبين المحظورين', blockedOpen: 'عرض القايمة', unblockB: 'فك الحظر', blockedNone: 'مفيش حد محظور', bannedMsg: 'حسابك محظور من اللعب الأونلاين', watchT: 'تفرّج على غرفة بالكود', specNote: 'بتتفرّج على الماتش · المتفرجين: {n}', specDone: 'الماتش خلص',
     cpuResumeT: 'عندك لعبة ضد الكمبيوتر لسه ماخلصتش',
     vol: 'مستوى الصوت', volL: 'واطي', volM: 'متوسط', volH: 'عالي',
-    notifyFriend: '🔔 ادعيه بإشعار', pushT: 'إشعارات الدعوات', pushOn: 'فعّل الإشعارات', pushDone: 'الإشعارات شغّالة ✅', pushDenied: 'الإشعارات مرفوضة من إعدادات المتصفح', pushNeedLogin: 'سجّل دخول الأول', pushNo: 'المتصفح ده مش بيدعم الإشعارات (على الآيفون ثبّت اللعبة على الشاشة الرئيسية الأول)',
+    notifyFriend: '🔔 ادعيه بإشعار', pushT: 'إشعارات الدعوات والدور', pushOn: 'فعّل الإشعارات', pushDone: 'الإشعارات شغّالة ✅', pushDenied: 'الإشعارات مرفوضة من إعدادات المتصفح', pushNeedLogin: 'سجّل دخول الأول', pushNo: 'المتصفح ده مش بيدعم الإشعارات (على الآيفون ثبّت اللعبة على الشاشة الرئيسية الأول)',
     lvl: 'مستوى الكمبيوتر', lvE: 'سهل', lvN: 'عادي', lvH: 'صعب',
     tourBtn: '🏆 بطولة', tourT: 'بطولة 4 لاعبين', tourNew: 'اعمل بطولة جديدة', tourJoin: 'ادخل بالكود', tourInfo: 'أربع لاعبين: نصف نهائي ثم نهائي، كل ماتش لحد 50 نقطة.', tourWait: 'مستنيين لاعبين ({n}/4) · الكود:', tourShare: 'ابعت الكود لأصحابك', tourSemi: 'نصف النهائي', tourFinal: 'النهائي', tourChamp: '🏆 البطل: {n}', tourNextF: 'النهائي بيبدأ كمان لحظات…', tourBracket: 'الجدول', tourBack: '🏆 الجدول',
     reportBtn: '🚩 إبلاغ عن اللاعب', blockBtn: '🚫 حظر اللاعب', blockAsk: 'تحظر اللاعب ده؟ مش هيوصلك منه شات ولا إيموجي ولا دعوات.', reportedOk: 'وصلنا البلاغ، شكرًا', blockedOk: 'اتحظر اللاعب', blockNeedAcct: 'الحظر متاح بس للاعبين المسجّلين',
@@ -85,7 +85,7 @@ const I18N = {
     you: 'You', opp: 'Opponent', cpu: 'Computer', player: 'Player {n}', yourTurn: 'Your turn',     play: 'Play card', clear: 'Clear selection', best: 'Pick best capture', hint: 'Hint',
     cardsW: 'cards', sumW: 'total', basrasW: 'basras', deckLeft: 'left in deck', floorEmpty: 'Floor is empty',
     waitStart: 'The floor is empty until the game starts', waiting: 'Waiting for the other player',     copyLink: 'Copy link', copied: 'Copied', invite: 'Invite on WhatsApp', share: 'Share',
-    inviteMsg: "Let's play Basra Zizo! Room code {code}",
+    inviteMsg: "Let's play Basra Zizo! Room code {code}", inviteMsgC: "Let's play Classic Basra! Room code {code}", shareApp: 'Share the game', shareAppMsgZ: 'Try Basra Zizo 🃏 free online Basra, no download or sign-up, with a Joker and twisted rules. Come play:', shareAppMsgC: 'Try Classic Basra 🃏 the Basra we all play, free online, no download or sign-up. Come play:',
     roundEnd: 'Round over', roundNext: 'Next round starting, floor cards stay · goal {n}',
     jokerHint: '★ Joker takes the whole floor',
     resumeT: 'You have a game in progress', resumeB: 'Resume game',
@@ -111,12 +111,12 @@ const I18N = {
     shareRes: 'Finished a Basra game {a} - {b} on Basra Zizo 🃏 come play with me', shareResW: 'Won a Basra game {a} - {b} on Basra Zizo 🃏 come challenge me',
     inviteIn: '👋 A friend invited you to room', inviteGo: 'Join now',
     champM: '🏆 Last month\'s champion', champY: '🏆 Last year\'s champion',
-    bMonth: 'This month', bYear: 'This year', bAll: 'All time',
+    bMonth: 'This month', bYear: 'This year', updReady: '🔄 A new version is available', updNow: 'Update now', bAll: 'All time (both games)', onlineG: 'Online in {g}', onlineTot: 'Online total (both games)', onlineNote: 'Separate stats start counting from today’s update', devG: 'On your device in {g}',
     pubT: 'Open rooms', pubHost: 'Open this room to everyone', pubNone: 'No open rooms right now. Create one and open it to everyone.', pubJoin: 'Join', pubTimerOff: 'No timer', pubGoal: 'To {n}', pubOne: 'Single round',
     autoT: 'Let the computer play for you', autoOn: 'The computer is playing for you, tap 🤖 to take over', noTimerT: 'Turn timer (online)', blockedT: 'Blocked players', blockedOpen: 'Show list', unblockB: 'Unblock', blockedNone: 'No one is blocked', bannedMsg: 'Your account is banned from online play', watchT: 'Watch a room by code', specNote: 'Spectating · viewers: {n}', specDone: 'The match is over',
     cpuResumeT: 'You have an unfinished game vs the computer',
     vol: 'Volume', volL: 'Low', volM: 'Medium', volH: 'High',
-    notifyFriend: '🔔 Invite by notification', pushT: 'Invite notifications', pushOn: 'Enable notifications', pushDone: 'Notifications are on ✅', pushDenied: 'Notifications are blocked in browser settings', pushNeedLogin: 'Sign in first', pushNo: 'This browser does not support notifications (on iPhone, add the game to the Home Screen first)',
+    notifyFriend: '🔔 Invite by notification', pushT: 'Invite and turn notifications', pushOn: 'Enable notifications', pushDone: 'Notifications are on ✅', pushDenied: 'Notifications are blocked in browser settings', pushNeedLogin: 'Sign in first', pushNo: 'This browser does not support notifications (on iPhone, add the game to the Home Screen first)',
     lvl: 'Computer level', lvE: 'Easy', lvN: 'Normal', lvH: 'Hard',
     tourBtn: '🏆 Tournament', tourT: '4-player tournament', tourNew: 'Create a tournament', tourJoin: 'Join by code', tourInfo: 'Four players: semi-finals then a final, each match to 50 points.', tourWait: 'Waiting for players ({n}/4) · Code:', tourShare: 'Send the code to your friends', tourSemi: 'Semi-final', tourFinal: 'Final', tourChamp: '🏆 Champion: {n}', tourNextF: 'The final starts in a moment…', tourBracket: 'Bracket', tourBack: '🏆 Bracket',
     reportBtn: '🚩 Report player', blockBtn: '🚫 Block player', blockAsk: 'Block this player? You will no longer get their chat, reactions or invites.', reportedOk: 'Report received, thanks', blockedOk: 'Player blocked', blockNeedAcct: 'Blocking is only for signed-in players',
@@ -196,7 +196,11 @@ let settings = Object.assign(
 if (!settings.lux) { settings.lux = 1; settings.table = 'onyx'; if (settings.theme === 'auto') settings.theme = 'dark'; }
 // العربي هو الافتراضي دايمًا، ومتتغيرش غير لو اللاعب اختار بنفسه
 if (!settings.langChosen || !settings.lang) settings.lang = 'ar';
+const zeroSt = () => ({ games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0 });
 let stats = Object.assign({ games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }, store.get('stats', {}));
+/* إحصائيات كل لعبة لوحدها: اللي كان متسجّل قبل الفصل بيتحسب لبصرة زيزو */
+if (!stats.by) { const z = zeroSt(); Object.keys(z).forEach((k) => { z[k] = stats[k] || 0; }); stats.by = { zizo: z, classic: zeroSt() }; }
+const byV = (v) => (stats.by[v] = Object.assign(zeroSt(), stats.by[v]));
 let lang = settings.lang;
 const t = (k, p) => {
   let s = (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
@@ -371,7 +375,8 @@ function netSend(m) {
 setInterval(() => { if (wsOpen) ws.send('{"t":"ping"}'); }, 25000);
 
 function onServer(m) {
-  if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab) e.innerHTML = (m.champ ? '<div class="champ">' + t(m.period === 'year' ? 'champY' : 'champM') + ': <b>' + esc(m.champ.username) + '</b> · ' + m.champ.points + ' ' + t('pts') + '</div>' : '') + (m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'); return; }
+  if (m.t === 'board') { const e = $('#brd'); if (e && m.period === boardTab && (m.v || 'zizo') === boardV) e.innerHTML = (m.champ ? '<div class="champ">' + t(m.period === 'year' ? 'champY' : 'champM') + ': <b>' + esc(m.champ.username) + '</b> · ' + m.champ.points + ' ' + t('pts') + '</div>' : '') + (m.rows.length ? boardRows(m.rows, AU() && AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>'); return; }
+  if (m.t === 'mystats') { onlineG = m.s || {}; paintOnline(); return; }
   if (m.t === 'lobby') { lobbyRender(m.rooms || []); return; }
   if (m.t === 'state') { if ($('#modal') && $('#modal').dataset.kind === 'tour') closeModal(); pending = null; if (searching) { searching = false; closeModal(); } mode = 'online'; store.set('session', { code: m.code }); if (!m.spec && m.code !== toSent) { toSent = m.code; setTimeout(() => netSend({ t: 'topref', v: settings.toMode || 'smart' }), 250); } onState(m); }
   else if (m.t === 'err') {
@@ -524,7 +529,7 @@ function onState(ns) {
       if (ns.last.basra && settings.celebrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) confetti();
     }
     if (ns.autos && prev.autos && ns.autos[ns.you] && !prev.autos[ns.you] && mode === 'online') toast(t('autoOn'));
-    if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz([140, 70, 140]); if (document.hidden) document.title = '🔔 ' + t('yourTurn'); }
+    if (myTurn && (prev.turn !== ns.turn || prev.status !== 'playing')) { sfx('turn'); buzz([140, 70, 140]); if (document.hidden) { document.title = '🔔 ' + t('yourTurn'); turnNotify(); } }
     if (ns.status === 'done' && prev.status !== 'done' && !ns.auto) finishGame(ns);
   }
   render();
@@ -586,16 +591,17 @@ function dailyProgress(won, basras) {
   const d = dailyState(); if (d.done) return;
   if (d.id === 0 && won) d.p = 1; else if (d.id === 1 && basras > 0) d.p = 1; else if (d.id === 2) d.p++;
   const need = d.id === 2 ? 3 : 1;
-  if (d.p >= need) { d.done = true; if (AU()) setTimeout(() => netSend({ t: 'daily' }), 400); setTimeout(() => toast(t('dailyOk')), 4200); }
+  if (d.p >= need) { d.done = true; if (AU()) setTimeout(() => netSend({ t: 'daily', v: curV() }), 400); setTimeout(() => toast(t('dailyOk')), 4200); }
   store.set('daily', d);
 }
 function finishGame(ns) {
   const me = ns.you, o = 1 - me, sc = ns.scores.sc;
   const won = sc[me] > sc[o], lost = sc[me] < sc[o];
-  stats.games++; stats.basras += ns.basra[me];
-  if (won) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); sfx('win'); if (mode === 'local' && AU()) netSend({ t: 'cpuwin' }); }
-  else if (lost) { stats.losses++; stats.streak = 0; sfx('lose'); }
-  else { stats.ties++; }
+  const gv = (ns.variant || curV()) === 'classic' ? 'classic' : 'zizo', bs = byV(gv);
+  stats.games++; stats.basras += ns.basra[me]; bs.games++; bs.basras += ns.basra[me];
+  if (won) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); bs.wins++; bs.streak++; bs.best = Math.max(bs.best, bs.streak); sfx('win'); if (mode === 'local' && AU()) netSend({ t: 'cpuwin', v: gv }); }
+  else if (lost) { stats.losses++; stats.streak = 0; bs.losses++; bs.streak = 0; sfx('lose'); }
+  else { stats.ties++; bs.ties++; }
   const un = [];
   const grant = (id, cond) => { if (cond && !stats.ach[id]) { stats.ach[id] = Date.now(); un.push(id); } };
   grant('a1', stats.basras >= 1); grant('a2', ns.basra[me] >= 3); grant('a3', stats.streak >= 5); grant('a4', won && mode === 'local');
@@ -661,11 +667,12 @@ function homeHTML() {
     '<div class="joinrow"><input type="text" id="cd" maxlength="4" placeholder="' + t('codePh') + '" autocapitalize="characters" autocomplete="off" value="' + esc(pendingCode) + '"><button class="btn" data-act="join">' + t('join') + '</button><button class="btn" data-act="watch" title="' + t('watchT') + '" aria-label="' + t('watchT') + '">👀</button></div>' +
     '<p class="err" id="herr">' + esc(homeErr) + '</p></section>' +
     '<nav class="links"><button class="btn" data-act="lobby">' + t('lobbyB') + '</button><button class="btn" data-act="board">' + t('board') + '</button><button class="btn" data-act="stats">' + t('stats') + '</button>' +
-    (CL ? '' : '<button class="btn" data-act="tour">' + t('tourBtn') + '</button>') + '<button class="btn" data-act="settings">' + t('settings') + '</button></nav>' +
+    (CL ? '' : '<button class="btn" data-act="tour">' + t('tourBtn') + '</button>') + '<button class="btn" data-act="shareapp">📣 ' + t('shareApp') + '</button><button class="btn" data-act="settings">' + t('settings') + '</button></nav>' +
     '<footer class="foot"><p><button class="lnk" data-act="rules">' + t('rulesOfG', { g: t(CL ? 'gClassic' : 'gZizo') }) + '</button> · <button class="lnk" data-act="about">' + t('about') + '</button> · <button class="lnk" data-act="install">' + t('install') + '</button></p>' +
     '<p>' + (CL ? '' : t('credit', { z: ZIZO[lang] }) + ' · ') + '<a class="lnk" href="/rules.html">' + (lang === 'ar' ? 'شرح مصوّر' : 'Visual guide') + '</a> · <a class="lnk" href="/privacy.html">' + (lang === 'ar' ? 'الخصوصية' : 'Privacy') + '</a> · <a class="lnk" href="/terms.html">' + (lang === 'ar' ? 'الشروط' : 'Terms') + '</a> · ' + t('free') + ' · © 2026</p></footer></main>';
 }
 let pendingCode = '', inviteCode = '';
+try { const g0 = new URLSearchParams(location.search).get('g'); if (g0 === 'classic' || g0 === 'zizo') { settings.game = g0; store.set('settings', settings); } } catch (e) { /* تجاهل */ }
 try { const qs = new URLSearchParams(location.search), q = qs.get('r') || qs.get('w'); if (q) pendingCode = q.toUpperCase().slice(0, 4); if (qs.get('r') && /^[A-Za-z0-9]{4}$/.test(qs.get('r'))) inviteCode = pendingCode; if (qs.get('w')) setTimeout(() => { const b = document.querySelector('[data-act="watch"]'); if (b) b.click(); }, 900); } catch (e) { /* تجاهل */ }
 
 function lastHTML(s) {
@@ -755,7 +762,7 @@ function gameHTML() {
       h += '<div class="codebox"><p>' + t('waiting') + '</p><div class="bigcode">' + s.code + '</div><div class="acts">' +
         (AU() ? '<button class="btn primary" data-act="friends">' + t('invFriends') + '</button>' : '') +
         '<button class="btn" data-act="copy">' + t('copyLink') + '</button>' +
-        '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
+        '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t(curV() === 'classic' ? 'inviteMsgC' : 'inviteMsg', { code: s.code }) + ' ' + link) + '">' + t('invite') + '</a>' +
         '<button class="btn" data-act="share">' + t('share') + '</button><button class="btn" data-act="wa">💬 ' + t('waBtn') + '</button>' + '</div>' +
         (mode === 'online' && !s.bot ? '<label class="pubsw"><input type="checkbox" data-act="setpub"' + (s.pub ? ' checked' : '') + '> ' + t('pubHost') + '</label>' : '') + '</div>';
     } else h += s.spec ? '<p class="msg">' + t('specDone') + '</p>' : (s.auto ? roundHTML(s) : resultHTML(s));
@@ -804,18 +811,47 @@ window.addEventListener('resize', fitFloor);
 let coachPlays = 0;
 function coach() {
   let e = $('#coach');
-  const on = S && mode === 'local' && S.status === 'playing' && !store.get('tuto', false);
+  const TK = tutoKey();
+  const on = S && mode === 'local' && S.status === 'playing' && !store.get(TK, false);
   if (!on) { if (e) e.remove(); return; }
   if (!e) { e = document.createElement('div'); e.id = 'coach'; document.body.appendChild(e); }
   const k = myTurnNow() ? (armed == null ? 0 : (sel.size ? 2 : 1)) : 3;
+  if (curV() === 'classic') {
+    const R = VR(), sp = armed != null ? R.special(S.floor, armed) : null, star = armed != null && R.label(armed) === '★';
+    const ar = lang === 'ar';
+    const m1 = star ? (ar ? '★ الكارت ده بياخد الأرض كلها! اضغط عليه تاني عشان تنزله' : '★ This card takes the whole floor! Tap it again to play')
+      : sp ? (ar ? '👑 الكارت ده بياخد كل الكروت اللي بنفس رقمه بس. اضغط عليه تاني' : '👑 This card only takes cards of the same rank. Tap it again')
+      : (ar ? '🎯 اختار من الأرض كروت مجموعها زي رقم كارتك (الكارت اللي بنفس الرقم بياخده لوحده). ولو معاك أكلة لازم تاكل، واضغط تاني لو عايز أحسن أكلة تتختار' : '🎯 Pick floor cards adding up to your card (same-number cards are taken alone). If you can capture you must. Tap again for the best capture');
+    const msgs = ar
+      ? ['👆 اضغط على كارت من إيدك. لو ينفع ياكل لازم تاكل بيه (الأكل إجباري)', m1, '✅ حلو! اضغط على الكارت تاني عشان تلعب وتاخد الكروت', '⏳ دور الكمبيوتر… شوف هو عمل إيه في «تحليل آخر حركة»']
+      : ['👆 Tap a card in your hand. If it can capture, you must capture (compulsory)', m1, '✅ Nice! Tap your card again to play and capture', '⏳ Computer’s turn… see its move in the last-move panel'];
+    e.innerHTML = '<span>' + msgs[k] + '</span><button aria-label="x" data-act="tutoskip">✕</button>';
+    return;
+  }
   const msgs = lang === 'ar'
     ? ['👆 اضغط على كارت من إيدك عشان تختاره', '🎯 اختار من الأرض الكروت اللي مجموعها زي قيمة كارتك، أو اضغط على الكارت تاني عشان تنزله الأرض', '✅ حلو! اضغط على الكارت تاني عشان تلعب وتاخد الكروت', '⏳ دور الكمبيوتر… شوف هو عمل إيه في «تحليل آخر حركة»']
     : ['👆 Tap a card in your hand', '🎯 Tap floor cards that add up to your card, or tap it again to drop it', '✅ Nice! Tap your card again to play and capture', '⏳ Computer’s turn… see its move in the last-move panel'];
   e.innerHTML = '<span>' + msgs[k] + '</span><button aria-label="x" data-act="tutoskip">✕</button>';
 }
+const tutoKey = () => (curV() === 'classic' ? 'tutoC' : 'tuto');
+/* تنبيه الدور لو الصفحة في الخلفية (بس لو اللاعب فعّل الإشعارات قبل كده) */
+let updateReady = false;
+function updBar() {
+  let e = $('#upd');
+  if (!updateReady) { if (e) e.remove(); return; }
+  if (!e) { e = document.createElement('div'); e.id = 'upd'; document.body.appendChild(e); }
+  e.innerHTML = '<span>' + t('updReady') + '</span><button class="btn primary" data-act="updnow">' + t('updNow') + '</button>';
+}
+function turnNotify() {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then((r) => r.showNotification(t('name'), { body: t('yourTurn') + ' 🃏', tag: 'turn', renotify: true, icon: '/icons/icon-192.png', data: { url: '/' }, dir: lang === 'ar' ? 'rtl' : 'ltr' })).catch(() => {});
+  } catch (e) { /* تجاهل */ }
+}
 function myTurnNow() { return !!(S && S.turn === S.you && !S.spec); }
 function render() {
   const app = $('#app');
+  if (!S && updateReady) { location.reload(); return; }
   if (!S) { const ce = $('#coach'); if (ce) ce.remove(); app.innerHTML = homeHTML(); const g = $('#gl'); if (g) setGoalUI(savedGoal()); stopTick(); return; }
   const fl = app.querySelector('.floor'), st = fl ? fl.scrollTop : 0;
   if (S.rev !== lastRevShown) { freshBanner = true; lastRevShown = S.rev; }
@@ -981,13 +1017,14 @@ function avatarsModal() {
   openModal('avatars', '<h2>' + t('chooseAv') + '</h2><div class="avgrid">' + AVATARS.map((_, i) => '<button data-act="setav" data-id="a' + i + '">' + avatarHTML('a' + i, 'big') + '</button>').join('') + '</div>' +
     '<label class="chk"><input type="checkbox" id="hb"' + (AU() && AU().hideBoard ? ' checked' : '') + '> ' + t('hideBoard') + '</label>' + closeBtn());
 }
-let boardTab = 'month';
+let boardTab = 'month', boardV = 'zizo';
 function boardRows(rows, mineName) {
   return rows.map((r, i) => '<div class="brow' + (r.username === mineName ? ' mine' : '') + '"><span class="rk">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span>' + (avatarHTML(r.avatar, 'sm') || '<span class="av sm" style="--h:150">🙂</span>') + '<b>' + esc(r.username) + '</b><span class="pp">' + r.points + ' ' + t('pts') + '</span></div>').join('');
 }
 function boardLoad() {
   const e = $('#brd'); if (!e) return;
   document.querySelectorAll('.btabs [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === boardTab));
+  document.querySelectorAll('.btabs [data-bv]').forEach((b) => b.classList.toggle('on', b.dataset.bv === boardV));
   if (!AU()) { e.innerHTML = '<p class="sub">' + t('boardLogin') + '</p>'; return; }
   e.innerHTML = '<p class="sub">…</p>';
   if (boardTab === 'all') {
@@ -996,10 +1033,11 @@ function boardLoad() {
       if (!rows) { e2.innerHTML = '<p class="sub">' + t('boardOff') + '</p>'; return; }
       e2.innerHTML = rows.length ? boardRows(rows.map((r) => ({ username: r.username, avatar: r.avatar, points: r.points })), AU().username) : '<p class="sub">' + t('boardEmpty') + '</p>';
     });
-  } else netSend({ t: 'board', period: boardTab });
+  } else netSend({ t: 'board', period: boardTab, v: boardV });
 }
 function boardModal() {
-  openModal('board', '<h2>' + t('boardT') + '</h2><div class="btabs"><button class="btn" data-act="btab" data-tab="month">' + t('bMonth') + '</button><button class="btn" data-act="btab" data-tab="year">' + t('bYear') + '</button><button class="btn" data-act="btab" data-tab="all">' + t('bAll') + '</button></div><div id="brd" class="board"><p class="sub">…</p></div>' + closeBtn());
+  boardV = curV();
+  openModal('board', '<h2>' + t('boardT') + '</h2><div class="btabs"><button class="btn" data-act="bgame" data-bv="zizo">' + t('gZizo') + '</button><button class="btn" data-act="bgame" data-bv="classic">' + t('gClassic') + '</button></div><div class="btabs"><button class="btn" data-act="btab" data-tab="month">' + t('bMonth') + '</button><button class="btn" data-act="btab" data-tab="year">' + t('bYear') + '</button><button class="btn" data-act="btab" data-tab="all">' + t('bAll') + '</button></div><div id="brd" class="board"><p class="sub">…</p></div>' + closeBtn());
   boardLoad();
 }
 /* مستوى اللاعب حسب عدد انتصاراته */
@@ -1039,19 +1077,28 @@ async function shareCard(c, text, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast(t('cardSaved'));
 }
+let statsV = null;
+const statGrid = (o) => '<div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best != null ? o.best : o.best_streak]].map((x) => '<div><b>' + (x[1] || 0) + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
 function statsModal() {
+  if (!statsV) statsV = curV();
+  const gn = t(statsV === 'classic' ? 'gClassic' : 'gZizo');
   const ach = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11', 'a12'].map((k) => [k, k + 'd']).map((a) =>
     '<div class="' + (stats.ach[a[0]] ? '' : 'locked') + '"><span>' + (stats.ach[a[0]] ? '🏆' : '🔒') + '</span><div><b>' + t(a[0]) + '</b><br><span class="sub">' + t(a[1]) + '</span></div></div>').join('');
   const dl = dailyState(), dneed = dl.id === 2 ? 3 : 1;
   const daily = '<div class="daily' + (dl.done ? ' ok' : '') + '"><b>🎯 ' + t('dailyT') + '</b><span>' + t('d' + dl.id) + ' (' + Math.min(dl.p, dneed) + '/' + dneed + ')' + (dl.done ? ' ✅' : ' · ' + t('dailyBonus') + ' ⭐10') + '</span></div>';
   const lv = levelInfo();
-  openModal('stats', daily + '<h2>' + t('stats') + '</h2><div class="lvl"><b>' + lv.icon + ' ' + t('lvlT') + ': ' + lv.name + '</b><span class="bar"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.left ? t('lvlNext', { n: lv.left }) : t('lvlMax')) + '</small></div><div class="stats">' +
-    [['sGames', stats.games], ['sWins', stats.wins], ['sLosses', stats.losses], ['sTies', stats.ties], ['sBasras', stats.basras], ['sStreak', stats.best]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') +
-    '</div><button class="btn block" data-act="sharecard">🪪 ' + t('shareCard') + '</button><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
-  if (AU()) window.BasraAccount.stats().then((o) => {
-    const e = $('#ostats'); if (!e || !o) return;
-    e.innerHTML = '<h2>' + t('onlineStats') + '</h2><div class="stats">' + [['sGames', o.games], ['sWins', o.wins], ['sLosses', o.losses], ['sTies', o.ties], ['sBasras', o.basras], ['sStreak', o.best_streak]].map((x) => '<div><b>' + x[1] + '</b><span>' + t(x[0]) + '</span></div>').join('') + '</div>';
-  }, () => {});
+  openModal('stats', daily + '<h2>' + t('stats') + '</h2><div class="lvl"><b>' + lv.icon + ' ' + t('lvlT') + ': ' + lv.name + '</b><span class="bar"><i style="width:' + lv.pct + '%"></i></span><small>' + (lv.left ? t('lvlNext', { n: lv.left }) : t('lvlMax')) + '</small></div>' +
+    '<div class="btabs"><button class="btn' + (statsV === 'zizo' ? ' on' : '') + '" data-act="sgame" data-v="zizo">' + t('gZizo') + '</button><button class="btn' + (statsV === 'classic' ? ' on' : '') + '" data-act="sgame" data-v="classic">' + t('gClassic') + '</button></div>' +
+    '<h3 class="sh">' + t('devG', { g: gn }) + '</h3>' + statGrid(byV(statsV)) +
+    '<button class="btn block" data-act="sharecard">🪪 ' + t('shareCard') + '</button><div id="ostats"></div><h2>' + t('achTitle') + '</h2><div class="ach">' + ach + '</div>' + closeBtn());
+  if (AU()) { netSend({ t: 'mystats' }); Promise.resolve(window.BasraAccount.stats()).then((o) => { onlineTot = o; paintOnline(); }, () => {}); }
+}
+let onlineTot = null, onlineG = null;
+function paintOnline() {
+  const e = $('#ostats'); if (!e || !statsV) return;
+  const g = (onlineG && onlineG[statsV]) || zeroSt();
+  e.innerHTML = '<h3 class="sh">' + t('onlineG', { g: t(statsV === 'classic' ? 'gClassic' : 'gZizo') }) + '</h3>' + statGrid(g) + '<p class="sub">' + t('onlineNote') + '</p>' +
+    (onlineTot ? '<h3 class="sh">' + t('onlineTot') + '</h3>' + statGrid(onlineTot) : '');
 }
 function blockedModal() {
   const bn = store.get('blockedN', {}), ids = Object.keys(bn);
@@ -1175,7 +1222,7 @@ function doPlayCard(id) {
       }
     } } busy = true; setTimeout(() => { busy = false; }, 250);
   const take = Array.from(sel); sel.clear(); armed = null; hintShow = null;
-  if (mode === 'local' && !store.get('tuto', false) && ++coachPlays >= 4) { store.set('tuto', true); toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
+  if (mode === 'local' && !store.get(tutoKey(), false) && ++coachPlays >= 4) { store.set(tutoKey(), true); coachPlays = 0; toast(lang === 'ar' ? '🎓 تمام، إنت جاهز! بالتوفيق' : '🎓 You’re ready! Good luck'); }
   send({ t: 'play', card: id, sel: take });
 }
 function readGoal() {
@@ -1278,12 +1325,13 @@ document.addEventListener('click', (e) => {
     case 'blocked': blockedModal(); break;
     case 'unblock': { const bn = store.get('blockedN', {}); delete bn[el.dataset.uid]; store.set('blockedN', bn); store.set('blocked', Object.keys(bn)); netSend({ t: 'blocklist', ids: Object.keys(bn) }); blockedModal(); break; }
     case 'pushon': enablePush(); break;
+    case 'updnow': location.reload(); break;
     case 'tour': tourModal(); break;
     case 'tcreate': { const n = readName(); netSend({ t: 'tcreate', token: token, name: n }); break; }
     case 'tjoin': { const c = ($('#tcd') || {}).value; if (c) { const n = readName(); netSend({ t: 'tjoin', code: c.trim().toUpperCase(), token: token, name: n }); } break; }
     case 'tleave': netSend({ t: 'tleave' }); tour = null; store.set('tourSess', null); closeModal(); break;
     case 'tourview': tourModal(); break;
-    case 'tutoskip': store.set('tuto', true); coach(); break;
+    case 'tutoskip': store.set(tutoKey(), true); coach(); break;
     case 'floor': if (myTurn) { if (sel.has(id)) sel.delete(id); else sel.add(id); hintShow = null; render(); } break;
     case 'hand': if (myTurn) { if (armed === id) doPlayCard(id); else { armed = id; hintShow = null; sfx('pick'); render(); } } break;
     case 'play': if (myTurn && armed != null) doPlayCard(armed); break;
@@ -1293,8 +1341,10 @@ document.addEventListener('click', (e) => {
     case 'reactmenu': openModal('react', '<div class="reactgrid">' + ['👍', '😂', '😮', '👏', '🔥', '😅', '👎', '🤪', '🤦', '🖕'].map((e) => '<button data-act="react" data-e="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '</div>' + closeBtn()); break;
     case 'react': send({ t: 'react', e: el.dataset.e }); floatEmoji(el.dataset.e, true); break;
     case 'copy': copyText(inviteLink()); break;
-    case 'share': if (navigator.share) navigator.share({ title: t('name'), text: t('inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
-    case 'wa': window.open('https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
+    case 'share': if (navigator.share) navigator.share({ title: t('name'), text: t(curV() === 'classic' ? 'inviteMsgC' : 'inviteMsg', { code: S.code }), url: inviteLink() }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(t(curV() === 'classic' ? 'inviteMsgC' : 'inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
+    case 'shareapp': { const v = curV(), url = location.origin + '/?g=' + v, msg = t(v === 'classic' ? 'shareAppMsgC' : 'shareAppMsgZ');
+      if (navigator.share) navigator.share({ title: t(v === 'classic' ? 'gClassic' : 'gZizo'), text: msg, url: url }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(msg + ' ' + url), '_blank', 'noopener'); break; }
+    case 'wa': window.open('https://wa.me/?text=' + encodeURIComponent(t(curV() === 'classic' ? 'inviteMsgC' : 'inviteMsg', { code: S.code }) + ' ' + inviteLink()), '_blank', 'noopener'); break;
     case 'sharecard': { const lv = levelInfo(); const nm = AU() ? AU().username : (store.get('name', '') || '');
       makeCard({ head: t('cardPlayer') + (nm ? ' · ' + nm : ''), big: lv.icon + ' ' + lv.name, bigSize: 150, lines: [t('sWins') + ': ' + stats.wins + '   ·   ' + t('sGames') + ': ' + stats.games, t('sBasras') + ': ' + stats.basras + '   ·   ' + t('sStreak') + ': ' + stats.best], cta: t('cardCta') }).then((c) => shareCard(c, t('cardCta'), 'basra-zizo-card')); break; }
     case 'mute': settings.sound = !settings.sound; store.set('settings', settings); render(); break;
@@ -1302,14 +1352,14 @@ document.addEventListener('click', (e) => {
     case 'menu': menuModal(); break;
     case 'rules': rulesModal(); break;
     case 'settings': settingsModal(); break;
-    case 'stats': statsModal(); break;
+    case 'stats': statsV = null; statsModal(); break;
     case 'board': boardModal(); break;
     case 'avatars': avatarsModal(); break;
     case 'setav': window.BasraAccount.setAvatar(el.dataset.id).then((r) => { if (r.ok) { closeModal(); render(); } else toast(t('e_generic') + (r.detail ? ' — ' + r.detail.slice(0, 70) : '')); }); break;
     case 'install': installModal(); break;
     case 'about': aboutModal(); break;
     case 'doinstall': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; closeModal(); } break;
-    case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {} }; store.set('stats', stats); statsModal(); break;
+    case 'resetstats': stats = { games: 0, wins: 0, losses: 0, ties: 0, basras: 0, streak: 0, best: 0, ach: {}, by: { zizo: zeroSt(), classic: zeroSt() } }; store.set('stats', stats); statsModal(); break;
     case 'leave': leaveGame(); break;
     case 'close': rpStop(); lobbyStop(); closeModal(); break;
     case 'lobby': lobbyModal(); break;
@@ -1317,6 +1367,8 @@ document.addEventListener('click', (e) => {
       makeCard({ head: w ? t('cardWon') : t('cardLost'), big: sc[v] + ' - ' + sc[o], lines: [t('rCards') + ': ' + S.capt[v] + ' - ' + S.capt[o], (S.variant === 'classic' ? t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o] : t('rSum') + ': ' + (S.sum || [0, 0])[v] + ' - ' + (S.sum || [0, 0])[o]), t('rBasras') + ': ' + S.basra[v] + ' - ' + S.basra[o]], cta: t('cardCta') })
         .then((c) => shareCard(c, t(w ? 'shareResW' : 'shareRes', { a: sc[v], b: sc[o] }), 'basra-zizo-result')); break; }
     case 'btab': boardTab = el.dataset.tab; boardLoad(); break;
+    case 'bgame': boardV = el.dataset.bv; boardLoad(); break;
+    case 'sgame': statsV = el.dataset.v; statsModal(); break;
     case 'setpub': netSend({ t: 'setpublic', on: el.checked }); break;
     case 'joinpub': { lobbyStop(); closeModal(); const ci = $('#cd'); if (ci) { ci.value = el.dataset.code; const jb = document.querySelector('[data-act="join"]'); if (jb) jb.click(); } break; }
     case 'replay': replayModal(); break;
@@ -1334,7 +1386,10 @@ document.addEventListener('change', (e) => {
   if (k === 'lang') { Object.keys(faceCache).forEach((x) => delete faceCache[x]); settingsModal(); }
   render();
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = t('name'); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { document.title = t('name'); try { navigator.serviceWorker.getNotifications({ tag: 'turn' }).then((l) => l.forEach((n) => n.close())); } catch (e) { /* تجاهل */ } }
+  try { if ('serviceWorker' in navigator && !document.hidden) navigator.serviceWorker.getRegistration().then((r) => r && r.update()); } catch (e) { /* تجاهل */ }
+});
 document.addEventListener('change', (e) => {
   if (e.target.id === 'hb' && window.BasraAccount) window.BasraAccount.setHideBoard(e.target.checked);
 });
@@ -1356,7 +1411,11 @@ applySettings();
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
   /* لما نسخة جديدة تتفعّل، نعمل تحديث تلقائي (بس لو مش في نص لعبة) عشان محدّش يفضل على ملفات قديمة مخلوطة */
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded && !(S && S.status === 'playing')) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW || reloaded) return;
+    if (S && S.status === 'playing') { updateReady = true; updBar(); return; } /* في نص لعبة: مش هنقطعها، بنعرض شريط تحديث */
+    reloaded = true; location.reload();
+  });
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 const sess = store.get('session', null);
